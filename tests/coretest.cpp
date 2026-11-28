@@ -308,6 +308,43 @@ private Q_SLOTS:
         QVERIFY(summary->hasData());
     }
 
+    // Notices (an authorization expiring soon) only inform; a connection that
+    // stopped until the user acts sets actionNeeded, which makes the widget
+    // ask for attention in the tray.
+    void attentionAndActionNeeded()
+    {
+        const QString itemId = u"3fa85f64-5717-4562-b3fc-2c963f66afa6"_s;
+        Config::instance()->setItemIds({itemId});
+        const ItemRecord fixtureItem = PluggyParser::parseItem(fixture(u"item.json"_s));
+        const QDateTime now = QDateTime::currentDateTimeUtc();
+        FinanceSummary *summary = FinanceSummary::instance();
+
+        ItemRecord item = fixtureItem;
+        item.status = u"UPDATED"_s;
+        item.errorCode.clear();
+        item.lastUpdatedAt = now;
+        item.consentExpiresAt = now.addDays(10);
+        QVERIFY(Database::upsertItem(item));
+        summary->reload();
+        QCOMPARE(summary->attention().size(), 1);
+        QVERIFY(!summary->actionNeeded());
+
+        item.consentExpiresAt = now.addDays(-1);
+        QVERIFY(Database::upsertItem(item));
+        summary->reload();
+        QVERIFY(summary->actionNeeded());
+
+        item.consentExpiresAt = now.addDays(200);
+        item.status = u"LOGIN_ERROR"_s;
+        QVERIFY(Database::upsertItem(item));
+        summary->reload();
+        QCOMPARE(summary->attention().size(), 1);
+        QVERIFY(summary->actionNeeded());
+
+        QVERIFY(Database::upsertItem(fixtureItem));
+        summary->reload();
+    }
+
     void internalTransfers()
     {
         QVERIFY(Database::clearAll());

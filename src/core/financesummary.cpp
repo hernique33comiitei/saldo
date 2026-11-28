@@ -104,6 +104,7 @@ void FinanceSummary::reload()
 
     // Connections: freshness and problems that need the user.
     m_attention.clear();
+    m_actionNeeded = false;
     m_connectionCount = 0;
     m_dataUpdatedAt = {};
     m_nextAutoSyncAt = {};
@@ -134,8 +135,10 @@ void FinanceSummary::reload()
         }
         if (status == "LOGIN_ERROR"_L1 || status == "OUTDATED"_L1 || q.value(3).toString() == "USER_AUTHORIZATION_EXPIRED"_L1) {
             m_attention.append(i18n("%1 needs to be reconnected in the Pluggy dashboard (status %2).", name, status));
+            m_actionNeeded = true;
         } else if (consent.isValid()) {
             const qint64 days = now.daysTo(consent);
+            m_actionNeeded = m_actionNeeded || days <= 0;
             if (days <= 30) {
                 m_attention.append(i18np("The Meu Pluggy authorization for %2 expires in %1 day. Renew it in the Pluggy dashboard.",
                                          "The Meu Pluggy authorization for %2 expires in %1 days. Renew it in the Pluggy dashboard.",
@@ -253,6 +256,11 @@ QDateTime FinanceSummary::nextAutoSyncAt() const
 QStringList FinanceSummary::attention() const
 {
     return m_attention;
+}
+
+bool FinanceSummary::actionNeeded() const
+{
+    return m_actionNeeded;
 }
 
 QVariantList FinanceSummary::months() const

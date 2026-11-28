@@ -10,14 +10,20 @@ PlasmoidItem {
 
     readonly property string compactDisplay: Plasmoid.configuration.compactDisplay
     readonly property bool showInvestments: Plasmoid.configuration.showInvestments
+    // Something to tell (the red dot, the tooltip): a sync error, an expiring
+    // authorization, data Pluggy has not updated.
     readonly property bool needsAttention: FinanceSummary.attention.length > 0 || SyncManager.lastError.length > 0
+    // Only what the user must fix asks for attention: Plasma's tray pulses
+    // such an item without end, and Pluggy's passing errors (HTTP 5xx, no
+    // network) made it blink until the next good sync.
+    readonly property bool actionNeeded: FinanceSummary.actionNeeded || SyncManager.actionNeeded
 
     function amount(value) {
         return Config.privacyMode ? Money.masked : Money.format(value);
     }
 
     Plasmoid.icon: "saldo"
-    Plasmoid.status: needsAttention ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus
+    Plasmoid.status: actionNeeded ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus
 
     // On the desktop, show the full view directly when there is room.
     switchWidth: Kirigami.Units.gridUnit * 18

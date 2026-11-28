@@ -39,6 +39,9 @@ class SALDOCORE_EXPORT FinanceSummary : public QObject
     // connection's daily update is late.
     Q_PROPERTY(QDateTime nextAutoSyncAt READ nextAutoSyncAt NOTIFY changed)
     Q_PROPERTY(QStringList attention READ attention NOTIFY changed)
+    // Some connection stopped updating until the user acts (reconnect it, its
+    // authorization expired); the other attention notes are only notices.
+    Q_PROPERTY(bool actionNeeded READ actionNeeded NOTIFY changed)
     Q_PROPERTY(QVariantList months READ months NOTIFY changed)
 
 public:
@@ -63,6 +66,7 @@ public:
     QDateTime dataUpdatedAt() const;
     QDateTime nextAutoSyncAt() const;
     QStringList attention() const;
+    bool actionNeeded() const;
     QVariantList months() const;
 
     Q_INVOKABLE void reload();
@@ -89,5 +93,6 @@ private:
     double m_nextBills = 0;
     QDate m_nextBillDue;
     QStringList m_attention;
+    bool m_actionNeeded = false;
     QVariantList m_months;
 };

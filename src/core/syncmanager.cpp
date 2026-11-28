@@ -100,6 +100,11 @@ QString SyncManager::lastError() const
     return m_lastError;
 }
 
+bool SyncManager::actionNeeded() const
+{
+    return m_actionNeeded;
+}
+
 QDateTime SyncManager::lastSyncAt() const
 {
     return QDateTime::fromString(Database::meta(MetaLastSync), Qt::ISODateWithMs);
@@ -126,10 +131,12 @@ void SyncManager::setProgress(const QString &text)
     }
 }
 
-void SyncManager::setLastError(const QString &error)
+void SyncManager::setLastError(const QString &error, bool actionNeeded)
 {
-    if (m_lastError != error) {
+    actionNeeded = actionNeeded && !error.isEmpty();
+    if (m_lastError != error || m_actionNeeded != actionNeeded) {
         m_lastError = error;
+        m_actionNeeded = actionNeeded;
         Q_EMIT lastErrorChanged();
     }
 }
@@ -209,6 +216,7 @@ void SyncManager::start(bool force)
 
     m_force = force;
     m_errors.clear();
+    m_errorsNeedUser = false;
     setLastError(QString());
     setRunning(true);
     setProgress(i18n("Reading credentials…"));
@@ -247,6 +255,7 @@ void SyncManager::processNextItem()
     m_client->getItem(itemId, [this, itemId](const PluggyClient::Reply &reply) {
         if (!reply.ok()) {
             m_errors.append(i18n("%1: %2", Config::instance()->displayItemName(itemId, QString()), reply.error));
+            m_errorsNeedUser = m_errorsNeedUser || reply.needsUser();
             processNextItem();
             return;
         }
@@ -258,6 +267,7 @@ void SyncManager::processNextItem()
         if (item.status == "LOGIN_ERROR"_L1 || item.errorCode == "USER_AUTHORIZATION_EXPIRED"_L1) {
             m_errors.append(i18n("%1: the Meu Pluggy authorization expired or was revoked. Reconnect it in the Pluggy dashboard.",
                                  Config::instance()->displayItemName(itemId, item.connectorName)));
+            m_errorsNeedUser = true;
         }
 
         if (unchanged && !m_force) {
@@ -288,6 +298,7 @@ void SyncManager::fetchAccounts(const QString &itemId)
             [this, itemId, accounts](bool ok) {
                 if (!ok) {
                     m_errors.append(i18n("Could not save the accounts in the local cache. Restart Saldo; if it persists, use Settings → Clear Local Cache."));
+                    m_errorsNeedUser = true;
                 }
                 m_accountQueue = accounts;
                 processNextAccount(itemId);
@@ -345,6 +356,7 @@ void SyncManager::processNextAccount(const QString &itemId)
                 if (!ok) {
                     m_errors.append(i18n("Could not save the transactions of %1 in the local cache. Restart Saldo; if it persists, use Settings → Clear Local Cache.",
                                          account.marketingName.isEmpty() ? account.name : account.marketingName));
+                    m_errorsNeedUser = true;
                 }
                 if (account.type != "CREDIT"_L1) {
                     processNextAccount(itemId);
@@ -448,7 +460,7 @@ void SyncManager::finishSync()
     Database::instance()->notifyChanged();
     m_lock.reset();
     setProgress(QString());
-    setLastError(m_errors.join(u'\n'));
+    setLastError(m_errors.join(u'\n'), m_errorsNeedUser);
     setRunning(false);
     Q_EMIT lastSyncAtChanged();
     Q_EMIT syncFinished(m_errors.isEmpty());
@@ -458,7 +470,7 @@ void SyncManager::fail(const QString &message)
 {
     m_lock.reset();
     setProgress(QString());
-    setLastError(message);
+    setLastError(message, true); // no credentials or no connection: only the user can fix it
     setRunning(false);
     Q_EMIT syncFinished(false);
 }

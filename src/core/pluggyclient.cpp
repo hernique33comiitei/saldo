@@ -117,10 +117,10 @@ void PluggyClient::authenticate(const Callback &callback)
     });
 }
 
-void PluggyClient::ensureApiKey(const std::function<void(const QString &error)> &callback)
+void PluggyClient::ensureApiKey(const Callback &callback)
 {
     if (!m_apiKey.isEmpty() && m_apiKeyIssuedAt.secsTo(QDateTime::currentDateTimeUtc()) < ApiKeyLifetimeSecs) {
-        callback(QString());
+        callback(Reply{200, {}, {}});
         return;
     }
     m_authWaiting.append(callback);
@@ -132,16 +132,18 @@ void PluggyClient::ensureApiKey(const std::function<void(const QString &error)> 
         m_authInFlight = false;
         const auto waiting = std::exchange(m_authWaiting, {});
         for (const auto &waiter : waiting) {
-            waiter(reply.error);
+            waiter(reply);
         }
     });
 }
 
 void PluggyClient::get(const QString &path, const QString &query, const Callback &callback, int attempt)
 {
-    ensureApiKey([=, this](const QString &authError) {
-        if (!authError.isEmpty()) {
-            callback(Reply{0, {}, authError});
+    ensureApiKey([=, this](const Reply &auth) {
+        if (!auth.ok()) {
+            // Keeps /auth's status: rejected credentials (401) need the user,
+            // an unreachable Pluggy (0) does not.
+            callback(Reply{auth.status, {}, auth.error});
             return;
         }
         QNetworkReply *reply = m_network.get(request(path, query));

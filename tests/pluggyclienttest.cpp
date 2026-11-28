@@ -34,6 +34,7 @@ public:
     QList<Request> requests;
     bool rejectNextAccounts = false; // simulate an expired API key
     bool rateLimitBills = false;
+    int itemStatus = 200; // GET /items/{id}
 
     FakePluggy()
     {
@@ -132,6 +133,15 @@ private:
             return;
         }
 
+        if (request.path.startsWith("/items/"_L1)) {
+            if (itemStatus != 200) {
+                reply(socket, itemStatus, {{u"message"_s, u"Gateway timeout"_s}});
+                return;
+            }
+            reply(socket, 200, {{u"id"_s, request.path.mid(7)}, {u"status"_s, u"UPDATED"_s}});
+            return;
+        }
+
         if (request.path == "/bills"_L1) {
             if (rateLimitBills) {
                 rateLimitBills = false;
@@ -218,6 +228,46 @@ private Q_SLOTS:
         // First request carries the filters; one API key for the whole run.
         QCOMPARE(server.requests.at(1).query.queryItemValue(u"dateFrom"_s), u"2026-01-31"_s);
         QCOMPARE(server.authCalls, 1);
+    }
+
+    // A rejected Client Secret needs the user, even when it shows up in a GET
+    // (the /auth status is kept); Pluggy's own outage does not (the widget
+    // must not ask for attention over it).
+    void failuresSayWhoMustAct()
+    {
+        FakePluggy server;
+        PluggyClient client;
+        client.setBaseUrl(server.url());
+
+        auto getItem = [&]() {
+            bool done = false;
+            PluggyClient::Reply result;
+            client.getItem(u"item-1"_s, [&](const PluggyClient::Reply &reply) {
+                result = reply;
+                done = true;
+            });
+            [&]() {
+                QTRY_VERIFY(done);
+            }();
+            return result;
+        };
+
+        client.setCredentials(u"id"_s, u"wrong"_s);
+        PluggyClient::Reply result = getItem();
+        QVERIFY(!result.ok());
+        QCOMPARE(result.status, 401);
+        QVERIFY(result.needsUser());
+
+        client.setCredentials(u"id"_s, u"secret"_s);
+        server.itemStatus = 504;
+        result = getItem();
+        QVERIFY(!result.ok());
+        QCOMPARE(result.status, 504);
+        QVERIFY(!result.needsUser());
+
+        server.itemStatus = 200;
+        result = getItem();
+        QVERIFY2(result.ok(), qPrintable(result.error));
     }
 
     void retriesAfterRateLimit()

@@ -180,6 +180,13 @@ app (not the widget) also targets Android.
   initials avatars for authors and opens the license in a sheet glued to the top. Ours has no
   avatars and no "Libraries in use" card, and shows the license in a `UI.Sheet`, centered on the desktop
   (`maximumWidth` set, or the unwrapped text stretches it to the window), a bottom sheet on phones.
+- **Widget status:** `Plasmoid.status` is `NeedsAttentionStatus` only for what the user must fix
+  (`FinanceSummary.actionNeeded`: a connection to reconnect, an expired authorization;
+  `SyncManager.actionNeeded`: rejected credentials, an item not found, the local cache), because
+  Plasma's tray pulses such an item without end: on 2026-11-28 Pluggy answered 502/504 all day and
+  the item blinked in the tray. Passing errors (`PluggyClient::Reply::needsUser()` false: no
+  network, HTTP 429, 5xx) and notices (authorization expiring in ≤ 30 days, data not updated) only
+  show the red dot and the tooltip.
 - Card rows (list, widget) show only the card and its limit; bills live on the detail page and
   in the overview's "Next bills".
 

@@ -31,6 +31,10 @@ class SALDOCORE_EXPORT SyncManager : public QObject
     Q_PROPERTY(bool running READ running NOTIFY runningChanged)
     Q_PROPERTY(QString progressText READ progressText NOTIFY progressTextChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
+    // lastError needs the user (credentials, an expired authorization, an item
+    // ID, the local cache), not just the next sync: Pluggy's passing failures
+    // (no network, HTTP 429, 5xx) leave it false.
+    Q_PROPERTY(bool actionNeeded READ actionNeeded NOTIFY lastErrorChanged)
     Q_PROPERTY(QDateTime lastSyncAt READ lastSyncAt NOTIFY lastSyncAtChanged)
     Q_PROPERTY(bool testing READ testing NOTIFY testingChanged)
 
@@ -42,6 +46,7 @@ public:
     bool running() const;
     QString progressText() const;
     QString lastError() const;
+    bool actionNeeded() const;
     QDateTime lastSyncAt() const;
     bool testing() const;
 
@@ -82,7 +87,7 @@ private:
     QDate transactionsFrom(const QString &accountId) const;
     void setRunning(bool running);
     void setProgress(const QString &text);
-    void setLastError(const QString &error);
+    void setLastError(const QString &error, bool actionNeeded = false);
     void restartTimer();
 
     PluggyClient *m_client;
@@ -97,6 +102,8 @@ private:
     QString m_progress;
     QString m_lastError;
     QStringList m_errors;
+    bool m_actionNeeded = false; // of m_lastError
+    bool m_errorsNeedUser = false; // of m_errors, during a sync
     QStringList m_itemQueue;
     QList<AccountRecord> m_accountQueue;
 };

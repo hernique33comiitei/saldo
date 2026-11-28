@@ -35,6 +35,12 @@ public:
         {
             return error.isEmpty();
         }
+        // The user has to fix something (the Client ID or Secret, an item
+        // ID); any other failure (no network, HTTP 429, 5xx) passes by itself.
+        bool needsUser() const
+        {
+            return status == 400 || status == 401 || status == 403 || status == 404;
+        }
     };
     using Callback = std::function<void(const Reply &reply)>;
     using ArrayCallback = std::function<void(const QJsonArray &results, const QString &error)>;
@@ -55,7 +61,7 @@ public:
     void getCategories(const ArrayCallback &callback);
 
 private:
-    void ensureApiKey(const std::function<void(const QString &error)> &callback);
+    void ensureApiKey(const Callback &callback); // the /auth reply (ok with a valid key)
     void get(const QString &path, const QString &query, const Callback &callback, int attempt = 0);
     void getPaged(const QString &path, const QString &query, const ArrayCallback &callback);
     void getCursor(const QString &path, const QString &query, const ArrayCallback &callback);
@@ -69,5 +75,5 @@ private:
     QString m_apiKey;
     QDateTime m_apiKeyIssuedAt;
     bool m_authInFlight = false;
-    QList<std::function<void(const QString &)>> m_authWaiting;
+    QList<Callback> m_authWaiting;
 };
