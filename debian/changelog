@@ -1,3 +1,9 @@
+saldo (0.1.1-1) unstable; urgency=medium
+
+  * The Plasma widget no longer blinks in the system tray while Pluggy has a temporary outage (HTTP 5xx, no network): it keeps the red dot and the message in its tooltip, and only asks for attention when you need to act, such as reconnecting a bank or fixing the credentials
+
+ -- Henrique Oliveira <henriik.dev@gmail.com>  Sat, 28 Nov 2026 14:36:01 -0300
+
 saldo (0.1.0-1) unstable; urgency=medium
 
   * A new look on Android: a flat header with large titles, tabs with a highlighted pill, a wider drawer and borderless cards

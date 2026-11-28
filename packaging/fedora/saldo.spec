@@ -1,5 +1,5 @@
 Name:           saldo
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Personal finances from Open Finance (Meu Pluggy): KDE app and Plasma widget
 
@@ -79,6 +79,9 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/icons/hicolor/scalable/apps/saldo-symbolic.svg
 
 %changelog
+* Sat Nov 28 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.1.1-1
+- The Plasma widget no longer blinks in the system tray while Pluggy has a temporary outage (HTTP 5xx, no network): it keeps the red dot and the message in its tooltip, and only asks for attention when you need to act, such as reconnecting a bank or fixing the credentials
+
 * Thu Nov 26 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.1.0-1
 - A new look on Android: a flat header with large titles, tabs with a highlighted pill, a wider drawer and borderless cards
 - On Android, the overview starts with your balance and the month's income and expenses, picks the month from chips and shows spending per category as bars

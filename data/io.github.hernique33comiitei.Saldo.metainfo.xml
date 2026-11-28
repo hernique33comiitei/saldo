@@ -98,6 +98,13 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.1" date="2026-11-28">
+      <description>
+        <ul>
+          <li>The Plasma widget no longer blinks in the system tray while Pluggy has a temporary outage (HTTP 5xx, no network): it keeps the red dot and the message in its tooltip, and only asks for attention when you need to act, such as reconnecting a bank or fixing the credentials</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-26">
       <description>
         <ul>
