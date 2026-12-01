@@ -160,6 +160,12 @@ Kirigami.ScrollablePage {
                     label: i18n("Due around")
                     value: page.card.currentBillDueLabel || "—"
                 }
+                // Installments listed for the bills after this one.
+                InfoRow {
+                    visible: (page.card.futureInstallments ?? 0) > 0.005
+                    label: i18nc("@label installments of past purchases still to be billed", "Future installments")
+                    value: page.amount(page.card.futureInstallments ?? 0)
+                }
             }
 
             UI.Card {

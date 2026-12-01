@@ -69,8 +69,13 @@ app (not the widget) also targets Android.
   these rules income and expenses came out inflated by the internal movements.
 - **Card bill ≠ limit used.** A card account's `balance` is the whole debt (future installments
   included) and its `creditData` close/due dates are those of the **last closed** bill. The open
-  bill is not a `/bills` object yet: it is the card transactions with no `billId` (all PENDING,
-  installments keep the original purchase date). `computeCardBill()` (`cardbills.cpp`) is the only
+  bill is not a `/bills` object yet: it is the card transactions with no `billId` (all PENDING),
+  but only the **next installment of each purchase** (same `purchase_date` + total): some cards
+  list every installment still to come without a `billId`, all dated on the purchase day
+  (`futureInstallments`; verified 2026-12-01: they inflated "Next bills" by R$ 1.3k). The parser
+  dates such an installment N N−1 months after the purchase (`source_date` keeps Pluggy's date,
+  which the sync window goes by), and the month list stops at the current month (the overview
+  opened on a month ahead). `computeCardBill()` (`cardbills.cpp`) is the only
   place that knows this: open bill, last closed bill, what is still to pay on it while not due
   (money into the card since it closed), and "Next bill(s)" = open + closed-not-due, summed by
   `FinanceSummary.nextBills`. An overdue bill with no payment found is flagged, never added to
@@ -415,7 +420,10 @@ i18n: translate the new sync error messages
   re-fetch the whole open bill (from a week before the last closing, at most 2 months:
   `cardRereadFrom()`): in Nov 2026 Pluggy had no PicPay card purchases after the 9th for three
   weeks, while the item updated daily and the limit used grew; purchases that arrive that late
-  with their own dates would fall outside a 7-day window and never be fetched.
+  with their own dates would fall outside a 7-day window and never be fetched. They also reach
+  back to their oldest PENDING row (installments to come carry the purchase day), so a pending
+  copy that posts under another ID is dropped. The window compares Pluggy's own date
+  (`source_date`), never the shifted `date`.
 - **Confirmed with real data:** amounts are in reais (not cents); bank movements come signed
   (DEBIT negative), card purchases come positive (hence `normalizedAmount`); a card account's
   `balance` is the whole debt. *Settings → Raw Data…* shows the raw account JSON for checking.

@@ -11,11 +11,15 @@
 // (future installments included); its creditData dates are those of the LAST
 // CLOSED bill. The bill that is still open is not a /bills object yet: it is
 // made of the card transactions that have no billId (Pluggy marks them
-// PENDING), including installments that keep the original purchase date.
+// PENDING), including installments that keep the original purchase date. Some
+// cards also list every installment still to come without a billId: only the
+// next installment of each purchase is on the open bill, the others are
+// futureInstallments.
 struct CardBill {
     // Open bill (current cycle, not closed yet).
     bool known = false; // false when the institution gives neither bills nor billIds
     double open = 0;
+    double futureInstallments = 0; // installments listed for the bills after the open one
     QDate openClosing; // estimated: last closing + 1 month
     QDate openDue; // estimated: last due date + 1 month
 
@@ -57,5 +61,7 @@ SALDOCORE_EXPORT CardBill computeCardBill(const QString &accountId, const QDate 
 // the open bill's purchases as they happen (in Nov 2026 Pluggy had none of
 // PicPay's for three weeks while the limit used grew); when they show up later
 // with their purchase dates, a window of the last few days would miss them.
-// Invalid when neither the bills nor creditData give a date.
+// Earlier still when a pending row is older (installments to come are dated on
+// the purchase day), so pending rows are reconciled until they post.
+// Invalid when neither the bills, creditData nor pending rows give a date.
 SALDOCORE_EXPORT QDate cardRereadFrom(const QString &accountId, const QDate &creditCloseDate, const QDate &creditDueDate, const QDate &today);

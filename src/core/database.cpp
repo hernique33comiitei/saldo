@@ -23,7 +23,7 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-constexpr int SchemaVersion = 2;
+constexpr int SchemaVersion = 3;
 
 const char *const SchemaStatements[] = {
     "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)",
@@ -40,7 +40,8 @@ const char *const SchemaStatements[] = {
     " id TEXT PRIMARY KEY, account_id TEXT NOT NULL, date TEXT, description TEXT, amount REAL, normalized_amount REAL,"
     " currency TEXT, category TEXT, category_id TEXT, type TEXT, status TEXT, merchant TEXT,"
     " installment_number INTEGER, total_installments INTEGER, bill_id TEXT, counterparty_name TEXT,"
-    " counterparty_document TEXT, internal INTEGER NOT NULL DEFAULT 0, internal_reason TEXT, internal_match TEXT)",
+    " counterparty_document TEXT, internal INTEGER NOT NULL DEFAULT 0, internal_reason TEXT, internal_match TEXT,"
+    " source_date TEXT, purchase_date TEXT)",
     "CREATE INDEX IF NOT EXISTS transactions_account_date ON transactions (account_id, date)",
     "CREATE INDEX IF NOT EXISTS transactions_date ON transactions (date)",
     "CREATE TABLE IF NOT EXISTS bills ("
@@ -103,6 +104,7 @@ QVariant dateTimeValue(const QDateTime &dt)
 const std::pair<const char *, const char *> SentinelColumns[] = {
     {"accounts", "tax_number"},
     {"transactions", "internal"},
+    {"transactions", "purchase_date"},
 };
 
 bool tableExists(QSqlDatabase db, const QString &table)
@@ -431,7 +433,8 @@ bool Database::replaceTransactions(const QString &accountId, const QDate &from, 
 
     QSqlQuery remove(db);
     if (from.isValid()) {
-        remove.prepare(u"DELETE FROM transactions WHERE account_id = ? AND date >= ?"_s);
+        // Pluggy's own date: what its dateFrom filter goes by.
+        remove.prepare(u"DELETE FROM transactions WHERE account_id = ? AND COALESCE(source_date, date) >= ?"_s);
         remove.addBindValue(accountId);
         remove.addBindValue(from.toString(Qt::ISODate));
     } else {
@@ -446,7 +449,8 @@ bool Database::replaceTransactions(const QString &accountId, const QDate &from, 
     insert.prepare(
         u"INSERT OR REPLACE INTO transactions (id, account_id, date, description, amount, normalized_amount, currency,"
         " category, category_id, type, status, merchant, installment_number, total_installments, bill_id,"
-        " counterparty_name, counterparty_document) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"_s);
+        " counterparty_name, counterparty_document, source_date, purchase_date)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"_s);
     for (const TransactionRecord &t : transactions) {
         insert.addBindValue(t.id);
         insert.addBindValue(accountId);
@@ -465,6 +469,8 @@ bool Database::replaceTransactions(const QString &accountId, const QDate &from, 
         insert.addBindValue(t.billId);
         insert.addBindValue(t.counterpartyName);
         insert.addBindValue(t.counterpartyDocument);
+        insert.addBindValue(dateValue(t.sourceDate.isValid() ? t.sourceDate : t.date));
+        insert.addBindValue(t.purchaseDate.isEmpty() ? QVariant() : QVariant(t.purchaseDate));
         if (!exec(insert)) {
             return false;
         }

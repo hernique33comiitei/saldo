@@ -56,7 +56,7 @@ AccountsModel::AccountsModel(QObject *parent)
     : RowListModel({"accountId", "itemId", "name", "institution", "type", "subtype", "subtypeLabel", "number", "numberLabel",
                     "owner", "balance", "currency", "creditLimit", "availableCreditLimit", "usedCredit", "usedRatio",
                     "minimumPayment", "cardLabel", "holderType",
-                    "included", "sharedLimit", "iconName", "raw", "billKnown", "currentBill", "currentBillCloseLabel",
+                    "included", "sharedLimit", "iconName", "raw", "billKnown", "currentBill", "futureInstallments", "currentBillCloseLabel",
                     "currentBillDueLabel", "closedToPay", "lastBillTotal", "lastBillDueLabel", "lastBillPaid", "lastBillOverdue"},
                    parent)
 {
@@ -152,6 +152,7 @@ QList<QVariantMap> AccountsModel::fetchRows()
             QVariantMap &row = rows.last();
             row.insert(u"billKnown"_s, bill.known);
             row.insert(u"currentBill"_s, bill.open);
+            row.insert(u"futureInstallments"_s, bill.futureInstallments);
             row.insert(u"currentBillCloseLabel"_s, MoneyFormat::shortDate(bill.openClosing));
             row.insert(u"currentBillDueLabel"_s, MoneyFormat::shortDate(bill.openDue));
             row.insert(u"closedToPay"_s, bill.closedToPay);

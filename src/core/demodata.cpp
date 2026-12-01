@@ -227,14 +227,20 @@ bool DemoData::populate()
         }
     }
 
-    // An installment purchase.
-    for (int i = 0; i < 6; ++i) {
-        TransactionRecord t = tx(nextId(), u"CREDIT"_s, from.addMonths(i).addDays(17), u"Notebook Loja Tech"_s, u"Electronics"_s, 549.90);
+    // An installment purchase. Like some real cards, the installments still to
+    // come are listed too: pending, no bill, dated (by Pluggy) on the purchase
+    // day, which the parser moves to each installment's own month.
+    const QDate purchased = from.addDays(17);
+    for (int i = 0; i < 10; ++i) {
+        TransactionRecord t = tx(nextId(), u"CREDIT"_s, purchased.addMonths(i), u"Notebook Loja Tech"_s, u"Electronics"_s, 549.90);
         t.installmentNumber = i + 1;
         t.totalInstallments = 10;
-        if (t.date <= today) {
-            platinumTx.append(t);
+        t.purchaseDate = purchased.toString(Qt::ISODate) + u"T14:32:10.000Z"_s;
+        if (t.date > today) {
+            t.status = u"PENDING"_s;
+            t.sourceDate = purchased;
         }
+        platinumTx.append(t);
     }
 
     // Purchases up to the last closing belong to a closed bill (billId);
@@ -278,6 +284,17 @@ bool DemoData::populate()
             platinumTx.append(tx(nextId(), u"CREDIT"_s, std::min(bill.dueDate, today), u"Pagamento recebido"_s, u"Shopping"_s, -bill.totalAmount));
         }
     }
+
+    // Like Pluggy's, the card's balance is everything not paid yet: unpaid
+    // bills, the open one and the installments still to come. Taken from the
+    // transactions, so the limit used always covers the bills.
+    double platinumDebt = 0;
+    for (const TransactionRecord &t : std::as_const(platinumTx)) {
+        platinumDebt -= t.normalizedAmount;
+    }
+    platinum.balance = std::round(platinumDebt * 100) / 100.0;
+    platinum.availableCreditLimit = platinum.creditLimit - platinum.balance;
+    Database::replaceAccounts(cardItem, {withRaw(platinum), withRaw(gold)});
 
     Database::replaceTransactions(checking.id, QDate(), checkingTx);
     Database::replaceTransactions(savings.id, QDate(), savingsTx);

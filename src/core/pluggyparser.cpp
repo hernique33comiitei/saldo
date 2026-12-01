@@ -164,7 +164,19 @@ TransactionRecord PluggyParser::parseTransaction(const QJsonObject &object, cons
     const QJsonObject card = object.value("creditCardMetadata"_L1).toObject();
     r.installmentNumber = card.value("installmentNumber"_L1).toInt();
     r.totalInstallments = card.value("totalInstallments"_L1).toInt();
+    r.purchaseDate = text(card, "purchaseDate"_L1);
     r.billId = text(card, "billId"_L1);
+
+    // Some cards list every installment still to come, all dated on the
+    // purchase day (installment 9/10 of an April purchase dated in April);
+    // once billed, each gets its own month. Date installment N N-1 months after
+    // the purchase, so a month counts only its own installment. Installments
+    // the bank already dates on their own are left alone.
+    r.sourceDate = r.date;
+    const QDate purchased = parseDate(QJsonValue(r.purchaseDate));
+    if (r.installmentNumber > 1 && purchased.isValid() && r.date == purchased) {
+        r.date = purchased.addMonths(r.installmentNumber - 1);
+    }
 
     const QJsonObject payment = object.value("paymentData"_L1).toObject();
     const QJsonObject other = payment.value(r.normalizedAmount < 0 ? "receiver"_L1 : "payer"_L1).toObject();

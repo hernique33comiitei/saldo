@@ -52,7 +52,12 @@ struct AccountRecord {
 struct TransactionRecord {
     QString id;
     QString accountId;
+    // The day the movement counts on. For an installment that Pluggy dates on
+    // the purchase day it is moved to the installment's own month (see
+    // PluggyParser::parseTransaction); sourceDate keeps Pluggy's date, which is
+    // what its dateFrom filter and the sync's reconcile window go by.
     QDate date;
+    QDate sourceDate;
     QString description;
     double amount = 0; // as returned by Pluggy
     double normalizedAmount = 0; // negative = money going out (see PluggyParser::normalizedAmount)
@@ -64,6 +69,9 @@ struct TransactionRecord {
     QString merchant;
     int installmentNumber = 0;
     int totalInstallments = 0;
+    // creditCardMetadata.purchaseDate verbatim (a timestamp): every installment
+    // of one purchase carries the same, so it identifies the purchase.
+    QString purchaseDate;
     QString billId;
     // The other side of a PIX/TED: receiver for money going out, payer for
     // money coming in. Document is digits only.

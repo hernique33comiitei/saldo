@@ -194,6 +194,27 @@ private Q_SLOTS:
         QCOMPARE(PluggyParser::normalizedAmount(u"BANK"_s, -50.0), -50.0);
     }
 
+    void installmentDates()
+    {
+        auto installment = [](const QString &date, int number, const QString &purchaseDate) {
+            const QJsonObject card{{u"installmentNumber"_s, number}, {u"totalInstallments"_s, 10}, {u"purchaseDate"_s, purchaseDate}};
+            return PluggyParser::parseTransaction(QJsonObject{{u"id"_s, u"i"_s}, {u"date"_s, date}, {u"amount"_s, 178.46}, {u"creditCardMetadata"_s, card}},
+                                                  u"CREDIT"_s);
+        };
+        // Still to come, dated on the purchase day: moved to its own month,
+        // Pluggy's date kept for the sync window.
+        TransactionRecord t = installment(u"2026-04-12T00:00:00.000Z"_s, 9, u"2026-04-12T12:56:17.000Z"_s);
+        QCOMPARE(t.date, QDate(2026, 12, 12));
+        QCOMPARE(t.sourceDate, QDate(2026, 4, 12));
+        QCOMPARE(t.purchaseDate, u"2026-04-12T12:56:17.000Z"_s);
+        // Dated by the bank already, or the first installment: unchanged.
+        t = installment(u"2026-08-10T00:00:00.000Z"_s, 5, u"2026-04-12T12:56:17.000Z"_s);
+        QCOMPARE(t.date, QDate(2026, 8, 10));
+        QCOMPARE(t.sourceDate, QDate(2026, 8, 10));
+        t = installment(u"2026-04-12T00:00:00.000Z"_s, 1, u"2026-04-12T12:56:17.000Z"_s);
+        QCOMPARE(t.date, QDate(2026, 4, 12));
+    }
+
     void cardTotalsSkipSharedLimits()
     {
         const QList<CardLimitRow> cards = {
@@ -586,6 +607,65 @@ private Q_SLOTS:
         bill = computeCardBill(card.id, today.addDays(-10), today.addDays(-3));
         QVERIFY(bill.known);
         QCOMPARE(bill.open, 30.0);
+    }
+
+    void futureInstallments()
+    {
+        QVERIFY(Database::clearAll());
+        const QDate today = QDate::currentDate();
+        AccountRecord card;
+        card.id = u"mp"_s;
+        card.itemId = u"item-f"_s;
+        card.type = u"CREDIT"_s;
+        card.creditLimit = 5000;
+        QVERIFY(Database::replaceAccounts(card.itemId, {card}));
+
+        BillRecord closed;
+        closed.id = u"bill-oct"_s;
+        closed.accountId = card.id;
+        closed.closingDate = today.addDays(-20);
+        closed.dueDate = today.addDays(-13);
+        closed.totalAmount = 178.46;
+        QVERIFY(Database::replaceBills(card.id, {closed}));
+
+        const QDate purchased = today.addMonths(-7);
+        auto installment = [&](int number, const QString &purchase, const QString &billId, double value) {
+            TransactionRecord t;
+            t.id = u"%1-%2"_s.arg(purchase).arg(number);
+            t.sourceDate = purchased;
+            t.date = billId.isEmpty() ? purchased.addMonths(number - 1) : today.addDays(-25);
+            t.normalizedAmount = -value;
+            t.status = billId.isEmpty() ? u"PENDING"_s : u"POSTED"_s;
+            t.installmentNumber = number;
+            t.totalInstallments = 10;
+            t.purchaseDate = purchase;
+            t.billId = billId;
+            return t;
+        };
+        const QString magalu = purchased.toString(Qt::ISODate) + u"T12:56:17.000Z"_s;
+        const QString other = purchased.toString(Qt::ISODate) + u"T18:00:00.000Z"_s; // another purchase the same day
+        QVERIFY(Database::replaceTransactions(card.id,
+                                              QDate(),
+                                              {installment(7, magalu, u"bill-oct"_s, 178.46),
+                                               installment(8, magalu, QString(), 178.46),
+                                               installment(9, magalu, QString(), 178.46),
+                                               installment(10, magalu, QString(), 178.46),
+                                               installment(9, other, QString(), 50),
+                                               installment(10, other, QString(), 50)}));
+
+        // Only the next installment of each purchase is on the open bill.
+        CardBill bill = computeCardBill(card.id, QDate(), QDate());
+        QCOMPARE(bill.open, 178.46 + 50);
+        QCOMPARE(bill.futureInstallments, 2 * 178.46 + 50);
+
+        // The window goes by Pluggy's date: the installments it dates on the
+        // purchase day survive a sync that does not reach that far back...
+        QVERIFY(Database::replaceTransactions(card.id, today.addDays(-30), {}));
+        QCOMPARE(computeCardBill(card.id, QDate(), QDate()).futureInstallments, 2 * 178.46 + 50);
+        // ...and the card's window reaches back to the oldest pending row, so
+        // a pending copy that comes back posted under another ID is dropped.
+        QCOMPARE(cardRereadFrom(card.id, QDate(), QDate(), today), purchased);
+
     }
 
     void repairsInconsistentSchema()

@@ -33,6 +33,17 @@ double sumSpent(const QString &where, const QVariantList &values)
     return q.exec() && q.next() ? q.value(0).toDouble() : 0.0;
 }
 
+// A later installment of a purchase whose earlier installment is still open:
+// it belongs to a bill to come, not to the open one. Some cards list every
+// installment still to come without a billId (9/10 and 10/10 next to 8/10).
+// `openCondition` puts a row (alias u) on the open bill.
+QString laterInstallmentSql(const QString &openCondition)
+{
+    return u"(t.total_installments > 1 AND COALESCE(t.purchase_date, '') <> '' AND t.installment_number >"
+           " (SELECT MIN(u.installment_number) FROM transactions u WHERE u.account_id = t.account_id"
+           " AND u.purchase_date = t.purchase_date AND u.total_installments = t.total_installments AND %1))"_s.arg(openCondition);
+}
+
 struct LastBill {
     bool found = false;
     QDate closing;
@@ -84,12 +95,20 @@ CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate,
     const bool usesBillIds = q.exec() && q.next();
 
     if (hasBills || usesBillIds) {
-        // Not on any bill yet = open bill. Payments are internal (excluded);
-        // refunds count against it.
-        bill.open = sumSpent(u"t.account_id = ? AND COALESCE(t.bill_id, '') = '' AND t.internal = 0"_s, {accountId});
+        // Not on any bill yet = open bill, but only the next installment of
+        // each purchase. Payments are internal (excluded); refunds count
+        // against it.
+        const QString unbilled = u"t.account_id = ? AND COALESCE(t.bill_id, '') = '' AND t.internal = 0 AND "_s;
+        const QString later = laterInstallmentSql(u"COALESCE(u.bill_id, '') = ''"_s);
+        bill.open = sumSpent(unbilled + u"NOT "_s + later, {accountId});
+        bill.futureInstallments = sumSpent(unbilled + later, {accountId});
         bill.known = true;
     } else if (creditCloseDate.isValid()) {
-        bill.open = sumSpent(u"t.account_id = ? AND t.date > ? AND t.internal = 0"_s, {accountId, creditCloseDate.toString(Qt::ISODate)});
+        const QString close = creditCloseDate.toString(Qt::ISODate);
+        const QString afterClose = u"t.account_id = ? AND t.date > ? AND t.internal = 0 AND "_s;
+        const QString later = laterInstallmentSql(u"u.date > ?"_s);
+        bill.open = sumSpent(afterClose + u"NOT "_s + later, {accountId, close, close});
+        bill.futureInstallments = sumSpent(afterClose + later, {accountId, close, close});
         bill.known = true;
     }
 
@@ -109,6 +128,7 @@ CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate,
         }
     }
     bill.open = std::max(0.0, bill.open);
+    bill.futureInstallments = std::max(0.0, bill.futureInstallments);
     return bill;
 }
 
@@ -121,11 +141,23 @@ QDate cardRereadFrom(const QString &accountId, const QDate &creditCloseDate, con
     if (!closing.isValid() && creditDueDate.isValid()) {
         closing = creditDueDate.addDays(-7);
     }
-    if (!closing.isValid()) {
-        return {};
+    QDate from;
+    if (closing.isValid()) {
+        // A week before the closing: purchases made just before it can still
+        // land on the next bill. Never more than two months back, in case the
+        // bills stopped coming.
+        from = std::max(closing.addDays(-7), today.addMonths(-2));
     }
-    // A week before the closing: purchases made just before it can still land
-    // on the next bill. Never more than two months back, in case the bills
-    // stopped coming.
-    return std::max(closing.addDays(-7), today.addMonths(-2));
+
+    // Pending rows are read again until they post, however old Pluggy dates
+    // them (installments still to come carry the purchase day): one can come
+    // back posted under another ID, and the pending copy must not stay behind.
+    QSqlQuery q(Database::connection());
+    q.prepare(u"SELECT MIN(COALESCE(source_date, date)) FROM transactions WHERE account_id = ? AND status = 'PENDING'"_s);
+    q.addBindValue(accountId);
+    const QDate oldestPending = q.exec() && q.next() ? QDate::fromString(q.value(0).toString(), Qt::ISODate) : QDate();
+    if (oldestPending.isValid() && (!from.isValid() || oldestPending < from)) {
+        from = oldestPending;
+    }
+    return from;
 }
