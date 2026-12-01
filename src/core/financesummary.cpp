@@ -117,7 +117,7 @@ void FinanceSummary::reload()
             continue;
         }
         ++m_connectionCount;
-        const QString name = Config::instance()->displayItemName(itemId, q.value(1).toString());
+        const QString name = Config::instance()->displayItemName(itemId, q.value(1).toString(), Database::itemInstitution(itemId));
         const QString status = q.value(2).toString();
         const QDateTime updated = QDateTime::fromString(q.value(5).toString(), Qt::ISODateWithMs);
         const QDateTime consent = QDateTime::fromString(q.value(6).toString(), Qt::ISODateWithMs);

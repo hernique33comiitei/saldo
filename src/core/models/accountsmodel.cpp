@@ -128,7 +128,7 @@ QList<QVariantMap> AccountsModel::fetchRows()
             {u"accountId"_s, id},
             {u"itemId"_s, q.value(1)},
             {u"name"_s, name},
-            {u"institution"_s, Config::instance()->displayItemName(q.value(1).toString(), q.value(4).toString())},
+            {u"institution"_s, Config::instance()->displayItemName(q.value(1).toString(), q.value(4).toString(), Database::itemInstitution(q.value(1).toString()))},
             {u"type"_s, type},
             {u"subtype"_s, subtype},
             {u"subtypeLabel"_s, subtypeLabel(subtype)},

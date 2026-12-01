@@ -73,7 +73,9 @@ public:
     Q_INVOKABLE void setItemName(const QString &itemId, const QString &name);
     // Name to show: the user's name, else the connector name unless it is the
     // generic "MeuPluggy", else "Meu Pluggy · <id start>".
-    QString displayItemName(const QString &itemId, const QString &connectorName) const;
+    // institution: the bank behind a Meu Pluggy connection
+    // (Database::itemInstitution), used when the user has not named it.
+    QString displayItemName(const QString &itemId, const QString &connectorName, const QString &institution = {}) const;
 
     Q_INVOKABLE bool isCardIncluded(const QString &accountId) const;
     Q_INVOKABLE void setCardIncluded(const QString &accountId, bool included);

@@ -257,7 +257,7 @@ void SyncManager::processNextItem()
 
     m_client->getItem(itemId, [this, itemId](const PluggyClient::Reply &reply) {
         if (!reply.ok()) {
-            m_errors.append(i18n("%1: %2", Config::instance()->displayItemName(itemId, QString()), reply.error));
+            m_errors.append(i18n("%1: %2", Config::instance()->displayItemName(itemId, QString(), Database::itemInstitution(itemId)), reply.error));
             m_errorsNeedUser = m_errorsNeedUser || reply.needsUser();
             processNextItem();
             return;
@@ -269,7 +269,7 @@ void SyncManager::processNextItem()
 
         if (item.status == "LOGIN_ERROR"_L1 || item.errorCode == "USER_AUTHORIZATION_EXPIRED"_L1) {
             m_errors.append(i18n("%1: the Meu Pluggy authorization expired or was revoked. Reconnect it in the Pluggy dashboard.",
-                                 Config::instance()->displayItemName(itemId, item.connectorName)));
+                                 Config::instance()->displayItemName(itemId, item.connectorName, Database::itemInstitution(itemId))));
             m_errorsNeedUser = true;
         }
 

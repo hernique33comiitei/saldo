@@ -29,6 +29,9 @@ public:
     static void setMeta(const QString &key, const QString &value);
     static QDateTime itemLastUpdated(const QString &itemId);
     static bool hasAccounts(const QString &itemId);
+    // The bank behind a connection, from its accounts' transfer numbers
+    // (bankName()); empty when none is known.
+    static QString itemInstitution(const QString &itemId);
     static bool isEmpty();
 
     // Each write runs in its own SQL transaction and returns false on error.

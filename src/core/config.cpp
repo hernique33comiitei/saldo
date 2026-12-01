@@ -352,7 +352,7 @@ void Config::setItemName(const QString &itemId, const QString &name)
     Q_EMIT itemNamesChanged();
 }
 
-QString Config::displayItemName(const QString &itemId, const QString &connectorName) const
+QString Config::displayItemName(const QString &itemId, const QString &connectorName, const QString &institution) const
 {
     const QString name = m_itemNames.value(itemId);
     if (!name.isEmpty()) {
@@ -362,6 +362,10 @@ QString Config::displayItemName(const QString &itemId, const QString &connectorN
     compactConnector.remove(u' ');
     if (!connectorName.isEmpty() && compactConnector != "meupluggy"_L1) {
         return connectorName;
+    }
+    if (!institution.isEmpty()) {
+        // The id start tells two connections to one bank apart.
+        return i18nc("connection the user has not named yet; %1 bank, %2 start of its id", "%1 · %2", institution, itemId.left(4));
     }
     return i18nc("connection the user has not named yet; %1 is the start of its id", "Meu Pluggy · %1", itemId.left(4));
 }

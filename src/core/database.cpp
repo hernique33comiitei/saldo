@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "database.h"
 
+#include "banks.h"
 #include "demodata.h"
 #include "logging.h"
 #include "paths.h"
@@ -9,6 +10,8 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSaveFile>
 #include <QSet>
 #include <QSqlError>
@@ -332,6 +335,24 @@ bool Database::hasAccounts(const QString &itemId)
     query.prepare(u"SELECT 1 FROM accounts WHERE item_id = ? LIMIT 1"_s);
     query.addBindValue(itemId);
     return exec(query) && query.next();
+}
+
+QString Database::itemInstitution(const QString &itemId)
+{
+    QSqlQuery query(connection());
+    query.prepare(u"SELECT raw FROM accounts WHERE item_id = ? AND type = 'BANK' ORDER BY id"_s);
+    query.addBindValue(itemId);
+    if (!exec(query)) {
+        return {};
+    }
+    while (query.next()) {
+        const QJsonObject bank = QJsonDocument::fromJson(query.value(0).toByteArray()).object().value("bankData"_L1).toObject();
+        const QString name = bankName(bank.value("transferNumber"_L1).toString().left(3));
+        if (!name.isEmpty()) {
+            return name;
+        }
+    }
+    return {};
 }
 
 bool Database::isEmpty()

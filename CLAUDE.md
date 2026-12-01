@@ -123,8 +123,9 @@ app (not the widget) also targets Android.
   (`./install.sh --restart-plasma`).
 - **One Meu Pluggy item per bank.** The authorization page ("Selecione a conta") shares a single
   bank, so each bank is its own item (max 5), and Pluggy names every one "MeuPluggy". Always show
-  a connection through `Config::displayItemName()` (user-given name → connector name → "Meu Pluggy ·
-  <id start>"), never the raw `connector_name`.
+  a connection through `Config::displayItemName()` (user-given name → connector name → the bank
+  from its accounts' `bankData.transferNumber` COMPE code, "Inter · <id start>" (`bankName()`,
+  `Database::itemInstitution()`) → "Meu Pluggy · <id start>"), never the raw `connector_name`.
 - **Pluggy dashboard labels** (Portuguese UI) are quoted verbatim inside English strings, e.g.
   `“Itens Conectados”`, with an `i18nc` context telling translators to keep them as is.
   Keep the setup guide (`SetupPage.qml`) in sync with the dashboard if Pluggy renames things.

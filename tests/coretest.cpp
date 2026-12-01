@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+#include "banks.h"
 #include "cardbills.h"
 #include "cardtotals.h"
 #include "categories.h"
@@ -265,6 +266,21 @@ private Q_SLOTS:
         // Meu Pluggy items are all called "MeuPluggy": fall back to the id.
         QVERIFY(config->displayItemName(id, u"MeuPluggy"_s).endsWith(u"3fa8"_s));
         QCOMPARE(config->displayItemName(id, u"Banco Exemplo"_s), u"Banco Exemplo"_s);
+        // ...or to the bank its accounts' transfer numbers name.
+        QCOMPARE(bankName(u"077"_s), u"Inter"_s);
+        QVERIFY(bankName(u"999"_s).isEmpty());
+        QCOMPARE(config->displayItemName(id, u"MeuPluggy"_s, u"Inter"_s), u"Inter · 3fa8"_s);
+        QVERIFY(Database::clearAll());
+        AccountRecord card;
+        card.id = u"card"_s;
+        card.itemId = id;
+        card.type = u"CREDIT"_s;
+        AccountRecord checking = card;
+        checking.id = u"checking"_s;
+        checking.type = u"BANK"_s;
+        checking.raw = R"({"bankData":{"transferNumber":"260/0001/12345-6"}})";
+        QVERIFY(Database::replaceAccounts(id, {card, checking}));
+        QCOMPARE(Database::itemInstitution(id), u"Nubank"_s);
         config->setItemName(id, u"  Nubank "_s);
         QCOMPARE(config->itemName(id), u"Nubank"_s);
         QCOMPARE(config->displayItemName(id, u"MeuPluggy"_s), u"Nubank"_s);

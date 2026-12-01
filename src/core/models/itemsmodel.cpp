@@ -77,7 +77,7 @@ QList<QVariantMap> ItemsModel::fetchRows()
 
         rows.append(QVariantMap{
             {u"itemId"_s, id},
-            {u"connectorName"_s, Config::instance()->displayItemName(id, connector)},
+            {u"connectorName"_s, Config::instance()->displayItemName(id, connector, Database::itemInstitution(id))},
             {u"nickname"_s, Config::instance()->itemName(id)},
             {u"accountsSummary"_s, names.join(u" · "_s)},
             {u"status"_s, status},
