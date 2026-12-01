@@ -62,7 +62,8 @@ app (not the widget) also targets Android.
   CPF/CNPJ (`counterparty_document` ∈ accounts' `tax_number`), equal out/in pairs between
   connected bank accounts within 3 days (transfer categories on both sides, so coincidences
   like a taxi and its reimbursement stay counted), and bank → card bill payments within
-  −2…+7 days (the card side often says "Shopping"). Manual overrides (`transaction_overrides`,
+  −2…+7 days (the card side often says "Shopping"). Pairs are matched closest first (walking
+  outflows by date paired a card payment with a transfer six days earlier); ties still match. Manual overrides (`transaction_overrides`,
   set from the transaction dialog) win. Every aggregate uses `Database::countedSql()`,
   `incomeSql()` and `expenseSql()` (aliases `t`/`a`): income only from bank accounts, money into
   a card that isn't a payment is a refund and lowers expenses. Verified against real data: without
@@ -411,6 +412,9 @@ i18n: translate the new sync error messages
   change the item ID.
 - Pluggy refreshes Meu Pluggy items daily and they cannot be forced (`PATCH /items` does not
   apply), so "Refresh" only re-reads Pluggy. Unchanged `lastUpdatedAt` → the item is skipped.
+- `GET /v2/transactions` also takes `createdAtFrom` (when Pluggy stored the row), but a new or
+  renewed item stores its whole history that day. Not used: on 2026-12-01 no bank row had
+  reached Pluggy more than 7 days after its date (cards are covered by `cardRereadFrom()`).
 - Endpoints: `GET /items/{id}`, `GET /accounts?itemId` (paged, 500/page),
   `GET /v2/transactions?accountId&dateFrom` (cursor `next`; the page-based `/transactions`
   retires on 2026-12-31), `GET /bills?accountId`, `GET /investments?itemId`, `GET /categories`.

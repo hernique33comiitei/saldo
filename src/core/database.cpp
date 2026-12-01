@@ -17,7 +17,7 @@
 
 #include <cmath>
 #include <functional>
-#include <limits>
+#include <tuple>
 
 using namespace Qt::StringLiterals;
 
@@ -631,8 +631,12 @@ bool transferLike(const QString &category)
         || category.startsWith("credit card payment"_L1);
 }
 
-// Greedy one-to-one matching: each outflow takes the closest unmatched inflow
-// of exactly the same amount within [minDays, maxDays] (in - out).
+// One-to-one matching of outflows and inflows of exactly the same amount
+// within [minDays, maxDays] (in - out), closest pairs first. Walking the
+// outflows by date instead let an earlier outflow take an inflow that had a
+// same-day outflow of its own (real data: a card payment paired with an
+// unrelated transfer six days before it). Ties between identical pairs are
+// still matched: equal amounts on one day between the user's own accounts.
 void matchPairs(QList<TxRow> &rows,
                 const std::function<bool(const TxRow &)> &isOut,
                 const std::function<bool(const TxRow &)> &isIn,
@@ -647,34 +651,38 @@ void matchPairs(QList<TxRow> &rows,
             inflows[rows.at(i).cents].append(i);
         }
     }
-    QList<int> outflows;
-    for (int i = 0; i < rows.size(); ++i) {
-        if (!used.contains(i) && rows.at(i).cents < 0 && isOut(rows.at(i))) {
-            outflows.append(i);
-        }
-    }
-    std::sort(outflows.begin(), outflows.end(), [&rows](int a, int b) {
-        return rows.at(a).date < rows.at(b).date;
-    });
-    for (int o : std::as_const(outflows)) {
+    struct Candidate {
+        qint64 distance;
+        int out;
+        int in;
+    };
+    QList<Candidate> candidates;
+    for (int o = 0; o < rows.size(); ++o) {
         const TxRow &out = rows.at(o);
-        const QList<int> candidates = inflows.value(-out.cents);
-        int best = -1;
-        qint64 bestDistance = std::numeric_limits<qint64>::max();
-        for (int i : candidates) {
-            if (used.contains(i) || rows.at(i).account == out.account) {
+        if (used.contains(o) || out.cents >= 0 || !isOut(out)) {
+            continue;
+        }
+        for (int i : inflows.value(-out.cents)) {
+            if (rows.at(i).account == out.account) {
                 continue;
             }
             const qint64 days = out.date.daysTo(rows.at(i).date);
-            if (days < minDays || days > maxDays) {
-                continue;
-            }
-            if (std::abs(days) < bestDistance) {
-                bestDistance = std::abs(days);
-                best = i;
+            if (days >= minDays && days <= maxDays) {
+                candidates.append({std::abs(days), o, i});
             }
         }
-        if (best < 0) {
+    }
+    // Deterministic order: distance, then dates, then ids.
+    std::sort(candidates.begin(), candidates.end(), [&rows](const Candidate &a, const Candidate &b) {
+        const auto key = [&rows](const Candidate &c) {
+            return std::tie(c.distance, rows.at(c.out).date, rows.at(c.in).date, rows.at(c.out).id, rows.at(c.in).id);
+        };
+        return key(a) < key(b);
+    });
+    for (const Candidate &candidate : std::as_const(candidates)) {
+        const int o = candidate.out;
+        const int best = candidate.in;
+        if (used.contains(o) || used.contains(best)) {
             continue;
         }
         used.insert(o);

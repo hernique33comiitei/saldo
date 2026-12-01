@@ -470,6 +470,45 @@ private Q_SLOTS:
         QVERIFY(Database::setInternalOverride(u"boleto"_s, -1));
     }
 
+    void transferPairsClosestFirst()
+    {
+        QVERIFY(Database::clearAll());
+        AccountRecord bank;
+        bank.id = u"bank"_s;
+        bank.itemId = u"item-p"_s;
+        bank.type = u"BANK"_s;
+        AccountRecord card = bank;
+        card.id = u"card"_s;
+        card.type = u"CREDIT"_s;
+        QVERIFY(Database::replaceAccounts(bank.itemId, {bank, card}));
+        auto tx = [](const QString &id, const QDate &date, const QString &category, double normalized) {
+            TransactionRecord t;
+            t.id = id;
+            t.date = date;
+            t.category = category;
+            t.normalizedAmount = normalized;
+            return t;
+        };
+        // Two equal transfers out, six days apart; the card got the money on
+        // the day of the second one. Walking the outflows by date paired it
+        // with the first.
+        QVERIFY(Database::replaceTransactions(bank.id,
+                                              QDate(),
+                                              {tx(u"early"_s, QDate(2026, 3, 10), u"Transfers"_s, -1000),
+                                               tx(u"same-day"_s, QDate(2026, 3, 16), u"Transfers"_s, -1000)}));
+        QVERIFY(Database::replaceTransactions(card.id, QDate(), {tx(u"payment"_s, QDate(2026, 3, 16), u"Shopping"_s, 1000)}));
+        QVERIFY(Database::detectInternalTransfers());
+        auto match = [](const QString &id) {
+            QSqlQuery q(Database::connection());
+            q.prepare(u"SELECT internal, COALESCE(internal_match, '') FROM transactions WHERE id = ?"_s);
+            q.addBindValue(id);
+            q.exec();
+            return q.next() ? std::make_pair(q.value(0).toInt(), q.value(1).toString()) : std::make_pair(-1, QString());
+        };
+        QCOMPARE(match(u"same-day"_s), std::make_pair(1, u"payment"_s));
+        QCOMPARE(match(u"early"_s), std::make_pair(0, QString()));
+    }
+
     void balanceSnapshots()
     {
         QVERIFY(Database::clearAll());
