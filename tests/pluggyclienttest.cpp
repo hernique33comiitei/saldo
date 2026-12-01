@@ -34,6 +34,7 @@ public:
     QList<Request> requests;
     bool rejectNextAccounts = false; // simulate an expired API key
     bool rateLimitBills = false;
+    bool loopCursor = false; // /v2/transactions keeps answering with the same cursor
     int itemStatus = 200; // GET /items/{id}
 
     FakePluggy()
@@ -127,6 +128,8 @@ private:
             if (after.isEmpty()) {
                 reply(socket, 200, {{u"results"_s, QJsonArray{QJsonObject{{u"id"_s, u"t1"_s}}, QJsonObject{{u"id"_s, u"t2"_s}}}},
                                     {u"next"_s, u"?accountId=a&after=eyJpZCI6InQyIn0%3D"_s}});
+            } else if (loopCursor) {
+                reply(socket, 200, {{u"results"_s, QJsonArray{QJsonObject{{u"id"_s, u"t3"_s}}}}, {u"next"_s, u"?accountId=a&after=eyJpZCI6InQyIn0%3D"_s}});
             } else {
                 reply(socket, 200, {{u"results"_s, QJsonArray{QJsonObject{{u"id"_s, QString(u"t3:"_s + after)}}}}, {u"next"_s, QJsonValue::Null}});
             }
@@ -228,6 +231,19 @@ private Q_SLOTS:
         // First request carries the filters; one API key for the whole run.
         QCOMPARE(server.requests.at(1).query.queryItemValue(u"dateFrom"_s), u"2026-01-31"_s);
         QCOMPARE(server.authCalls, 1);
+
+        // A cursor pointing back at the page just read ends the listing
+        // instead of looping up to the page limit.
+        server.loopCursor = true;
+        server.requests.clear();
+        done = false;
+        client.getTransactions(u"a"_s, QDate(2026, 1, 31), [&](const QJsonArray &array, const QString &) {
+            results = array;
+            done = true;
+        });
+        QTRY_VERIFY(done);
+        QCOMPARE(results.size(), 3);
+        QCOMPARE(server.requests.size(), 2);
     }
 
     // A rejected Client Secret needs the user, even when it shows up in a GET

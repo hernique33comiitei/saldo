@@ -230,7 +230,8 @@ void PluggyClient::getCursor(const QString &path, const QString &query, const Ar
             if (next.startsWith(u'?')) {
                 next.remove(0, 1);
             }
-            if (!next.isEmpty() && ++(*pages) < MaxPages) {
+            // A cursor that points back at the page just read would loop.
+            if (!next.isEmpty() && next != pageQuery && ++(*pages) < MaxPages) {
                 (*fetch)(next);
             } else {
                 callback(*results, QString());
