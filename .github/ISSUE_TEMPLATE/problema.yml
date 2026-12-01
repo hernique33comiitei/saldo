@@ -1,0 +1,62 @@
+name: Problema
+description: Algo não funciona ou mostra um valor errado.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Nunca cole** o seu Client ID, Client Secret, IDs de item ou valores reais das suas contas:
+        esta página é pública. Para mostrar um valor errado, troque os números ou use `saldo --demo`.
+        Falhas de segurança vão por um [aviso privado](https://github.com/hernique33comiitei/saldo/security/advisories/new).
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: E o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abra a Visão geral
+        2. Escolha o mês…
+  - type: dropdown
+    id: where
+    attributes:
+      label: Onde
+      options:
+        - App no computador
+        - Widget do Plasma
+        - App no Android
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do Saldo
+      description: "`saldo --version`, ou Sobre o Saldo no app"
+      placeholder: saldo 0.1.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Sistema
+      placeholder: Fedora 44 / Ubuntu 26.04 / Android 14
+    validations:
+      required: true
+  - type: input
+    id: bank
+    attributes:
+      label: Banco, se o problema é com os dados de um
+      placeholder: PicPay, cartão de crédito
+  - type: textarea
+    id: logs
+    attributes:
+      label: Mensagens de erro
+      description: |
+        No computador: `QT_FORCE_STDERR_LOGGING=1 saldo` no terminal. Confira antes de colar: nada de
+        IDs, nomes ou valores das suas contas.
+      render: text

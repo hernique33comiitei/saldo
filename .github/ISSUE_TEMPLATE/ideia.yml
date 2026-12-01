@@ -1,0 +1,25 @@
+name: Ideia
+description: Uma tela, um gráfico ou algo que faria o Saldo mais útil.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: O que você quer saber ou fazer
+      description: O problema do seu dia a dia, antes da solução.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Como você imagina
+      description: Pode ser um esboço, um print de outro app (sem dados reais) ou só uma descrição.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Onde
+      multiple: true
+      options:
+        - App no computador
+        - Widget do Plasma
+        - App no Android
