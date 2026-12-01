@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: saldo 0.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/hernique33comiitei/saldo/issues\n"
-"POT-Creation-Date: 2026-12-01 11:14-0300\n"
+"POT-Creation-Date: 2026-12-01 11:22-0300\n"
 "PO-Revision-Date: 2026-11-21 12:00-0300\n"
 "Last-Translator: Henrique Oliveira <henriik.dev@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -95,7 +95,12 @@ msgid_plural "Meu Pluggy personal use allows at most %1 connections."
 msgstr[0] "O uso pessoal do Meu Pluggy permite no máximo %1 conexão."
 msgstr[1] "O uso pessoal do Meu Pluggy permite no máximo %1 conexões."
 
-#: src/core/config.cpp:366
+#: src/core/config.cpp:368
+msgctxt "connection the user has not named yet; %1 bank, %2 start of its id"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: src/core/config.cpp:370
 msgctxt "connection the user has not named yet; %1 is the start of its id"
 msgid "Meu Pluggy · %1"
 msgstr "Meu Pluggy · %1"
