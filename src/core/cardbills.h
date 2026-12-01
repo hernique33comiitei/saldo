@@ -51,3 +51,11 @@ struct CardBill {
 // creditCloseDate/creditDueDate: the card's creditData dates, used when the
 // institution has no bill history.
 SALDOCORE_EXPORT CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate, const QDate &creditDueDate);
+
+// Date from which a sync must re-read the card's transactions: a week before the
+// last bill's closing, so the whole open bill. Some institutions do not share
+// the open bill's purchases as they happen (in Nov 2026 Pluggy had none of
+// PicPay's for three weeks while the limit used grew); when they show up later
+// with their purchase dates, a window of the last few days would miss them.
+// Invalid when neither the bills nor creditData give a date.
+SALDOCORE_EXPORT QDate cardRereadFrom(const QString &accountId, const QDate &creditCloseDate, const QDate &creditDueDate, const QDate &today);

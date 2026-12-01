@@ -32,6 +32,34 @@ double sumSpent(const QString &where, const QVariantList &values)
     }
     return q.exec() && q.next() ? q.value(0).toDouble() : 0.0;
 }
+
+struct LastBill {
+    bool found = false;
+    QDate closing;
+    QDate due;
+    double total = 0;
+};
+
+// The most recent /bills object of the account. Some institutions leave its
+// closing date out: it is taken as a week before the due date then.
+LastBill lastBill(const QString &accountId)
+{
+    LastBill bill;
+    QSqlQuery q(Database::connection());
+    q.prepare(u"SELECT closing_date, due_date, total_amount FROM bills WHERE account_id = ? ORDER BY due_date DESC LIMIT 1"_s);
+    q.addBindValue(accountId);
+    if (!q.exec() || !q.next()) {
+        return bill;
+    }
+    bill.found = true;
+    bill.due = QDate::fromString(q.value(1).toString(), Qt::ISODate);
+    bill.closing = QDate::fromString(q.value(0).toString(), Qt::ISODate);
+    if (!bill.closing.isValid() && bill.due.isValid()) {
+        bill.closing = bill.due.addDays(-7);
+    }
+    bill.total = q.value(2).toDouble();
+    return bill;
+}
 }
 
 CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate, const QDate &creditDueDate)
@@ -40,16 +68,12 @@ CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate,
     const QDate today = QDate::currentDate();
     QSqlQuery q(Database::connection());
 
-    q.prepare(u"SELECT closing_date, due_date, total_amount FROM bills WHERE account_id = ? ORDER BY due_date DESC LIMIT 1"_s);
-    q.addBindValue(accountId);
-    const bool hasBills = q.exec() && q.next();
+    const LastBill last = lastBill(accountId);
+    const bool hasBills = last.found;
     if (hasBills) {
-        bill.lastDue = QDate::fromString(q.value(1).toString(), Qt::ISODate);
-        bill.lastClosing = QDate::fromString(q.value(0).toString(), Qt::ISODate);
-        if (!bill.lastClosing.isValid() && bill.lastDue.isValid()) {
-            bill.lastClosing = bill.lastDue.addDays(-7);
-        }
-        bill.lastTotal = q.value(2).toDouble();
+        bill.lastDue = last.due;
+        bill.lastClosing = last.closing;
+        bill.lastTotal = last.total;
     } else {
         bill.lastClosing = creditCloseDate;
         bill.lastDue = creditDueDate;
@@ -86,4 +110,22 @@ CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate,
     }
     bill.open = std::max(0.0, bill.open);
     return bill;
+}
+
+QDate cardRereadFrom(const QString &accountId, const QDate &creditCloseDate, const QDate &creditDueDate, const QDate &today)
+{
+    QDate closing = lastBill(accountId).closing;
+    if (!closing.isValid()) {
+        closing = creditCloseDate;
+    }
+    if (!closing.isValid() && creditDueDate.isValid()) {
+        closing = creditDueDate.addDays(-7);
+    }
+    if (!closing.isValid()) {
+        return {};
+    }
+    // A week before the closing: purchases made just before it can still land
+    // on the next bill. Never more than two months back, in case the bills
+    // stopped coming.
+    return std::max(closing.addDays(-7), today.addMonths(-2));
 }

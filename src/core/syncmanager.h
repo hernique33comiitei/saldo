@@ -84,7 +84,7 @@ private:
     void fail(const QString &message);
 
     void runDbJob(std::function<bool()> job, std::function<void(bool ok)> done);
-    QDate transactionsFrom(const QString &accountId) const;
+    QDate transactionsFrom(const AccountRecord &account) const;
     void setRunning(bool running);
     void setProgress(const QString &text);
     void setLastError(const QString &error, bool actionNeeded = false);

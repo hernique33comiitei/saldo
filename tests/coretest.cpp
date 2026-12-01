@@ -529,6 +529,15 @@ private Q_SLOTS:
         QCOMPARE(bill.openDue, lastDue.addMonths(1));
         QCOMPARE(bill.toPay(), bill.open);
 
+        // A sync re-reads the whole open bill (from a week before the last
+        // closing), whatever creditData says, and never more than two months.
+        QCOMPARE(cardRereadFrom(card.id, QDate(), QDate(), today), lastClosing.addDays(-7));
+        QCOMPARE(cardRereadFrom(card.id, today.addDays(-90), QDate(), today), lastClosing.addDays(-7));
+        QCOMPARE(cardRereadFrom(u"no-such-card"_s, today.addDays(-12), today.addDays(-5), today), today.addDays(-19));
+        QCOMPARE(cardRereadFrom(u"no-such-card"_s, QDate(), today.addDays(-5), today), today.addDays(-19));
+        QCOMPARE(cardRereadFrom(u"no-such-card"_s, today.addDays(-200), QDate(), today), today.addMonths(-2));
+        QVERIFY(!cardRereadFrom(u"no-such-card"_s, QDate(), QDate(), today).isValid());
+
         FinanceSummary *summary = FinanceSummary::instance();
         summary->reload();
         QCOMPARE(summary->nextBills(), 900.1 + 410.25 - 20);
@@ -565,6 +574,11 @@ private Q_SLOTS:
         QCOMPARE(bill.lastUnpaid, 1000.0);
         QCOMPARE(bill.closedToPay, 0.0);
         QCOMPARE(bill.toPay(), 50.0);
+
+        // A bill without its closing date closed a week before it was due.
+        closed.closingDate = QDate();
+        QVERIFY(Database::replaceBills(card.id, {closed}));
+        QCOMPARE(cardRereadFrom(card.id, QDate(), QDate(), today), today.addDays(-5 - 7 - 7));
 
         // No bills and no billIds at all: fall back to the creditData closing date.
         QVERIFY(Database::replaceBills(card.id, {}));

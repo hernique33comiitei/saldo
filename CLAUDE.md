@@ -411,7 +411,11 @@ i18n: translate the new sync error messages
   retires on 2026-12-31), `GET /bills?accountId`, `GET /investments?itemId`, `GET /categories`.
   Bills and investments are optional: errors there are logged, not shown.
 - Incremental sync re-fetches the last 7 days of each account and replaces that window
-  (`Database::replaceTransactions`), dropping pending movements that vanished upstream.
+  (`Database::replaceTransactions`), dropping pending movements that vanished upstream. Cards
+  re-fetch the whole open bill (from a week before the last closing, at most 2 months:
+  `cardRereadFrom()`): in Nov 2026 Pluggy had no PicPay card purchases after the 9th for three
+  weeks, while the item updated daily and the limit used grew; purchases that arrive that late
+  with their own dates would fall outside a 7-day window and never be fetched.
 - **Confirmed with real data:** amounts are in reais (not cents); bank movements come signed
   (DEBIT negative), card purchases come positive (hence `normalizedAmount`); a card account's
   `balance` is the whole debt. *Settings → Raw Data…* shows the raw account JSON for checking.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "syncmanager.h"
 
+#include "cardbills.h"
 #include "config.h"
 #include "credentials.h"
 #include "database.h"
@@ -17,6 +18,8 @@
 #include <QFutureWatcher>
 #include <QJsonObject>
 #include <QtConcurrentRun>
+
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -306,15 +309,24 @@ void SyncManager::fetchAccounts(const QString &itemId)
     });
 }
 
-QDate SyncManager::transactionsFrom(const QString &accountId) const
+QDate SyncManager::transactionsFrom(const AccountRecord &account) const
 {
-    const QDate wanted = QDate::currentDate().addMonths(-Config::instance()->historyMonths());
-    const QDate syncedOn = QDate::fromString(Database::meta(metaTxSynced(accountId)), Qt::ISODate);
-    const QDate fetchedFrom = QDate::fromString(Database::meta(metaTxFrom(accountId)), Qt::ISODate);
+    const QDate today = QDate::currentDate();
+    const QDate wanted = today.addMonths(-Config::instance()->historyMonths());
+    const QDate syncedOn = QDate::fromString(Database::meta(metaTxSynced(account.id)), Qt::ISODate);
+    const QDate fetchedFrom = QDate::fromString(Database::meta(metaTxFrom(account.id)), Qt::ISODate);
     if (!syncedOn.isValid() || !fetchedFrom.isValid() || wanted < fetchedFrom) {
         return wanted; // first sync, or the history setting grew
     }
-    return syncedOn.addDays(-ReconcileDays);
+    QDate from = syncedOn.addDays(-ReconcileDays);
+    if (account.type == "CREDIT"_L1) {
+        // The whole open bill: some banks share its purchases late, with old dates.
+        const QDate cardFrom = cardRereadFrom(account.id, account.closeDate, account.dueDate, today);
+        if (cardFrom.isValid()) {
+            from = std::min(from, std::max(cardFrom, wanted));
+        }
+    }
+    return from;
 }
 
 void SyncManager::processNextAccount(const QString &itemId)
@@ -324,7 +336,7 @@ void SyncManager::processNextAccount(const QString &itemId)
         return;
     }
     const AccountRecord account = m_accountQueue.takeFirst();
-    const QDate from = transactionsFrom(account.id);
+    const QDate from = transactionsFrom(account);
     setProgress(i18n("Downloading transactions: %1…", account.marketingName.isEmpty() ? account.name : account.marketingName));
 
     m_client->getTransactions(account.id, from, [this, itemId, account, from](const QJsonArray &results, const QString &error) {
