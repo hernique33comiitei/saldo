@@ -14,8 +14,9 @@ app (not the widget) also targets Android.
 - **Code, comments, CLAUDE.md, the release skill and commit messages are English only.** The UI
   is localized via KI18n: source strings in English, Portuguese **only** in `po/pt_BR.po`
   (compiled to `saldo.mo` by CMake). The exception is what faces users on GitHub: `README.md`,
-  the repository description and the README screenshots are in **Brazilian Portuguese**, because
-  the app only works with Brazilian banks (Open Finance Brasil), so that is its audience.
+  `SECURITY.md`, the issue forms (`.github/ISSUE_TEMPLATE/`), the repository description and the
+  README screenshots are in **Brazilian Portuguese**, because the app only works with Brazilian
+  banks (Open Finance Brasil), so that is its audience.
   Changelogs (spec, debian, metainfo, release notes) stay English.
   - App QML (`src/app/`) uses `i18n()`. QML that also runs inside plasmashell (`src/core/qml/`,
     `plasmoid/`) uses `i18nd("saldo", …)`, because plasmashell has another default domain.
@@ -442,6 +443,9 @@ once all three built, with the top `debian/changelog` entry as its text.
 
 - **The trigger is a tag `v*`, not a commit.** Pushing to `main` — even bumping the version — never
   builds a release. A release happens only when a `vX.Y.Z` tag is pushed.
+- **CI** (`.github/workflows/ci.yml`, every push to `main` and every pull request): builds in a
+  `fedora:44` container with the spec's dependencies, runs ctest (check-ui included) and msgfmt,
+  and loads every demo page failing on QML warnings. The README's CI badge shows it.
 - The version only names the package — it does **not** trigger anything, but it **must match the tag**:
   the workflow's first job (`check`) fails when the tag, CMake, spec, `debian/changelog` and the
   metainfo `<release>` disagree.
@@ -571,7 +575,8 @@ The README tables come from installing the release packages in clean containers 
 (`aapt2 dump badging`: 28 = Android 9): `tools/check-platforms.sh X.Y.Z` does it all from the
 published release. One column per series (`Saldo 0.1.x`…), added by the release skill for each new
 X.Y.0; re-run it and update the tables whenever a build image changes (the Fedora pin, the Ubuntu
-container, Qt/KF versions). Checked with v0.0.3: Fedora
+container, Qt/KF versions). The platform badges at the top of the README (Fedora, Debian, Ubuntu,
+Android, Plasma) and its install table repeat the matrix: change them with it. Checked with v0.0.3: Fedora
 44/45, Ubuntu 26.04/26.10 and Debian testing install; Fedora 43, Ubuntu 24.04 and Debian 13 do not.
 
 ### Install for users
