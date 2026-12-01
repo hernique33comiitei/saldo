@@ -391,12 +391,42 @@ bool Database::replaceAccounts(const QString &itemId, const QList<AccountRecord>
         }
     }
 
+    // Pluggy now and then sends a card without its creditData: keep the limit,
+    // dates and minimum payment of the last sync rather than a zero limit.
+    QList<AccountRecord> rows = accounts;
+    QSqlQuery previous(db);
+    previous.prepare(
+        u"SELECT credit_limit, available_credit_limit, minimum_payment, close_date, due_date, brand, level, holder_type,"
+        " credit_status FROM accounts WHERE id = ? AND has_credit = 1"_s);
+    for (AccountRecord &a : rows) {
+        if (a.type != "CREDIT"_L1 || a.hasCredit) {
+            continue;
+        }
+        previous.addBindValue(a.id);
+        if (!exec(previous)) {
+            return false;
+        }
+        if (previous.next()) {
+            a.hasCredit = true;
+            a.creditLimit = previous.value(0).toDouble();
+            a.availableCreditLimit = previous.value(1).toDouble();
+            a.minimumPayment = previous.value(2).toDouble();
+            a.closeDate = QDate::fromString(previous.value(3).toString(), Qt::ISODate);
+            a.dueDate = QDate::fromString(previous.value(4).toString(), Qt::ISODate);
+            a.brand = previous.value(5).toString();
+            a.level = previous.value(6).toString();
+            a.holderType = previous.value(7).toString();
+            a.creditStatus = previous.value(8).toString();
+        }
+        previous.finish();
+    }
+
     QSqlQuery insert(db);
     insert.prepare(
         u"INSERT OR REPLACE INTO accounts (id, item_id, type, subtype, name, marketing_name, number, owner, currency,"
         " balance, has_credit, credit_limit, available_credit_limit, minimum_payment, close_date, due_date, brand,"
         " level, holder_type, credit_status, tax_number, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"_s);
-    for (const AccountRecord &a : accounts) {
+    for (const AccountRecord &a : std::as_const(rows)) {
         insert.addBindValue(a.id);
         insert.addBindValue(itemId);
         insert.addBindValue(a.type);
@@ -820,6 +850,11 @@ bool Database::recordBalanceSnapshot(const QDate &day)
     query.prepare(u"INSERT OR REPLACE INTO balance_snapshots (day, account_id, balance) SELECT ?, id, balance FROM accounts WHERE type = 'BANK'"_s);
     query.addBindValue(day.toString(Qt::ISODate));
     return exec(query);
+}
+
+QString Database::openInvestmentSql()
+{
+    return u"(COALESCE(status, '') <> 'TOTAL_WITHDRAWAL' OR ABS(COALESCE(balance, 0)) >= 0.005)"_s;
 }
 
 QString Database::countedSql()

@@ -60,6 +60,9 @@ public:
     // Income only comes from bank accounts; money coming into a card is a
     // refund (it lowers expenses) or a bill payment (internal).
     static QString countedSql();
+    // Positions still held. A TOTAL_WITHDRAWAL status can be stale: a position
+    // that still has a balance is open.
+    static QString openInvestmentSql();
     static QString incomeSql();
     static QString expenseSql();
 

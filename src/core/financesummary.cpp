@@ -60,7 +60,7 @@ void FinanceSummary::reload()
     m_totalCash = q.next() ? q.value(0).toDouble() : 0;
     m_accountCount = q.value(1).toInt();
 
-    q.exec(u"SELECT COALESCE(SUM(balance), 0), COUNT(*) FROM investments WHERE COALESCE(status, '') <> 'TOTAL_WITHDRAWAL'"_s);
+    q.exec(u"SELECT COALESCE(SUM(balance), 0), COUNT(*) FROM investments WHERE "_s + Database::openInvestmentSql());
     m_totalInvested = q.next() ? q.value(0).toDouble() : 0;
     m_investmentCount = q.value(1).toInt();
 

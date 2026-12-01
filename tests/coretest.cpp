@@ -470,6 +470,51 @@ private Q_SLOTS:
         QVERIFY(Database::setInternalOverride(u"boleto"_s, -1));
     }
 
+    void keepsWhatPluggyLeftOut()
+    {
+        QVERIFY(Database::clearAll());
+        AccountRecord card;
+        card.id = u"card"_s;
+        card.itemId = u"item-k"_s;
+        card.type = u"CREDIT"_s;
+        card.hasCredit = true;
+        card.creditLimit = 3000;
+        card.availableCreditLimit = 1200;
+        card.dueDate = QDate(2026, 11, 10);
+        QVERIFY(Database::replaceAccounts(card.itemId, {card}));
+
+        // The next sync brings the card without creditData: limit and dates stay.
+        AccountRecord bare;
+        bare.id = card.id;
+        bare.itemId = card.itemId;
+        bare.type = u"CREDIT"_s;
+        bare.balance = 1900;
+        QVERIFY(Database::replaceAccounts(card.itemId, {bare}));
+        QSqlQuery q(Database::connection());
+        q.exec(u"SELECT credit_limit, available_credit_limit, due_date, balance FROM accounts WHERE id = 'card'"_s);
+        QVERIFY(q.next());
+        QCOMPARE(q.value(0).toDouble(), 3000.0);
+        QCOMPARE(q.value(1).toDouble(), 1200.0);
+        QCOMPARE(q.value(2).toString(), u"2026-11-10"_s);
+        QCOMPARE(q.value(3).toDouble(), 1900.0); // the rest is new
+
+        // A position marked as withdrawn that still has money is still held.
+        InvestmentRecord gone;
+        gone.id = u"gone"_s;
+        gone.itemId = card.itemId;
+        gone.status = u"TOTAL_WITHDRAWAL"_s;
+        InvestmentRecord stale = gone;
+        stale.id = u"stale"_s;
+        stale.balance = 250;
+        InvestmentRecord active = gone;
+        active.id = u"active"_s;
+        active.status = u"ACTIVE"_s;
+        active.balance = 100;
+        QVERIFY(Database::replaceInvestments(card.itemId, {gone, stale, active}));
+        FinanceSummary::instance()->reload();
+        QCOMPARE(FinanceSummary::instance()->totalInvested(), 350.0);
+    }
+
     void transferPairsClosestFirst()
     {
         QVERIFY(Database::clearAll());

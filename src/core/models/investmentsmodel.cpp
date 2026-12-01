@@ -52,8 +52,7 @@ QList<QVariantMap> InvestmentsModel::fetchRows()
 {
     QSqlQuery q(Database::connection());
     q.exec(u"SELECT id, name, code, type, subtype, balance, amount, amount_profit, currency, last_twelve_months_rate, due_date, institution"
-           " FROM investments WHERE COALESCE(status, '') <> 'TOTAL_WITHDRAWAL'"
-           " ORDER BY type, balance DESC"_s);
+           " FROM investments WHERE "_s + Database::openInvestmentSql() + u" ORDER BY type, balance DESC"_s);
     QList<QVariantMap> rows;
     m_total = 0;
     while (q.next()) {
