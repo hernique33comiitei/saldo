@@ -156,7 +156,11 @@ void FinanceSummary::reload()
     }
 
     m_months.clear();
-    q.exec(u"SELECT DISTINCT substr(date, 1, 7) AS month FROM transactions WHERE date IS NOT NULL ORDER BY month DESC"_s);
+    // Up to the current month: installments still to come are dated in the
+    // months ahead, and the overview opens on the newest month listed.
+    q.prepare(u"SELECT DISTINCT substr(date, 1, 7) AS month FROM transactions WHERE date IS NOT NULL AND substr(date, 1, 7) <= ? ORDER BY month DESC"_s);
+    q.addBindValue(QDate::currentDate().toString(u"yyyy-MM"_s));
+    q.exec();
     while (q.next()) {
         const QString value = q.value(0).toString();
         const QDate first = QDate::fromString(value + u"-01"_s, Qt::ISODate);

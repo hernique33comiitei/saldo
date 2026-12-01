@@ -666,6 +666,11 @@ private Q_SLOTS:
         // a pending copy that comes back posted under another ID is dropped.
         QCOMPARE(cardRereadFrom(card.id, QDate(), QDate(), today), purchased);
 
+        // Months ahead (installments to come) are not offered as the overview's month.
+        FinanceSummary::instance()->reload();
+        const QVariantList months = FinanceSummary::instance()->months();
+        QVERIFY(!months.isEmpty());
+        QCOMPARE(months.first().toMap().value(u"value"_s).toString(), today.toString(u"yyyy-MM"_s));
     }
 
     void repairsInconsistentSchema()
