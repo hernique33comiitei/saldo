@@ -77,6 +77,8 @@ struct TransactionRecord {
     // money coming in. Document is digits only.
     QString counterpartyName;
     QString counterpartyDocument;
+
+    QByteArray raw;
 };
 
 struct BillRecord {
@@ -117,4 +119,5 @@ struct CategoryRecord {
     QString descriptionTranslated;
     QString parentId;
     QString parentDescription;
+    QByteArray raw;
 };

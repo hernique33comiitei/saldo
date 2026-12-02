@@ -47,7 +47,7 @@ app (not the widget) also targets Android.
   `AppDataLocation`/`AppConfigLocation` on desktop: inside the widget they would point at
   plasmashell's directories.
 - **Optional SQL filters:** a null `QString` binds as SQL `NULL`, and `NULL = ''` is never true,
-  so `WHERE (? = '' OR col = ?)` returns nothing when the filter is unset (the raw data page came
+  so `WHERE (? = '' OR col = ?)` returns nothing when the filter is unset (the old raw data page came
   out empty that way). Write `COALESCE(?, '') = ''`.
 - **Numbers, dates and names:** numbers (money in any currency, `Money.percent`,
   `Money.number`; never `toLocaleString(Qt.locale())` in QML) and numeric dates are always
@@ -432,7 +432,16 @@ i18n: translate the new sync error messages
   (`source_date`), never the shifted `date`.
 - **Confirmed with real data:** amounts are in reais (not cents); bank movements come signed
   (DEBIT negative), card purchases come positive (hence `normalizedAmount`); a card account's
-  `balance` is the whole debt. *Settings → Raw Data…* shows the raw account JSON for checking.
+  `balance` is the whole debt. To check, *Settings → Local data → Export…* (`PluggyExport`)
+  saves every object exactly as Pluggy sent it.
+- **Data export** (`pluggyexport.cpp`): the cache keeps each object's JSON (`raw`, transactions
+  and categories included) and the export turns it into one CSV per kind of object inside a .zip
+  (KArchive): nested fields become path columns (`creditData.creditLimit`), lists of objects child
+  tables linked by the parent's id (`bills.financeCharges.csv`, `billId`). RFC 4180, UTF-8 with a
+  BOM, values as Pluggy sent them (dot decimals, ISO dates), plus a translated read-me. It replaced
+  a page that showed the JSON on screen. The save dialog is Qt Quick's `FileDialog` (KDE's own on
+  Plasma, Android's "save to", which returns a `content://` URI that `QFile` writes through the
+  storage access framework). Demo records carry Pluggy-style JSON too (`withRaw()` in `demodata.cpp`).
 
 ## Releases (GitHub Actions → GitHub Releases)
 

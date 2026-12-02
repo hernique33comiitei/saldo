@@ -183,6 +183,7 @@ TransactionRecord PluggyParser::parseTransaction(const QJsonObject &object, cons
     r.counterpartyName = text(other, "name"_L1);
     const QJsonValue document = other.value("documentNumber"_L1);
     r.counterpartyDocument = digitsOnly(document.isObject() ? text(document.toObject(), "value"_L1) : document.toString());
+    r.raw = compact(object);
     return r;
 }
 
@@ -239,5 +240,6 @@ CategoryRecord PluggyParser::parseCategory(const QJsonObject &object)
     r.descriptionTranslated = text(object, "descriptionTranslated"_L1);
     r.parentId = text(object, "parentId"_L1);
     r.parentDescription = text(object, "parentDescription"_L1);
+    r.raw = compact(object);
     return r;
 }

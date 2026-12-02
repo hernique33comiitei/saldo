@@ -4,6 +4,7 @@
 #include "database.h"
 #include "pluggyparser.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRandomGenerator>
@@ -15,8 +16,117 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-// The account as Pluggy would send it (same keys PluggyParser reads), so the
-// raw data page has something to show in the demo too.
+// Each record also carries the object as Pluggy would send it (the keys
+// PluggyParser reads), so the demo's data export has something to write.
+QString pluggyDay(const QDate &date)
+{
+    return date.toString(Qt::ISODate) + u"T00:00:00.000Z"_s;
+}
+
+QByteArray compact(const QJsonObject &json)
+{
+    return QJsonDocument(json).toJson(QJsonDocument::Compact);
+}
+
+ItemRecord withRaw(ItemRecord item)
+{
+    item.raw = compact({
+        {u"id"_s, item.id},
+        {u"connector"_s, QJsonObject{{u"name"_s, item.connectorName}, {u"type"_s, u"PERSONAL_BANK"_s}, {u"country"_s, u"BR"_s}}},
+        {u"status"_s, item.status},
+        {u"executionStatus"_s, item.executionStatus},
+        {u"lastUpdatedAt"_s, item.lastUpdatedAt.toString(Qt::ISODateWithMs)},
+        {u"consentExpiresAt"_s, item.consentExpiresAt.toString(Qt::ISODateWithMs)},
+        {u"nextAutoSyncAt"_s, item.nextAutoSyncAt.toString(Qt::ISODateWithMs)},
+        {u"error"_s, QJsonValue::Null},
+    });
+    return item;
+}
+
+QList<TransactionRecord> withRaw(QList<TransactionRecord> transactions, const QString &accountId)
+{
+    for (TransactionRecord &t : transactions) {
+        QJsonObject json{
+            {u"id"_s, t.id},
+            {u"accountId"_s, accountId},
+            {u"date"_s, pluggyDay(t.sourceDate.isValid() ? t.sourceDate : t.date)},
+            {u"description"_s, t.description},
+            {u"amount"_s, t.amount},
+            {u"currencyCode"_s, t.currency},
+            {u"category"_s, t.category},
+            {u"type"_s, t.type},
+            {u"status"_s, t.status},
+        };
+        if (t.totalInstallments > 0 || !t.billId.isEmpty()) {
+            QJsonObject card;
+            if (t.totalInstallments > 0) {
+                card.insert(u"installmentNumber"_s, t.installmentNumber);
+                card.insert(u"totalInstallments"_s, t.totalInstallments);
+                card.insert(u"purchaseDate"_s, t.purchaseDate);
+            }
+            if (!t.billId.isEmpty()) {
+                card.insert(u"billId"_s, t.billId);
+            }
+            json.insert(u"creditCardMetadata"_s, card);
+        }
+        t.raw = compact(json);
+    }
+    return transactions;
+}
+
+QList<BillRecord> withRaw(QList<BillRecord> bills)
+{
+    for (BillRecord &bill : bills) {
+        QJsonArray charges;
+        if (bill.totalAmount > 1000) {
+            charges.append(QJsonObject{{u"type"_s, u"IOF"_s}, {u"amount"_s, 0.38}, {u"currencyCode"_s, u"BRL"_s}});
+        }
+        bill.raw = compact({
+            {u"id"_s, bill.id},
+            {u"dueDate"_s, pluggyDay(bill.dueDate)},
+            {u"billClosingDate"_s, pluggyDay(bill.closingDate)},
+            {u"totalAmount"_s, bill.totalAmount},
+            {u"totalAmountCurrencyCode"_s, bill.currency},
+            {u"minimumPaymentAmount"_s, bill.minimumPayment},
+            {u"allowsInstallments"_s, true},
+            {u"financeCharges"_s, charges},
+        });
+    }
+    return bills;
+}
+
+InvestmentRecord withRaw(InvestmentRecord r)
+{
+    r.raw = compact({
+        {u"id"_s, r.id},
+        {u"itemId"_s, r.itemId},
+        {u"name"_s, r.name},
+        {u"type"_s, r.type},
+        {u"subtype"_s, r.subtype},
+        {u"currencyCode"_s, r.currency},
+        {u"status"_s, r.status},
+        {u"institution"_s, QJsonObject{{u"name"_s, r.institution}}},
+        {u"balance"_s, r.balance},
+        {u"amount"_s, r.amount},
+        {u"amountProfit"_s, r.amountProfit},
+        {u"lastTwelveMonthsRate"_s, r.lastTwelveMonthsRate},
+        {u"dueDate"_s, pluggyDay(r.dueDate)},
+    });
+    return r;
+}
+
+CategoryRecord withRaw(CategoryRecord c)
+{
+    c.raw = compact({
+        {u"id"_s, c.id},
+        {u"description"_s, c.description},
+        {u"descriptionTranslated"_s, c.descriptionTranslated},
+        {u"parentId"_s, c.parentId.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(c.parentId)},
+        {u"parentDescription"_s, c.parentDescription.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(c.parentDescription)},
+    });
+    return c;
+}
+
 AccountRecord withRaw(AccountRecord a)
 {
     QJsonObject json{
@@ -43,7 +153,7 @@ AccountRecord withRaw(AccountRecord a)
                         {u"status"_s, u"ACTIVE"_s},
                     });
     }
-    a.raw = QJsonDocument(json).toJson(QJsonDocument::Compact);
+    a.raw = compact(json);
     return a;
 }
 
@@ -101,7 +211,7 @@ bool DemoData::populate()
         item.lastUpdatedAt = now.addSecs(-3 * 3600);
         item.nextAutoSyncAt = now.addSecs(21 * 3600);
         item.consentExpiresAt = now.addDays(290);
-        Database::upsertItem(item);
+        Database::upsertItem(withRaw(item));
     }
 
     // Accounts
@@ -296,11 +406,11 @@ bool DemoData::populate()
     platinum.availableCreditLimit = platinum.creditLimit - platinum.balance;
     Database::replaceAccounts(cardItem, {withRaw(platinum), withRaw(gold)});
 
-    Database::replaceTransactions(checking.id, QDate(), checkingTx);
-    Database::replaceTransactions(savings.id, QDate(), savingsTx);
-    Database::replaceTransactions(platinum.id, QDate(), platinumTx);
-    Database::replaceTransactions(gold.id, QDate(), goldTx);
-    Database::replaceBills(platinum.id, platinumBills);
+    Database::replaceTransactions(checking.id, QDate(), withRaw(checkingTx, checking.id));
+    Database::replaceTransactions(savings.id, QDate(), withRaw(savingsTx, savings.id));
+    Database::replaceTransactions(platinum.id, QDate(), withRaw(platinumTx, platinum.id));
+    Database::replaceTransactions(gold.id, QDate(), withRaw(goldTx, gold.id));
+    Database::replaceBills(platinum.id, withRaw(platinumBills));
 
     // Investments
     QList<InvestmentRecord> investments;
@@ -319,7 +429,7 @@ bool DemoData::populate()
         r.amountProfit = profit;
         r.lastTwelveMonthsRate = rate;
         r.dueDate = today.addMonths(18);
-        investments.append(r);
+        investments.append(withRaw(r));
     };
     investment(u"demo-inv-1"_s, u"CDB Banco Exemplo 110% CDI"_s, u"FIXED_INCOME"_s, u"CDB"_s, 20450.32, 1450.32, 12.1);
     investment(u"demo-inv-2"_s, u"Tesouro IPCA+ 2035"_s, u"FIXED_INCOME"_s, u"TREASURY"_s, 12510.87, 810.87, 9.4);
@@ -357,7 +467,7 @@ bool DemoData::populate()
         c.id = u"%1"_s.arg(++categoryId * 1000000, 8, 10, QLatin1Char('0'));
         c.description = en;
         c.descriptionTranslated = pt;
-        categories.append(c);
+        categories.append(withRaw(c));
     }
     Database::replaceCategories(categories);
 

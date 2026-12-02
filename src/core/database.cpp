@@ -26,7 +26,7 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-constexpr int SchemaVersion = 3;
+constexpr int SchemaVersion = 4;
 
 const char *const SchemaStatements[] = {
     "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)",
@@ -44,7 +44,7 @@ const char *const SchemaStatements[] = {
     " currency TEXT, category TEXT, category_id TEXT, type TEXT, status TEXT, merchant TEXT,"
     " installment_number INTEGER, total_installments INTEGER, bill_id TEXT, counterparty_name TEXT,"
     " counterparty_document TEXT, internal INTEGER NOT NULL DEFAULT 0, internal_reason TEXT, internal_match TEXT,"
-    " source_date TEXT, purchase_date TEXT)",
+    " source_date TEXT, purchase_date TEXT, raw TEXT)",
     "CREATE INDEX IF NOT EXISTS transactions_account_date ON transactions (account_id, date)",
     "CREATE INDEX IF NOT EXISTS transactions_date ON transactions (date)",
     "CREATE TABLE IF NOT EXISTS bills ("
@@ -55,7 +55,8 @@ const char *const SchemaStatements[] = {
     " status TEXT, institution TEXT, balance REAL, amount REAL, amount_profit REAL, annual_rate REAL,"
     " last_month_rate REAL, last_twelve_months_rate REAL, date TEXT, due_date TEXT, raw TEXT)",
     "CREATE TABLE IF NOT EXISTS categories ("
-    " id TEXT PRIMARY KEY, description TEXT, description_translated TEXT, parent_id TEXT, parent_description TEXT)",
+    " id TEXT PRIMARY KEY, description TEXT, description_translated TEXT, parent_id TEXT, parent_description TEXT,"
+    " raw TEXT)",
     // User data, kept across cache rebuilds (see Tables):
     "CREATE TABLE IF NOT EXISTS transaction_overrides (id TEXT PRIMARY KEY, internal INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS balance_snapshots ("
@@ -100,6 +101,12 @@ QVariant dateTimeValue(const QDateTime &dt)
     return dt.isValid() ? QVariant(dt.toUTC().toString(Qt::ISODateWithMs)) : QVariant();
 }
 
+// The object exactly as Pluggy sent it (PluggyExport writes it out as tables).
+QVariant rawValue(const QByteArray &raw)
+{
+    return raw.isEmpty() ? QVariant() : QVariant(QString::fromUtf8(raw));
+}
+
 // Columns added by later schema versions. A table missing one of them is from
 // an older Saldo even if user_version says otherwise (the version stamp alone
 // once lied after a concurrent rebuild by an old plasmashell). Add the newest
@@ -107,7 +114,8 @@ QVariant dateTimeValue(const QDateTime &dt)
 const std::pair<const char *, const char *> SentinelColumns[] = {
     {"accounts", "tax_number"},
     {"transactions", "internal"},
-    {"transactions", "purchase_date"},
+    {"transactions", "raw"},
+    {"categories", "raw"},
 };
 
 bool tableExists(QSqlDatabase db, const QString &table)
@@ -380,7 +388,7 @@ bool Database::upsertItem(const ItemRecord &item)
     query.addBindValue(dateTimeValue(item.lastUpdatedAt));
     query.addBindValue(dateTimeValue(item.consentExpiresAt));
     query.addBindValue(dateTimeValue(item.nextAutoSyncAt));
-    query.addBindValue(QString::fromUtf8(item.raw));
+    query.addBindValue(rawValue(item.raw));
     return exec(query);
 }
 
@@ -469,7 +477,7 @@ bool Database::replaceAccounts(const QString &itemId, const QList<AccountRecord>
         insert.addBindValue(a.holderType);
         insert.addBindValue(a.creditStatus);
         insert.addBindValue(a.taxNumber);
-        insert.addBindValue(QString::fromUtf8(a.raw));
+        insert.addBindValue(rawValue(a.raw));
         if (!exec(insert)) {
             return false;
         }
@@ -500,8 +508,8 @@ bool Database::replaceTransactions(const QString &accountId, const QDate &from, 
     insert.prepare(
         u"INSERT OR REPLACE INTO transactions (id, account_id, date, description, amount, normalized_amount, currency,"
         " category, category_id, type, status, merchant, installment_number, total_installments, bill_id,"
-        " counterparty_name, counterparty_document, source_date, purchase_date)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"_s);
+        " counterparty_name, counterparty_document, source_date, purchase_date, raw)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"_s);
     for (const TransactionRecord &t : transactions) {
         insert.addBindValue(t.id);
         insert.addBindValue(accountId);
@@ -522,6 +530,7 @@ bool Database::replaceTransactions(const QString &accountId, const QDate &from, 
         insert.addBindValue(t.counterpartyDocument);
         insert.addBindValue(dateValue(t.sourceDate.isValid() ? t.sourceDate : t.date));
         insert.addBindValue(t.purchaseDate.isEmpty() ? QVariant() : QVariant(t.purchaseDate));
+        insert.addBindValue(rawValue(t.raw));
         if (!exec(insert)) {
             return false;
         }
@@ -552,7 +561,7 @@ bool Database::replaceBills(const QString &accountId, const QList<BillRecord> &b
         insert.addBindValue(b.totalAmount);
         insert.addBindValue(b.minimumPayment);
         insert.addBindValue(b.currency);
-        insert.addBindValue(QString::fromUtf8(b.raw));
+        insert.addBindValue(rawValue(b.raw));
         if (!exec(insert)) {
             return false;
         }
@@ -594,7 +603,7 @@ bool Database::replaceInvestments(const QString &itemId, const QList<InvestmentR
         insert.addBindValue(i.lastTwelveMonthsRate);
         insert.addBindValue(dateValue(i.date));
         insert.addBindValue(dateValue(i.dueDate));
-        insert.addBindValue(QString::fromUtf8(i.raw));
+        insert.addBindValue(rawValue(i.raw));
         if (!exec(insert)) {
             return false;
         }
@@ -611,14 +620,15 @@ bool Database::replaceCategories(const QList<CategoryRecord> &categories)
     }
     QSqlQuery insert(db);
     insert.prepare(
-        u"INSERT OR REPLACE INTO categories (id, description, description_translated, parent_id, parent_description)"
-        " VALUES (?, ?, ?, ?, ?)"_s);
+        u"INSERT OR REPLACE INTO categories (id, description, description_translated, parent_id, parent_description, raw)"
+        " VALUES (?, ?, ?, ?, ?, ?)"_s);
     for (const CategoryRecord &c : categories) {
         insert.addBindValue(c.id);
         insert.addBindValue(c.description);
         insert.addBindValue(c.descriptionTranslated);
         insert.addBindValue(c.parentId);
         insert.addBindValue(c.parentDescription);
+        insert.addBindValue(rawValue(c.raw));
         if (!exec(insert)) {
             return false;
         }

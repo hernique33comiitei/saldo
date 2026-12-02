@@ -56,6 +56,7 @@ qt_add_qml_module(saldocore
         cardtotals.h cardtotals.cpp
         cardbills.h cardbills.cpp
         banks.h banks.cpp
+        pluggyexport.h pluggyexport.cpp
         financesummary.h financesummary.cpp
         launcher.h launcher.cpp
         models/rowlistmodel.h models/rowlistmodel.cpp
@@ -102,7 +103,8 @@ target_link_libraries(saldocore
         Qt6::Network
         Qt6::Sql
         Qt6::Concurrent
-        KF6::I18n)
+        KF6::I18n
+        KF6::Archive)
 
 if(SALDO_USE_QTKEYCHAIN)
     target_compile_definitions(saldocore PRIVATE SALDO_USE_QTKEYCHAIN)

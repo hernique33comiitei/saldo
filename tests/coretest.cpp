@@ -8,12 +8,15 @@
 #include "financesummary.h"
 #include "money.h"
 #include "paths.h"
+#include "pluggyexport.h"
 #include "pluggyparser.h"
 #include "accountsmodel.h"
 #include "balancehistorymodel.h"
 
 #include <KLocalizedString>
+#include <KZip>
 
+#include <QBuffer>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -56,6 +59,11 @@ private:
             list.append(PluggyParser::parseTransaction(value.toObject(), u"CREDIT"_s));
         }
         return list;
+    }
+
+    static QByteArray compactJson(const QJsonObject &object)
+    {
+        return QJsonDocument(object).toJson(QJsonDocument::Compact);
     }
 
     QTemporaryDir m_dir;
@@ -193,6 +201,9 @@ private Q_SLOTS:
 
         // Bank accounts keep Pluggy's sign.
         QCOMPARE(PluggyParser::normalizedAmount(u"BANK"_s, -50.0), -50.0);
+
+        // The object as Pluggy sent it, for the data export.
+        QCOMPARE(QJsonDocument::fromJson(list.at(0).raw).object().value("id"_L1).toString(), list.at(0).id);
     }
 
     void installmentDates()
@@ -821,17 +832,130 @@ private Q_SLOTS:
         QVERIFY(Database::replaceAccounts(u"item-a"_s, {bank, card}));
 
         // No type (null QString): every account. A null bind value made the
-        // "no filter" test false and the raw data page came out empty.
+        // "no filter" test false and the old raw data page came out empty.
         AccountsModel all;
         all.reload();
         QCOMPARE(all.count(), 2);
-        QCOMPARE(all.get(all.get(0).value(u"accountId"_s) == u"bank-1"_s ? 0 : 1).value(u"raw"_s).toString(), u"{\"id\":\"bank-1\"}"_s);
+        QCOMPARE(all.get(all.get(0).value(u"accountId"_s) == u"bank-1"_s ? 0 : 1).value(u"name"_s).toString(), u"Conta"_s);
 
         AccountsModel cards;
         cards.setType(u"CREDIT"_s);
         cards.reload();
         QCOMPARE(cards.count(), 1);
         QCOMPARE(cards.get(0).value(u"accountId"_s).toString(), u"card-1"_s);
+    }
+
+    void pluggyExport()
+    {
+        QVERIFY(Database::clearAll());
+        AccountRecord card;
+        card.id = u"card-1"_s;
+        card.itemId = u"item-a"_s;
+        card.type = u"CREDIT"_s;
+        card.raw = compactJson({{u"id"_s, u"card-1"_s},
+                                {u"itemId"_s, u"item-a"_s},
+                                {u"type"_s, u"CREDIT"_s},
+                                {u"balance"_s, 1234.5},
+                                {u"bankData"_s, QJsonValue::Null},
+                                {u"creditData"_s, QJsonObject{{u"creditLimit"_s, 5000}, {u"brand"_s, u"VISA"_s}, {u"isLimitFlexible"_s, false}}}});
+        QVERIFY(Database::replaceAccounts(u"item-a"_s, {card}));
+
+        TransactionRecord purchase;
+        purchase.id = u"tx-1"_s;
+        purchase.date = QDate(2026, 11, 15);
+        purchase.raw = compactJson({{u"id"_s, u"tx-1"_s},
+                                    {u"accountId"_s, u"card-1"_s},
+                                    {u"description"_s, u"Loja \"Boa\", Centro\nSP"_s},
+                                    {u"amount"_s, 159.2},
+                                    {u"tags"_s, QJsonArray{u"a"_s, u"b"_s}},
+                                    {u"creditCardMetadata"_s, QJsonObject{{u"installmentNumber"_s, 2}, {u"totalInstallments"_s, 6}}}});
+        TransactionRecord bare; // no JSON kept: still listed, with its id and account
+        bare.id = u"tx-2"_s;
+        bare.date = QDate(2026, 11, 14);
+        QVERIFY(Database::replaceTransactions(u"card-1"_s, QDate(), {bare, purchase}));
+
+        BillRecord bill;
+        bill.id = u"bill-1"_s;
+        bill.accountId = u"card-1"_s;
+        bill.raw = compactJson({{u"id"_s, u"bill-1"_s},
+                                {u"totalAmount"_s, 0.1},
+                                {u"financeCharges"_s,
+                                 QJsonArray{QJsonObject{{u"type"_s, u"IOF"_s}, {u"amount"_s, 0.38}},
+                                            QJsonObject{{u"type"_s, u"LATE_PAYMENT_FEE"_s},
+                                                        {u"amount"_s, 12},
+                                                        {u"additionalInfo"_s, QJsonObject{{u"days"_s, QJsonArray{1, 2}}}}}}}});
+        BillRecord quiet; // an empty list: no "[]" column next to the child table
+        quiet.id = u"bill-2"_s;
+        quiet.accountId = u"card-1"_s;
+        quiet.raw = compactJson({{u"id"_s, u"bill-2"_s}, {u"totalAmount"_s, 50}, {u"financeCharges"_s, QJsonArray()}});
+        QVERIFY(Database::replaceBills(u"card-1"_s, {bill, quiet}));
+
+        InvestmentRecord investment;
+        investment.id = u"inv-1"_s;
+        investment.itemId = u"item-a"_s;
+        investment.raw = compactJson({{u"id"_s, u"inv-1"_s}, {u"lastMonthRate"_s, 0.0000001}, {u"balance"_s, 2.5e6}});
+        QVERIFY(Database::replaceInvestments(u"item-a"_s, {investment}));
+
+        const QList<PluggyExport::Table> tables = PluggyExport::tables();
+        QStringList names;
+        for (const PluggyExport::Table &table : tables) {
+            names.append(table.name);
+        }
+        QCOMPARE(names, QStringList({u"items"_s, u"accounts"_s, u"transactions"_s, u"bills"_s, u"bills.financeCharges"_s, u"investments"_s, u"categories"_s}));
+        auto table = [&tables, &names](const QString &name) {
+            return tables.at(names.indexOf(name));
+        };
+
+        // Ids and links first, then every field by its path; null is empty.
+        const PluggyExport::Table accounts = table(u"accounts"_s);
+        QCOMPARE(accounts.columns,
+                 QStringList({u"id"_s, u"itemId"_s, u"balance"_s, u"bankData"_s, u"creditData.brand"_s, u"creditData.creditLimit"_s,
+                              u"creditData.isLimitFlexible"_s, u"type"_s}));
+        QCOMPARE(accounts.rows, QList<QStringList>({{u"card-1"_s, u"item-a"_s, u"1234.5"_s, QString(), u"VISA"_s, u"5000"_s, u"false"_s, u"CREDIT"_s}}));
+
+        // Newest first; lists of plain values stay JSON text.
+        const PluggyExport::Table transactions = table(u"transactions"_s);
+        QCOMPARE(transactions.columns,
+                 QStringList({u"id"_s, u"accountId"_s, u"amount"_s, u"creditCardMetadata.installmentNumber"_s,
+                              u"creditCardMetadata.totalInstallments"_s, u"description"_s, u"tags"_s}));
+        QCOMPARE(transactions.rows.size(), 2);
+        QCOMPARE(transactions.rows.at(0),
+                 QStringList({u"tx-1"_s, u"card-1"_s, u"159.2"_s, u"2"_s, u"6"_s, u"Loja \"Boa\", Centro\nSP"_s, u"[\"a\",\"b\"]"_s}));
+        QCOMPARE(transactions.rows.at(1), QStringList({u"tx-2"_s, u"card-1"_s, QString(), QString(), QString(), QString(), QString()}));
+
+        // The bill object has no account id: it comes from the cache. Its list
+        // of objects is a table of its own, linked by the bill's id.
+        QCOMPARE(table(u"bills"_s).columns, QStringList({u"id"_s, u"accountId"_s, u"totalAmount"_s}));
+        QCOMPARE(table(u"bills"_s).rows,
+                 QList<QStringList>({{u"bill-1"_s, u"card-1"_s, u"0.1"_s}, {u"bill-2"_s, u"card-1"_s, u"50"_s}}));
+        const PluggyExport::Table charges = table(u"bills.financeCharges"_s);
+        QCOMPARE(charges.columns, QStringList({u"billId"_s, u"additionalInfo.days"_s, u"amount"_s, u"type"_s}));
+        QCOMPARE(charges.rows,
+                 QList<QStringList>({{u"bill-1"_s, QString(), u"0.38"_s, u"IOF"_s}, {u"bill-1"_s, u"[1,2]"_s, u"12"_s, u"LATE_PAYMENT_FEE"_s}}));
+
+        // Plain notation, never 1e-07 or 2.5e+06.
+        QCOMPARE(table(u"investments"_s).rows.at(0), QStringList({u"inv-1"_s, u"item-a"_s, u"2500000"_s, u"0.0000001"_s}));
+
+        // RFC 4180 with a BOM: CRLF, quoted when needed, quotes doubled.
+        const QByteArray csv = PluggyExport::csv(transactions);
+        QVERIFY(csv.startsWith("\xEF\xBB\xBFid,accountId,amount,"));
+        QVERIFY(csv.contains("\r\ntx-1,card-1,159.2,2,6,\"Loja \"\"Boa\"\", Centro\nSP\",\"[\"\"a\"\",\"\"b\"\"]\"\r\n"));
+        QVERIFY(csv.endsWith("tx-2,card-1,,,,,\r\n"));
+
+        // The .zip: a dated folder with every table and the read-me.
+        QByteArray data = PluggyExport::zip(QDateTime(QDate(2026, 12, 2), QTime(10, 30)));
+        QBuffer buffer(&data);
+        KZip archive(&buffer);
+        QVERIFY(archive.open(QIODevice::ReadOnly));
+        const auto *folder = dynamic_cast<const KArchiveDirectory *>(archive.directory()->entry(u"saldo-pluggy-2026-12-02"_s));
+        QVERIFY(folder);
+        QStringList files = folder->entries();
+        files.sort();
+        QCOMPARE(files,
+                 QStringList({u"README.txt"_s, u"accounts.csv"_s, u"bills.csv"_s, u"bills.financeCharges.csv"_s, u"categories.csv"_s, u"investments.csv"_s,
+                              u"items.csv"_s, u"transactions.csv"_s}));
+        QCOMPARE(folder->file(u"transactions.csv"_s)->data(), csv);
+        QVERIFY(folder->file(u"README.txt"_s)->data().contains("transactions.csv"));
     }
 
     void removeItems()

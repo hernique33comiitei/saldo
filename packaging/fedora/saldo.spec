@@ -19,6 +19,7 @@ BuildRequires:  qt6-qtdeclarative-devel
 BuildRequires:  kf6-kirigami-devel
 BuildRequires:  kf6-ki18n-devel
 BuildRequires:  kf6-kcoreaddons-devel
+BuildRequires:  kf6-karchive-devel
 BuildRequires:  kf6-kcolorscheme-devel
 # KColorScheme's CMake config needs these; its -devel package does not pull them.
 BuildRequires:  kf6-kconfig-devel
