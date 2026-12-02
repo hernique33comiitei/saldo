@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: saldo 0.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/hernique33comiitei/saldo/issues\n"
-"POT-Creation-Date: 2026-12-01 11:22-0300\n"
+"POT-Creation-Date: 2026-12-02 18:13-0300\n"
 "PO-Revision-Date: 2026-11-21 12:00-0300\n"
 "Last-Translator: Henrique Oliveira <henriik.dev@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -370,6 +370,121 @@ msgstr "A Pluggy não devolveu uma chave de API."
 msgid "Pluggy rejected the Client ID or Client Secret."
 msgstr "A Pluggy rejeitou o Client ID ou o Client Secret."
 
+#: src/core/pluggyexport.cpp:188
+msgctxt "@info export read-me: what items.csv holds"
+msgid "the connections, one per bank"
+msgstr "as conexões, uma por banco"
+
+#: src/core/pluggyexport.cpp:191
+msgctxt "@info export read-me: what accounts.csv holds"
+msgid "bank accounts and credit cards"
+msgstr "contas bancárias e cartões de crédito"
+
+#: src/core/pluggyexport.cpp:194
+msgctxt "@info export read-me: what transactions.csv holds"
+msgid "the transactions kept on this device"
+msgstr "os lançamentos guardados neste aparelho"
+
+#: src/core/pluggyexport.cpp:197
+msgctxt "@info export read-me: what bills.csv holds"
+msgid "closed credit card bills"
+msgstr "faturas fechadas dos cartões de crédito"
+
+#: src/core/pluggyexport.cpp:200
+msgctxt "@info export read-me: what investments.csv holds"
+msgid "investments"
+msgstr "investimentos"
+
+#: src/core/pluggyexport.cpp:203
+msgctxt "@info export read-me: what categories.csv holds"
+msgid "Pluggy's transaction categories"
+msgstr "as categorias de lançamentos da Pluggy"
+
+#: src/core/pluggyexport.cpp:206
+msgctxt ""
+"@info export read-me: a child table; %1 field name, %2 parent table file"
+msgid "the “%1” lists of %2"
+msgstr "as listas “%1” de %2"
+
+#: src/core/pluggyexport.cpp:212
+msgctxt "@info export read-me; %1 date, %2 time"
+msgid "Pluggy data exported by Saldo on %1 at %2."
+msgstr "Dados da Pluggy exportados pelo Saldo em %1 às %2."
+
+#: src/core/pluggyexport.cpp:215
+msgctxt "@info export read-me"
+msgid "One file per table, with the data exactly as Pluggy sent it:"
+msgstr "Um arquivo por tabela, com os dados exatamente como a Pluggy enviou:"
+
+#: src/core/pluggyexport.cpp:217
+msgctxt "@info export read-me: file, what it holds, row count"
+msgid "- %2.csv: %3 (%1 row)"
+msgid_plural "- %2.csv: %3 (%1 rows)"
+msgstr[0] "- %2.csv: %3 (%1 linha)"
+msgstr[1] "- %2.csv: %3 (%1 linhas)"
+
+#: src/core/pluggyexport.cpp:222
+msgctxt "@info export read-me"
+msgid ""
+"Columns are Pluggy's field names (%1). A field inside another one is named "
+"by its path, such as creditData.creditLimit. A list of objects gets a table "
+"of its own, named after the list (bills.financeCharges.csv), whose first "
+"column holds the id of the row it came from (billId). Other lists are "
+"written as JSON text."
+msgstr ""
+"As colunas têm os nomes dos campos da Pluggy (%1). Um campo dentro de outro "
+"leva o caminho completo, como creditData.creditLimit. Uma lista de objetos "
+"vira uma tabela à parte, com o nome da lista (bills.financeCharges.csv), "
+"cuja primeira coluna traz o id da linha de onde ela veio (billId). As outras "
+"listas ficam como texto JSON."
+
+#: src/core/pluggyexport.cpp:228
+msgctxt "@info export read-me"
+msgid ""
+"Format: CSV (RFC 4180) in UTF-8, comma separated, with a dot as the decimal "
+"separator and ISO 8601 dates (YYYY-MM-DD; times in UTC). In a spreadsheet, "
+"import it as text/CSV with comma as the separator."
+msgstr ""
+"Formato: CSV (RFC 4180) em UTF-8, separado por vírgulas, com ponto como "
+"separador decimal e datas ISO 8601 (AAAA-MM-DD; horas em UTC). Numa "
+"planilha, importe como texto/CSV com a vírgula como separador."
+
+#: src/core/pluggyexport.cpp:232
+msgctxt "@info export read-me"
+msgid ""
+"Amounts are in reais. On credit cards Pluggy sends purchases as positive "
+"amounts and payments as negative ones: Saldo flips them on its screens."
+msgstr ""
+"Os valores estão em reais. Nos cartões de crédito, a Pluggy manda as compras "
+"positivas e os pagamentos negativos: o Saldo inverte isso nas telas."
+
+#: src/core/pluggyexport.cpp:235
+msgctxt "@info export read-me"
+msgid ""
+"These files hold account numbers, your CPF and every transaction: keep them "
+"safe."
+msgstr ""
+"Estes arquivos têm números de conta, o seu CPF e todos os lançamentos: "
+"guarde-os com cuidado."
+
+#: src/core/pluggyexport.cpp:328
+msgctxt "@info file name of the export's read-me"
+msgid "README.txt"
+msgstr "LEIA-ME.txt"
+
+#: src/core/pluggyexport.cpp:338
+msgid "No file was chosen."
+msgstr "Nenhum arquivo foi escolhido."
+
+#: src/core/pluggyexport.cpp:342
+msgid "The export could not be built."
+msgstr "Não foi possível montar a exportação."
+
+#: src/core/pluggyexport.cpp:350 src/core/pluggyexport.cpp:361
+msgctxt "%1 file name, %2 system error"
+msgid "Could not save %1: %2"
+msgstr "Não foi possível salvar %1: %2"
+
 #: src/core/secretstore.cpp:37
 msgid "No system keyring is available to store the Pluggy credentials."
 msgstr ""
@@ -603,7 +718,7 @@ msgstr "Adicione as credenciais e conexões do Meu Pluggy no app Saldo."
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:178
 #: src/app/components/NoDataMessage.qml:23 src/app/pages/AccountsPage.qml:120
-#: src/app/pages/SettingsPage.qml:483 src/app/pages/SetupPage.qml:544
+#: src/app/pages/SettingsPage.qml:484 src/app/pages/SetupPage.qml:544
 msgid "Sync Now"
 msgstr "Sincronizar agora"
 
@@ -775,7 +890,7 @@ msgstr "Conectar o Meu Pluggy"
 
 #: src/app/components/PhoneDrawerContent.qml:105
 #: src/app/components/SyncBanner.qml:30 src/app/Main.qml:215
-#: src/app/pages/SettingsPage.qml:89
+#: src/app/pages/SettingsPage.qml:90
 msgid "Settings"
 msgstr "Configurações"
 
@@ -789,12 +904,12 @@ msgid "Name This Connection"
 msgstr "Nomear conexão"
 
 #: src/app/components/RenameConnectionDialog.qml:31
-#: src/app/pages/SettingsPage.qml:219
+#: src/app/pages/SettingsPage.qml:220
 msgid "Save"
 msgstr "Salvar"
 
 #: src/app/components/RenameConnectionDialog.qml:32
-#: src/app/pages/SettingsPage.qml:590
+#: src/app/pages/SettingsPage.qml:595
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1130,135 +1245,96 @@ msgstr "O Saldo registra o saldo uma vez por dia; o histórico começa em %1."
 msgid "%1% used"
 msgstr "%1% usado"
 
-#: src/app/pages/RawDataPage.qml:30
-msgid "Raw Data"
-msgstr "Dados brutos"
-
-#: src/app/pages/RawDataPage.qml:36
-msgid ""
-"Compare \"balance\" and \"creditLimit\" with your bank app. Saldo assumes "
-"amounts in reais; if they look 100 times larger, Pluggy is sending cents. "
-"Never share this data: it contains account details."
-msgstr ""
-"Compare \"balance\" e \"creditLimit\" com o app do seu banco. O Saldo "
-"considera valores em reais; se parecerem 100 vezes maiores, a Pluggy está "
-"enviando centavos. Nunca compartilhe estes dados: eles contêm detalhes das "
-"suas contas."
-
-#: src/app/pages/RawDataPage.qml:54
-msgctxt "account name (account type)"
-msgid "%1 (%2)"
-msgstr "%1 (%2)"
-
-#: src/app/pages/RawDataPage.qml:62
-msgid "Values are hidden. Turn off “Hide values” to see the raw data."
-msgstr ""
-"Os valores estão ocultos. Desligue “Ocultar valores” para ver os dados "
-"brutos."
-
-#: src/app/pages/RawDataPage.qml:63
-msgid "No raw data stored for this account. Refresh to download it again."
-msgstr ""
-"Nenhum dado bruto guardado para esta conta. Atualize para baixar de novo."
-
-#: src/app/pages/RawDataPage.qml:89
-msgid "Copy"
-msgstr "Copiar"
-
-#: src/app/pages/RawDataPage.qml:103
-msgid "Nothing cached yet"
-msgstr "Nada em cache ainda"
-
-#: src/app/pages/SettingsPage.qml:93
+#: src/app/pages/SettingsPage.qml:94
 msgid "Setup Guide"
 msgstr "Guia de configuração"
 
-#: src/app/pages/SettingsPage.qml:106
+#: src/app/pages/SettingsPage.qml:107
 msgid ""
 "Not connected yet. The setup guide walks you through Meu Pluggy step by step."
 msgstr ""
 "Ainda não conectado. O assistente de configuração guia você pelo Meu Pluggy "
 "passo a passo."
 
-#: src/app/pages/SettingsPage.qml:109
+#: src/app/pages/SettingsPage.qml:110
 msgid "Open Setup Guide"
 msgstr "Abrir assistente"
 
-#: src/app/pages/SettingsPage.qml:148
+#: src/app/pages/SettingsPage.qml:149
 msgid "Credentials saved in the system keyring."
 msgstr "Credenciais salvas no chaveiro do sistema."
 
-#: src/app/pages/SettingsPage.qml:153
+#: src/app/pages/SettingsPage.qml:154
 msgid "Credentials removed."
 msgstr "Credenciais removidas."
 
-#: src/app/pages/SettingsPage.qml:173
+#: src/app/pages/SettingsPage.qml:174
 msgid "Meu Pluggy credentials"
 msgstr "Credenciais do Meu Pluggy"
 
-#: src/app/pages/SettingsPage.qml:179 src/app/pages/SetupPage.qml:206
+#: src/app/pages/SettingsPage.qml:180 src/app/pages/SetupPage.qml:206
 msgid "Client ID"
 msgstr "Client ID"
 
-#: src/app/pages/SettingsPage.qml:194 src/app/pages/SetupPage.qml:241
+#: src/app/pages/SettingsPage.qml:195 src/app/pages/SetupPage.qml:241
 msgid "Client Secret"
 msgstr "Client Secret"
 
-#: src/app/pages/SettingsPage.qml:199 src/app/pages/SetupPage.qml:248
+#: src/app/pages/SettingsPage.qml:200 src/app/pages/SetupPage.qml:248
 msgid "Stored in the system keyring"
 msgstr "Guardado no chaveiro do sistema"
 
-#: src/app/pages/SettingsPage.qml:226
+#: src/app/pages/SettingsPage.qml:227
 msgid "Test Connection"
 msgstr "Testar conexão"
 
-#: src/app/pages/SettingsPage.qml:254
+#: src/app/pages/SettingsPage.qml:255
 msgid "Remove Credentials"
 msgstr "Remover credenciais"
 
-#: src/app/pages/SettingsPage.qml:269
+#: src/app/pages/SettingsPage.qml:270
 msgid "Connections"
 msgstr "Conexões"
 
-#: src/app/pages/SettingsPage.qml:274
+#: src/app/pages/SettingsPage.qml:275
 msgid "None yet"
 msgstr "Nenhuma ainda"
 
-#: src/app/pages/SettingsPage.qml:325
+#: src/app/pages/SettingsPage.qml:326
 msgid "updated %1"
 msgstr "atualizada %1"
 
-#: src/app/pages/SettingsPage.qml:326
+#: src/app/pages/SettingsPage.qml:327
 msgid "authorized until %1"
 msgstr "autorizada até %1"
 
-#: src/app/pages/SettingsPage.qml:345 src/app/pages/SetupPage.qml:445
+#: src/app/pages/SettingsPage.qml:346 src/app/pages/SetupPage.qml:445
 msgid "Name this connection"
 msgstr "Nomear esta conexão"
 
-#: src/app/pages/SettingsPage.qml:355 src/app/pages/SetupPage.qml:454
+#: src/app/pages/SettingsPage.qml:356 src/app/pages/SetupPage.qml:454
 msgid "Remove connection"
 msgstr "Remover conexão"
 
-#: src/app/pages/SettingsPage.qml:376
+#: src/app/pages/SettingsPage.qml:377
 msgid "Add a connection"
 msgstr "Adicionar conexão"
 
-#: src/app/pages/SettingsPage.qml:385
+#: src/app/pages/SettingsPage.qml:386
 msgid "Item ID from the Pluggy dashboard"
 msgstr "ID do item no painel da Pluggy"
 
-#: src/app/pages/SettingsPage.qml:391 src/app/pages/SetupPage.qml:399
+#: src/app/pages/SettingsPage.qml:392 src/app/pages/SetupPage.qml:399
 msgid "Add"
 msgstr "Adicionar"
 
-#: src/app/pages/SettingsPage.qml:396 src/app/pages/SetupPage.qml:67
+#: src/app/pages/SettingsPage.qml:397 src/app/pages/SetupPage.qml:67
 msgid "No item ID found. It looks like 3fa85f64-5717-4562-b3fc-2c963f66afa6."
 msgstr ""
 "Nenhum ID de item encontrado. Ele tem este formato: 3fa85f64-5717-4562-"
 "b3fc-2c963f66afa6."
 
-#: src/app/pages/SettingsPage.qml:421
+#: src/app/pages/SettingsPage.qml:422
 msgid ""
 "Each bank you authorize in Meu Pluggy is a separate connection (up to 5). "
 "Authorizations last one year; renewing one may give it a new item ID."
@@ -1266,29 +1342,29 @@ msgstr ""
 "Cada banco que você autoriza no Meu Pluggy é uma conexão separada (até 5). "
 "As autorizações duram um ano; ao renovar, a conexão pode ganhar um novo ID."
 
-#: src/app/pages/SettingsPage.qml:436
+#: src/app/pages/SettingsPage.qml:437
 msgid "Sync"
 msgstr "Sincronização"
 
-#: src/app/pages/SettingsPage.qml:439
+#: src/app/pages/SettingsPage.qml:440
 msgid "Transaction history"
 msgstr "Histórico de transações"
 
-#: src/app/pages/SettingsPage.qml:440
+#: src/app/pages/SettingsPage.qml:441
 msgid "How far back the first sync goes."
 msgstr "Até quando a primeira sincronização busca."
 
-#: src/app/pages/SettingsPage.qml:446
+#: src/app/pages/SettingsPage.qml:447
 msgid "%1 month"
 msgid_plural "%1 months"
 msgstr[0] "%1 mês"
 msgstr[1] "%1 meses"
 
-#: src/app/pages/SettingsPage.qml:456
+#: src/app/pages/SettingsPage.qml:457
 msgid "Check for new data every"
 msgstr "Buscar dados novos a cada"
 
-#: src/app/pages/SettingsPage.qml:457
+#: src/app/pages/SettingsPage.qml:458
 msgid ""
 "Meu Pluggy refreshes your banks once a day on its own; checking more often "
 "only picks up that daily update sooner."
@@ -1296,43 +1372,43 @@ msgstr ""
 "O Meu Pluggy atualiza seus bancos sozinho uma vez por dia; verificar com "
 "mais frequência só pega essa atualização diária mais cedo."
 
-#: src/app/pages/SettingsPage.qml:464
+#: src/app/pages/SettingsPage.qml:465
 msgid "%1 hour"
 msgid_plural "%1 hours"
 msgstr[0] "%1 hora"
 msgstr[1] "%1 horas"
 
-#: src/app/pages/SettingsPage.qml:464
+#: src/app/pages/SettingsPage.qml:465
 msgid "%1 minute"
 msgid_plural "%1 minutes"
 msgstr[0] "%1 minuto"
 msgstr[1] "%1 minutos"
 
-#: src/app/pages/SettingsPage.qml:474
+#: src/app/pages/SettingsPage.qml:475
 msgid "Last sync"
 msgstr "Última sincronização"
 
-#: src/app/pages/SettingsPage.qml:493
+#: src/app/pages/SettingsPage.qml:494
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/app/pages/SettingsPage.qml:496 src/app/pages/SettingsPage.qml:501
+#: src/app/pages/SettingsPage.qml:497 src/app/pages/SettingsPage.qml:502
 msgid "Hide values"
 msgstr "Ocultar valores"
 
-#: src/app/pages/SettingsPage.qml:497
+#: src/app/pages/SettingsPage.qml:498
 msgid "Hides the amounts in the app and in the widget."
 msgstr "Esconde os valores no app e no widget."
 
-#: src/app/pages/SettingsPage.qml:508
+#: src/app/pages/SettingsPage.qml:509
 msgid "Language"
 msgstr "Idioma"
 
-#: src/app/pages/SettingsPage.qml:511
+#: src/app/pages/SettingsPage.qml:512
 msgid "App language"
 msgstr "Idioma do app"
 
-#: src/app/pages/SettingsPage.qml:512
+#: src/app/pages/SettingsPage.qml:513
 msgid ""
 "Takes effect the next time Saldo starts. The Plasma widget follows the "
 "system language."
@@ -1340,27 +1416,27 @@ msgstr ""
 "Vale a partir da próxima vez que o Saldo abrir. O widget do Plasma segue o "
 "idioma do sistema."
 
-#: src/app/pages/SettingsPage.qml:517 src/app/pages/SettingsPage.qml:539
+#: src/app/pages/SettingsPage.qml:518 src/app/pages/SettingsPage.qml:540
 msgid "System default"
 msgstr "Padrão do sistema"
 
-#: src/app/pages/SettingsPage.qml:521
+#: src/app/pages/SettingsPage.qml:522
 msgid "Restart Saldo to apply the language change."
 msgstr "Reinicie o Saldo para aplicar a troca de idioma."
 
-#: src/app/pages/SettingsPage.qml:529
+#: src/app/pages/SettingsPage.qml:530
 msgid "Appearance"
 msgstr "Aparência"
 
-#: src/app/pages/SettingsPage.qml:532
+#: src/app/pages/SettingsPage.qml:533
 msgid "Theme"
 msgstr "Tema"
 
-#: src/app/pages/SettingsPage.qml:534
+#: src/app/pages/SettingsPage.qml:535
 msgid "“System default” follows the phone's dark mode."
 msgstr "“Padrão do sistema” segue o modo escuro do celular."
 
-#: src/app/pages/SettingsPage.qml:535
+#: src/app/pages/SettingsPage.qml:536
 msgid ""
 "“System default” follows the system: Plasma's colors, or the desktop's dark "
 "mode elsewhere. The Plasma widget follows Plasma."
@@ -1368,38 +1444,43 @@ msgstr ""
 "“Padrão do sistema” segue o sistema: as cores do Plasma ou, fora dele, o "
 "modo escuro do desktop. O widget do Plasma segue o Plasma."
 
-#: src/app/pages/SettingsPage.qml:539
+#: src/app/pages/SettingsPage.qml:540
 msgctxt "color theme"
 msgid "Light"
 msgstr "Claro"
 
-#: src/app/pages/SettingsPage.qml:539
+#: src/app/pages/SettingsPage.qml:540
 msgctxt "color theme"
 msgid "Dark"
 msgstr "Escuro"
 
-#: src/app/pages/SettingsPage.qml:548
+#: src/app/pages/SettingsPage.qml:549
 msgid "Local data"
 msgstr "Dados locais"
 
-#: src/app/pages/SettingsPage.qml:551
-msgid "Raw data"
-msgstr "Dados brutos"
-
 #: src/app/pages/SettingsPage.qml:552
-msgid "What Pluggy returned for each account, to check amounts and signs."
+msgid "Pluggy data"
+msgstr "Dados da Pluggy"
+
+#: src/app/pages/SettingsPage.qml:553
+msgid ""
+"Saves everything Pluggy sent as CSV tables in a .zip file: connections, "
+"accounts, transactions, bills, investments and categories. It holds account "
+"numbers, your CPF and every transaction: keep it safe."
 msgstr ""
-"O que a Pluggy devolveu para cada conta, para conferir valores e sinais."
+"Salva tudo o que a Pluggy mandou em tabelas CSV num arquivo .zip: conexões, "
+"contas, lançamentos, faturas, investimentos e categorias. Ele tem números de "
+"conta, o seu CPF e todos os lançamentos: guarde-o com cuidado."
 
-#: src/app/pages/SettingsPage.qml:554
-msgid "Raw Data…"
-msgstr "Dados brutos…"
+#: src/app/pages/SettingsPage.qml:555
+msgid "Export…"
+msgstr "Exportar…"
 
-#: src/app/pages/SettingsPage.qml:565
+#: src/app/pages/SettingsPage.qml:570
 msgid "Local cache"
 msgstr "Cache local"
 
-#: src/app/pages/SettingsPage.qml:566
+#: src/app/pages/SettingsPage.qml:571
 msgid ""
 "Deletes the downloaded data; the next sync fetches it again. Settings, "
 "connection names, transfer choices and balance history are kept."
@@ -1408,15 +1489,15 @@ msgstr ""
 "Configurações, nomes das conexões, escolhas de transferência e histórico de "
 "saldo são mantidos."
 
-#: src/app/pages/SettingsPage.qml:568
+#: src/app/pages/SettingsPage.qml:573
 msgid "Clear Local Cache"
 msgstr "Limpar cache local"
 
-#: src/app/pages/SettingsPage.qml:584
+#: src/app/pages/SettingsPage.qml:589
 msgid "Remove Credentials?"
 msgstr "Remover credenciais?"
 
-#: src/app/pages/SettingsPage.qml:585
+#: src/app/pages/SettingsPage.qml:590
 msgid ""
 "The Client ID and Client Secret will be deleted from the system keyring. "
 "Cached data stays until you clear it."
@@ -1424,9 +1505,22 @@ msgstr ""
 "O Client ID e o Client Secret serão apagados do chaveiro do sistema. Os "
 "dados em cache continuam até você limpá-los."
 
-#: src/app/pages/SettingsPage.qml:589
+#: src/app/pages/SettingsPage.qml:594
 msgid "OK"
 msgstr "OK"
+
+#: src/app/pages/SettingsPage.qml:603
+msgid "Export Pluggy Data"
+msgstr "Exportar dados da Pluggy"
+
+#: src/app/pages/SettingsPage.qml:606
+msgctxt "file type filter; keep (*.zip)"
+msgid "ZIP files (*.zip)"
+msgstr "Arquivos ZIP (*.zip)"
+
+#: src/app/pages/SettingsPage.qml:609
+msgid "Pluggy data exported."
+msgstr "Dados da Pluggy exportados."
 
 #: src/app/pages/SetupPage.qml:81
 msgid "Checking with Pluggy…"
