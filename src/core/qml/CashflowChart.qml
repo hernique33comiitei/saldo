@@ -38,9 +38,12 @@ ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
         Repeater {
+            // Colors by name, looked up in the delegate: a model holding the
+            // colors themselves is rebuilt when they change, while Kirigami is
+            // still handing them out, and the app crashed.
             model: [
-                { name: i18nd("saldo", "Income"), color: Kirigami.Theme.positiveTextColor },
-                { name: i18nd("saldo", "Expenses"), color: Kirigami.Theme.negativeTextColor }
+                { name: i18nd("saldo", "Income"), colorRole: "positiveTextColor" },
+                { name: i18nd("saldo", "Expenses"), colorRole: "negativeTextColor" }
             ]
             delegate: RowLayout {
                 required property var modelData
@@ -49,7 +52,7 @@ ColumnLayout {
                     implicitWidth: Kirigami.Units.smallSpacing * 2
                     implicitHeight: implicitWidth
                     radius: width / 2
-                    color: modelData.color
+                    color: Kirigami.Theme[modelData.colorRole]
                 }
                 QQC2.Label {
                     text: modelData.name

@@ -105,12 +105,12 @@ Kirigami.ScrollablePage {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.largeSpacing
                 Repeater {
-                    model: [Kirigami.Theme.highlightColor, Kirigami.Theme.positiveTextColor, Kirigami.Theme.neutralTextColor,
-                            Kirigami.Theme.negativeTextColor, Kirigami.Theme.disabledTextColor]
+                    // Color names, not colors (see TransactionsPage's totals).
+                    model: ["highlightColor", "positiveTextColor", "neutralTextColor", "negativeTextColor", "disabledTextColor"]
                     delegate: UI.IconBadge {
-                        required property color modelData
+                        required property string modelData
                         source: "view-financial-account-credit-card"
-                        tint: modelData
+                        tint: Kirigami.Theme[modelData]
                     }
                 }
             }

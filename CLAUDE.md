@@ -108,10 +108,7 @@ app (not the widget) also targets Android.
   width: in the balance chart the first/last days sit half a date label (plus `largeSpacing`)
   from the edges and the line continues flat from there to the edges. The continuation's line is
   antialiased (same sub-pixel height as `LineChart`), its fill is not, and x positions are whole
-  pixels; otherwise a step or a darker column shows at the junction. Never put theme colors in a
-  `Repeater`'s model (a legend of `{name, color}`): when the colors change, the Repeater rebuilds
-  its items while Kirigami is still handing the new colors to them, and the app crashed (SIGSEGV in
-  `PlatformThemeData::setColor`, timing-dependent); use fixed items with color bindings.
+  pixels; otherwise a step or a darker column shows at the junction.
 - **Color theme** (Settings → Appearance → Theme, `Config.theme`: "", "light", "dark";
   `src/app/colorscheme.cpp`, every platform, the app only; `--theme` overrides it for one run):
   Light/Dark activate Breeze Light/Dark with `KColorSchemeManager` (the KColorScheme library
@@ -148,6 +145,13 @@ app (not the widget) also targets Android.
   the app icon). Widget-only controls come from `org.kde.plasma.components`. The one exception
   to theme colors is the phone overview's `BalanceHero`: the app icon's green (`UI.Tokens.brandStart`/
   `brandEnd`), darkened so its white text keeps a 4.5:1 contrast (the icon's own `#1b9e6b` gave 3.4:1).
+- **Theme colors never go into a model** (a `Repeater` of `{name, color: Kirigami.Theme.…}`): when
+  the colors change (a page disabled during a page transition switches color group), the Repeater
+  rebuilds its items while Kirigami is still handing the new colors to them, and the app crashes
+  (SIGSEGV in `PlatformThemeData::setColor`). Put the color's name in the model and look it up in
+  the delegate (`Kirigami.Theme[modelData.colorRole]`), or use fixed items. Met twice: the bills
+  chart's legend on the desktop, and on the phone cards → card → a bill's transactions → another
+  tab, every time (the transactions page's Income/Expenses tiles).
 - **Cards:** use `UI.Card`/`StatCard` (see Design system; `UI.Card` is borderless and tonal on phones). `Kirigami.AbstractCard` stretches its `contentItem` to
   the whole card minus padding (the header is not subtracted), so a layout used directly as
   `contentItem` spreads its nested layouts and pushes the last rows past the card's edge.

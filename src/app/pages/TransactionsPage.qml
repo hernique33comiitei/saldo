@@ -129,19 +129,23 @@ RefreshablePage {
                 spacing: Kirigami.Units.largeSpacing
 
                 Repeater {
+                    // Colors by name, looked up in the delegate: a model holding the
+                    // colors themselves is rebuilt when they change, while Kirigami
+                    // is still handing them out, and the app crashed.
                     model: [
-                        { name: i18n("Income"), value: transactions.totalIncome, color: Kirigami.Theme.positiveTextColor, icon: "go-down-symbolic" },
-                        { name: i18n("Expenses"), value: Math.abs(transactions.totalExpense), color: Kirigami.Theme.negativeTextColor, icon: "go-up-symbolic" }
+                        { name: i18n("Income"), value: transactions.totalIncome, colorRole: "positiveTextColor", icon: "go-down-symbolic" },
+                        { name: i18n("Expenses"), value: Math.abs(transactions.totalExpense), colorRole: "negativeTextColor", icon: "go-up-symbolic" }
                     ]
                     delegate: Rectangle {
                         id: total
                         required property var modelData
+                        readonly property color tone: Kirigami.Theme[modelData.colorRole]
 
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         implicitHeight: totalRow.implicitHeight + Kirigami.Units.largeSpacing * 2
                         radius: UI.Tokens.radiusInner
-                        color: UI.Tokens.tint(Kirigami.Theme.backgroundColor, total.modelData.color, UI.Tokens.tintChip)
+                        color: UI.Tokens.tint(Kirigami.Theme.backgroundColor, total.tone, UI.Tokens.tintChip)
 
                         RowLayout {
                             id: totalRow
@@ -156,7 +160,7 @@ RefreshablePage {
                                 implicitWidth: Kirigami.Units.iconSizes.small
                                 implicitHeight: Kirigami.Units.iconSizes.small
                                 isMask: true
-                                color: total.modelData.color
+                                color: total.tone
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -170,7 +174,7 @@ RefreshablePage {
                                 MoneyLabel {
                                     Layout.fillWidth: true
                                     value: total.modelData.value
-                                    color: total.modelData.color
+                                    color: total.tone
                                     font.weight: Font.Bold
                                     fontSizeMode: Text.HorizontalFit
                                     minimumPointSize: Kirigami.Theme.defaultFont.pointSize * 0.7

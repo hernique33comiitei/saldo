@@ -99,13 +99,16 @@ RefreshablePage {
             rowSpacing: Kirigami.Units.largeSpacing
 
             Repeater {
+                // Colors by name, looked up in the delegate: a model holding the
+                // colors themselves is rebuilt when they change, while Kirigami
+                // is still handing them out, and the app crashed.
                 model: [
                     {
                         title: i18n("Invested"),
                         icon: "view-financial-account-investment",
                         value: FinanceSummary.totalInvested,
                         caption: i18np("%1 investment", "%1 investments", FinanceSummary.investmentCount),
-                        tint: Kirigami.Theme.highlightColor
+                        tintRole: "highlightColor"
                     },
                     {
                         title: i18n("Next bills"),
@@ -114,7 +117,7 @@ RefreshablePage {
                         caption: FinanceSummary.nextBillDue.getTime && !isNaN(FinanceSummary.nextBillDue.getTime())
                                  ? i18n("due %1", Money.shortDate(FinanceSummary.nextBillDue))
                                  : i18np("%1 card", "%1 cards", FinanceSummary.cardCount),
-                        tint: Kirigami.Theme.neutralTextColor
+                        tintRole: "neutralTextColor"
                     }
                 ]
                 delegate: UI.Card {
@@ -128,7 +131,7 @@ RefreshablePage {
 
                     UI.IconBadge {
                         source: tile.modelData.icon
-                        tint: tile.modelData.tint
+                        tint: Kirigami.Theme[tile.modelData.tintRole]
                     }
                     ColumnLayout {
                         Layout.fillWidth: true

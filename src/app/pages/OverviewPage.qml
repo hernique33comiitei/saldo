@@ -250,9 +250,12 @@ RefreshablePage {
                     spacing: Kirigami.Units.smallSpacing
 
                     Repeater {
+                        // Colors by name, looked up in the delegate: a model holding the
+                        // colors themselves is rebuilt when they change, while Kirigami
+                        // is still handing them out, and the app crashed.
                         model: [
-                            { name: i18n("Income in the month"), value: cashflow.endIncome, color: Kirigami.Theme.positiveTextColor },
-                            { name: i18n("Expenses in the month"), value: cashflow.endExpense, color: Kirigami.Theme.negativeTextColor }
+                            { name: i18n("Income in the month"), value: cashflow.endIncome, colorRole: "positiveTextColor" },
+                            { name: i18n("Expenses in the month"), value: cashflow.endExpense, colorRole: "negativeTextColor" }
                         ]
                         delegate: Item {
                             id: total
@@ -273,7 +276,7 @@ RefreshablePage {
                                         implicitWidth: Kirigami.Units.smallSpacing * 2
                                         implicitHeight: implicitWidth
                                         radius: width / 2
-                                        color: total.modelData.color
+                                        color: Kirigami.Theme[total.modelData.colorRole]
                                     }
                                     QQC2.Label {
                                         text: total.modelData.name
