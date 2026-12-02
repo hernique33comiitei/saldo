@@ -56,7 +56,7 @@ AccountsModel::AccountsModel(QObject *parent)
     : RowListModel({"accountId", "itemId", "name", "institution", "type", "subtype", "subtypeLabel", "number", "numberLabel",
                     "owner", "balance", "currency", "creditLimit", "availableCreditLimit", "usedCredit", "usedRatio",
                     "minimumPayment", "cardLabel", "holderType",
-                    "included", "sharedLimit", "iconName", "raw", "billKnown", "currentBill", "futureInstallments", "currentBillCloseLabel",
+                    "included", "sharedLimit", "iconName", "billKnown", "currentBill", "futureInstallments", "currentBillCloseLabel",
                     "currentBillDueLabel", "closedToPay", "lastBillTotal", "lastBillDueLabel", "lastBillPaid", "lastBillOverdue"},
                    parent)
 {
@@ -88,7 +88,7 @@ QList<QVariantMap> AccountsModel::fetchRows()
     QSqlQuery q(Database::connection());
     q.prepare(u"SELECT a.id, a.item_id, a.name, a.marketing_name, i.connector_name, a.type, a.subtype, a.number, a.owner,"
               " a.balance, a.currency, a.credit_limit, a.available_credit_limit, a.close_date, a.due_date, a.minimum_payment,"
-              " a.brand, a.level, a.holder_type, a.raw"
+              " a.brand, a.level, a.holder_type"
               " FROM accounts a LEFT JOIN items i ON i.id = a.item_id"
               " WHERE (COALESCE(?, '') = '' OR a.type = ?)"
               " ORDER BY a.type DESC, i.connector_name, a.name"_s);
@@ -145,7 +145,6 @@ QList<QVariantMap> AccountsModel::fetchRows()
             {u"cardLabel"_s, cardParts.join(u' ')},
             {u"holderType"_s, q.value(18)},
             {u"iconName"_s, iconFor(type, subtype)},
-            {u"raw"_s, q.value(19)},
         });
         if (type == "CREDIT"_L1) {
             const CardBill bill = computeCardBill(id, closeDate, dueDate);

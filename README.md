@@ -65,6 +65,9 @@ vez para permitir instalar apps pelo navegador. Na primeira vez, o Saldo abre um
   fora de entradas e saídas, e um estorno abate as despesas. Se o Saldo errar, dá para marcar à mão
   se um lançamento é entre as suas contas ou não.
 - **Investimentos**, com rendimento.
+- **Seus dados em planilha:** *Configurações → Dados locais → Exportar…* salva tudo o que a Pluggy
+  mandou num `.zip`, com uma tabela CSV para cada tipo de dado (contas, lançamentos, faturas,
+  investimentos…).
 - **Widget do Plasma 6:** saldo e limite direto no painel; o clique do meio esconde os valores.
 - **Android:** abas embaixo, puxar para atualizar, tema claro ou escuro.
 - **Português e inglês**, tema claro ou escuro, no computador e no celular.
@@ -191,8 +194,8 @@ o clique do meio esconde os valores. Credenciais e conexões ficam no app.
 
 > A documentação da Pluggy é ambígua sobre a unidade dos valores e o sinal das compras no cartão;
 > os dados reais vieram em reais e com as compras do cartão positivas, que o Saldo converte em
-> dinheiro saindo. *Configurações → Dados brutos…* mostra o JSON de cada conta para comparar com o
-> app do banco.
+> dinheiro saindo. A exportação em *Configurações → Dados locais* traz os valores exatamente como a
+> Pluggy mandou, para comparar com o app do banco.
 
 ## Compilar a partir do código
 

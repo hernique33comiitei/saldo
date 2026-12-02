@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 import org.saldo.ui as UI
 import org.saldo.core
@@ -548,12 +549,16 @@ Kirigami.ScrollablePage {
                 title: i18n("Local data")
 
                 SettingRow {
-                    text: i18n("Raw data")
-                    description: i18n("What Pluggy returned for each account, to check amounts and signs.")
+                    text: i18n("Pluggy data")
+                    description: i18n("Saves everything Pluggy sent as CSV tables in a .zip file: connections, accounts, transactions, bills, investments and categories. It holds account numbers, your CPF and every transaction: keep it safe.")
                     UI.Button {
-                        text: i18n("Raw Data…")
-                        icon.name: "documentinfo"
-                        onClicked: applicationWindow().pageStack.push(rawDataComponent)
+                        text: i18n("Export…")
+                        icon.name: "document-export"
+                        enabled: FinanceSummary.hasData && !SyncManager.running
+                        onClicked: {
+                            exportDialog.selectedFile = PluggyExport.suggestedUrl();
+                            exportDialog.open();
+                        }
                     }
                 }
 
@@ -592,8 +597,16 @@ Kirigami.ScrollablePage {
         onAccepted: Credentials.clear()
     }
 
-    Component {
-        id: rawDataComponent
-        RawDataPage {}
+    // The system's own save dialog (KDE's, or Android's "save to").
+    FileDialog {
+        id: exportDialog
+        title: i18n("Export Pluggy Data")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "zip"
+        nameFilters: [i18nc("file type filter; keep (*.zip)", "ZIP files (*.zip)")]
+        onAccepted: {
+            const error = PluggyExport.save(selectedFile);
+            applicationWindow().showPassiveNotification(error.length > 0 ? error : i18n("Pluggy data exported."), "long");
+        }
     }
 }

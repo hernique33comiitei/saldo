@@ -11,7 +11,6 @@ set(SALDO_APP_QML_FILES
     pages/TransactionsPage.qml
     pages/InvestmentsPage.qml
     pages/SettingsPage.qml
-    pages/RawDataPage.qml
     pages/SetupPage.qml
     pages/AboutPage.qml
     pages/PhoneOverviewPage.qml
@@ -73,7 +72,7 @@ if(ANDROID)
     # No icon theme on Android: bundle the Breeze icons the UI uses.
     kirigami_package_breeze_icons(ICONS
         amarok_cart_view-symbolic arrow-down bookmarks-symbolic car checkmark configure data-information data-warning
-        dialog-ok-apply document-edit document-save documentinfo edit-clear-history edit-copy edit-delete edit-paste edit-find edit-undo
+        dialog-ok-apply document-edit document-export document-save edit-clear-history edit-delete edit-paste edit-find edit-undo
         emblem-ok-symbolic exchange-positions firewall-applet-shields_up-symbolic food globe go-down-symbolic go-home-symbolic go-up-symbolic
         go-next-symbolic help-about help-contents help-donate input-gamepad-symbolic internet-services-symbolic list-add list-remove love mail-sent
         network-connect open-link-symbolic phone-symbolic tag-symbolic taxes-finances tools-report-bug video-symbolic view-bank
