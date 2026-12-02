@@ -683,12 +683,13 @@ msgid "Summary"
 msgstr "Resumo"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:121
-#: src/app/pages/OverviewPage.qml:131 src/app/pages/PhoneOverviewPage.qml:170
+#: src/app/pages/OverviewPage.qml:131 src/app/pages/PhoneOverviewPage.qml:173
 msgid "Cards"
 msgstr "Cartões"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:124 src/app/Main.qml:197
-#: src/app/pages/CardDetailPage.qml:120 src/app/pages/TransactionsPage.qml:20
+#: src/app/pages/CardDetailPage.qml:120 src/app/pages/CardDetailPage.qml:247
+#: src/app/pages/CardDetailPage.qml:342 src/app/pages/TransactionsPage.qml:20
 msgid "Transactions"
 msgstr "Transações"
 
@@ -737,32 +738,32 @@ msgid "In accounts"
 msgstr "Em contas"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:236
-#: src/app/pages/OverviewPage.qml:94 src/app/pages/PhoneOverviewPage.qml:104
+#: src/app/pages/OverviewPage.qml:94 src/app/pages/PhoneOverviewPage.qml:107
 msgid "Invested"
 msgstr "Investido"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:243
-#: src/app/pages/OverviewPage.qml:103 src/app/pages/PhoneOverviewPage.qml:111
+#: src/app/pages/OverviewPage.qml:103 src/app/pages/PhoneOverviewPage.qml:114
 msgid "Next bills"
 msgstr "Próxima fatura"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:251
-#: src/app/pages/OverviewPage.qml:127 src/app/pages/PhoneOverviewPage.qml:167
+#: src/app/pages/OverviewPage.qml:127 src/app/pages/PhoneOverviewPage.qml:170
 msgid "Credit limit"
 msgstr "Limite de crédito"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:271
-#: src/app/pages/OverviewPage.qml:173 src/app/pages/PhoneOverviewPage.qml:225
+#: src/app/pages/OverviewPage.qml:173 src/app/pages/PhoneOverviewPage.qml:228
 msgid "Total limit"
 msgstr "Limite total"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:277
-#: src/app/pages/OverviewPage.qml:182 src/app/pages/PhoneOverviewPage.qml:181
+#: src/app/pages/OverviewPage.qml:182 src/app/pages/PhoneOverviewPage.qml:184
 msgid "Used"
 msgstr "Usado"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:282
-#: src/app/pages/OverviewPage.qml:189 src/app/pages/PhoneOverviewPage.qml:182
+#: src/app/pages/OverviewPage.qml:189 src/app/pages/PhoneOverviewPage.qml:185
 msgid "Available"
 msgstr "Disponível"
 
@@ -772,15 +773,15 @@ msgstr "Este mês"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:303
 #: src/app/pages/TransactionsPage.qml:112
-#: src/app/pages/TransactionsPage.qml:133 src/core/qml/CashflowChart.qml:42
-#: src/core/qml/CashflowChart.qml:128
+#: src/app/pages/TransactionsPage.qml:136 src/core/qml/CashflowChart.qml:45
+#: src/core/qml/CashflowChart.qml:131
 msgid "Income"
 msgstr "Entradas"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:309
 #: src/app/pages/TransactionsPage.qml:113
-#: src/app/pages/TransactionsPage.qml:134 src/core/qml/CashflowChart.qml:43
-#: src/core/qml/CashflowChart.qml:128
+#: src/app/pages/TransactionsPage.qml:137 src/core/qml/CashflowChart.qml:46
+#: src/core/qml/CashflowChart.qml:131
 msgid "Expenses"
 msgstr "Saídas"
 
@@ -790,7 +791,7 @@ msgid "No credit cards"
 msgstr "Nenhum cartão de crédito"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:415
-#: src/app/pages/TransactionsPage.qml:351
+#: src/app/pages/TransactionsPage.qml:355
 msgid "No transactions"
 msgstr "Nenhuma transação"
 
@@ -879,11 +880,11 @@ msgctxt ""
 msgid "Invest"
 msgstr "Investir"
 
-#: src/app/components/BalanceHero.qml:86 src/app/pages/OverviewPage.qml:254
+#: src/app/components/BalanceHero.qml:86 src/app/pages/OverviewPage.qml:257
 msgid "Income in the month"
 msgstr "Entradas no mês"
 
-#: src/app/components/BalanceHero.qml:87 src/app/pages/OverviewPage.qml:255
+#: src/app/components/BalanceHero.qml:87 src/app/pages/OverviewPage.qml:258
 msgid "Expenses in the month"
 msgstr "Saídas no mês"
 
@@ -934,7 +935,7 @@ msgstr[0] "%1 conta"
 msgstr[1] "%1 contas"
 
 #: src/app/components/PhoneDrawerContent.qml:70
-#: src/app/pages/OverviewPage.qml:108 src/app/pages/PhoneOverviewPage.qml:116
+#: src/app/pages/OverviewPage.qml:108 src/app/pages/PhoneOverviewPage.qml:119
 #: src/app/pages/SetupPage.qml:528
 msgid "%1 card"
 msgid_plural "%1 cards"
@@ -942,7 +943,7 @@ msgstr[0] "%1 cartão"
 msgstr[1] "%1 cartões"
 
 #: src/app/components/PhoneDrawerContent.qml:71
-#: src/app/pages/OverviewPage.qml:97 src/app/pages/PhoneOverviewPage.qml:107
+#: src/app/pages/OverviewPage.qml:97 src/app/pages/PhoneOverviewPage.qml:110
 #: src/app/pages/SetupPage.qml:529
 msgid "%1 investment"
 msgid_plural "%1 investments"
@@ -1140,94 +1141,86 @@ msgstr "Contar este cartão no limite geral"
 msgid "Current bill (open)"
 msgstr "Fatura atual (aberta)"
 
-#: src/app/pages/CardDetailPage.qml:184
+#: src/app/pages/CardDetailPage.qml:186
 msgid "This institution does not tell which purchases are on the open bill."
 msgstr "Esta instituição não informa quais compras estão na fatura aberta."
 
-#: src/app/pages/CardDetailPage.qml:189
+#: src/app/pages/CardDetailPage.qml:191
 msgid "Closes around"
 msgstr "Fecha por volta de"
 
-#: src/app/pages/CardDetailPage.qml:193
+#: src/app/pages/CardDetailPage.qml:195
 msgid "Due around"
 msgstr "Vence por volta de"
 
-#: src/app/pages/CardDetailPage.qml:199
+#: src/app/pages/CardDetailPage.qml:201
 msgctxt "@label installments of past purchases still to be billed"
 msgid "Future installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:205
-msgid "Show Transactions"
-msgstr "Ver transações"
-
-#: src/app/pages/CardDetailPage.qml:207 src/app/pages/CardDetailPage.qml:280
-msgctxt "@title page of the open card bill"
-msgid "Open Bill"
-msgstr "Fatura aberta"
-
-#: src/app/pages/CardDetailPage.qml:216
+#: src/app/pages/CardDetailPage.qml:211
 msgid "Last closed bill"
 msgstr "Última fatura fechada"
 
-#: src/app/pages/CardDetailPage.qml:222
+#: src/app/pages/CardDetailPage.qml:217
 msgid "Due on"
 msgstr "Vence em"
 
-#: src/app/pages/CardDetailPage.qml:227
+#: src/app/pages/CardDetailPage.qml:222
 msgid "Compared with the bill before"
 msgstr "Comparada com a anterior"
 
-#: src/app/pages/CardDetailPage.qml:231
+#: src/app/pages/CardDetailPage.qml:226
 msgid "Minimum payment"
 msgstr "Pagamento mínimo"
 
-#: src/app/pages/CardDetailPage.qml:235
+#: src/app/pages/CardDetailPage.qml:230
 msgid "Status"
 msgstr "Situação"
 
-#: src/app/pages/CardDetailPage.qml:236
+#: src/app/pages/CardDetailPage.qml:231
 msgid "Paid"
 msgstr "Paga"
 
-#: src/app/pages/CardDetailPage.qml:237
+#: src/app/pages/CardDetailPage.qml:232
 msgid "No payment found yet"
 msgstr "Nenhum pagamento encontrado ainda"
 
-#: src/app/pages/CardDetailPage.qml:238
+#: src/app/pages/CardDetailPage.qml:233
 msgid "%1 still to pay"
 msgstr "Faltam %1"
 
-#: src/app/pages/CardDetailPage.qml:249
+#: src/app/pages/CardDetailPage.qml:244
 msgctxt "@title:group installments of past purchases still to be billed"
 msgid "Future installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:255
+#: src/app/pages/CardDetailPage.qml:249
+msgctxt "@title page of installments still to be billed"
+msgid "Future Installments"
+msgstr "Parcelas futuras"
+
+#: src/app/pages/CardDetailPage.qml:257
 msgctxt "@label a later bill: its month, how many installments it has"
 msgid "%2 · %1 installment"
 msgid_plural "%2 · %1 installments"
 msgstr[0] "%2 · %1 parcela"
 msgstr[1] "%2 · %1 parcelas"
 
-#: src/app/pages/CardDetailPage.qml:262
-msgid "Show Installments"
-msgstr "Ver parcelas"
-
-#: src/app/pages/CardDetailPage.qml:264
-msgctxt "@title page of installments still to be billed"
-msgid "Future Installments"
-msgstr "Parcelas futuras"
-
-#: src/app/pages/CardDetailPage.qml:270
+#: src/app/pages/CardDetailPage.qml:266
 msgid "Bills"
 msgstr "Faturas"
 
-#: src/app/pages/CardDetailPage.qml:324
+#: src/app/pages/CardDetailPage.qml:276 src/app/pages/CardDetailPage.qml:344
+msgctxt "@title page of the open card bill"
+msgid "Open Bill"
+msgstr "Fatura aberta"
+
+#: src/app/pages/CardDetailPage.qml:320
 msgid "Closed %1 · due %2"
 msgstr "Fechou %1 · venceu %2"
 
-#: src/app/pages/CardDetailPage.qml:337
+#: src/app/pages/CardDetailPage.qml:333
 msgid "This institution does not share past bills through Pluggy."
 msgstr "Esta instituição não compartilha faturas anteriores pela Pluggy."
 
@@ -1270,32 +1263,32 @@ msgstr ""
 msgid "Month:"
 msgstr "Mês:"
 
-#: src/app/pages/OverviewPage.qml:107 src/app/pages/PhoneOverviewPage.qml:115
+#: src/app/pages/OverviewPage.qml:107 src/app/pages/PhoneOverviewPage.qml:118
 msgid "due %1"
 msgstr "vence %1"
 
-#: src/app/pages/OverviewPage.qml:209 src/app/pages/PhoneOverviewPage.qml:241
+#: src/app/pages/OverviewPage.qml:209 src/app/pages/PhoneOverviewPage.qml:244
 msgid "Spending by category"
 msgstr "Gastos por categoria"
 
-#: src/app/pages/OverviewPage.qml:224 src/app/pages/PhoneOverviewPage.qml:314
+#: src/app/pages/OverviewPage.qml:224 src/app/pages/PhoneOverviewPage.qml:317
 msgid "No expenses in this month."
 msgstr "Nenhum gasto neste mês."
 
-#: src/app/pages/OverviewPage.qml:242 src/app/pages/PhoneOverviewPage.qml:324
+#: src/app/pages/OverviewPage.qml:242 src/app/pages/PhoneOverviewPage.qml:327
 #: src/app/pages/TransactionsPage.qml:72
 msgid "Income and expenses"
 msgstr "Entradas e saídas"
 
-#: src/app/pages/OverviewPage.qml:309 src/app/pages/PhoneOverviewPage.qml:335
+#: src/app/pages/OverviewPage.qml:312 src/app/pages/PhoneOverviewPage.qml:338
 msgid "Balance in accounts, last 90 days"
 msgstr "Saldo em contas, últimos 90 dias"
 
-#: src/app/pages/OverviewPage.qml:323 src/app/pages/PhoneOverviewPage.qml:348
+#: src/app/pages/OverviewPage.qml:326 src/app/pages/PhoneOverviewPage.qml:351
 msgid "Saldo records the balance once a day; the history starts on %1."
 msgstr "O Saldo registra o saldo uma vez por dia; o histórico começa em %1."
 
-#: src/app/pages/PhoneOverviewPage.qml:219 src/core/qml/LimitBar.qml:19
+#: src/app/pages/PhoneOverviewPage.qml:222 src/core/qml/LimitBar.qml:19
 #, javascript-format
 msgid "%1% used"
 msgstr "%1% usado"
@@ -1817,7 +1810,7 @@ msgid "Sync Again"
 msgstr "Sincronizar de novo"
 
 #: src/app/pages/TransactionsPage.qml:60 src/app/pages/TransactionsPage.qml:105
-#: src/app/pages/TransactionsPage.qml:218
+#: src/app/pages/TransactionsPage.qml:222
 msgid "All months"
 msgstr "Todos os meses"
 
@@ -1834,34 +1827,34 @@ msgctxt "@option:check transaction filter chip: income and expenses"
 msgid "All"
 msgstr "Tudo"
 
-#: src/app/pages/TransactionsPage.qml:190
+#: src/app/pages/TransactionsPage.qml:194
 msgid "Income %1 · Expenses %2"
 msgstr "Entradas %1 · Saídas %2"
 
-#: src/app/pages/TransactionsPage.qml:292
+#: src/app/pages/TransactionsPage.qml:296
 #: src/core/qml/TransactionContent.qml:45
 msgid "Between your accounts"
 msgstr "Entre suas contas"
 
-#: src/app/pages/TransactionsPage.qml:315
+#: src/app/pages/TransactionsPage.qml:319
 #: src/core/qml/TransactionContent.qml:48
 msgid "pending"
 msgstr "pendente"
 
-#: src/app/pages/TransactionsPage.qml:316
+#: src/app/pages/TransactionsPage.qml:320
 #: src/core/qml/TransactionContent.qml:47
 msgid "installment %1"
 msgstr "parcela %1"
 
-#: src/app/pages/TransactionsPage.qml:351
+#: src/app/pages/TransactionsPage.qml:355
 msgid "No matching transactions"
 msgstr "Nenhuma transação encontrada"
 
-#: src/app/pages/TransactionsPage.qml:353
+#: src/app/pages/TransactionsPage.qml:357
 msgid "Try another search or month."
 msgstr "Tente outra busca ou outro mês."
 
-#: src/app/pages/TransactionsPage.qml:354
+#: src/app/pages/TransactionsPage.qml:358
 msgid "Transactions appear here after a sync."
 msgstr "As transações aparecem aqui depois de uma sincronização."
 
@@ -1881,11 +1874,11 @@ msgstr "Faturas fechadas"
 msgid "Open bill"
 msgstr "Fatura aberta"
 
-#: src/core/qml/BillsChart.qml:205
+#: src/core/qml/BillsChart.qml:208
 msgid "Open bill, due %1"
 msgstr "Fatura aberta, vence em %1"
 
-#: src/core/qml/BillsChart.qml:206
+#: src/core/qml/BillsChart.qml:209
 msgid "Bill due %1"
 msgstr "Fatura com vencimento em %1"
 
@@ -1893,11 +1886,11 @@ msgstr "Fatura com vencimento em %1"
 msgid "%1 used of %2"
 msgstr "%1 usado de %2"
 
-#: src/core/qml/CashflowChart.qml:186
+#: src/core/qml/CashflowChart.qml:189
 msgid "Income: %1"
 msgstr "Entradas: %1"
 
-#: src/core/qml/CashflowChart.qml:189
+#: src/core/qml/CashflowChart.qml:192
 msgid "Expenses: %1"
 msgstr "Saídas: %1"
 

@@ -173,6 +173,8 @@ Kirigami.ScrollablePage {
                 Layout.fillHeight: true
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 10
                 title: i18n("Current bill (open)")
+                // Its transactions: a header link, aligned like the other cards' links.
+                headerActions: (page.card.billKnown ?? false) ? [openBillAction] : []
 
                 BigAmount {
                     visible: page.card.billKnown ?? false
@@ -198,13 +200,6 @@ Kirigami.ScrollablePage {
                     visible: (page.card.futureInstallments ?? 0) > 0.005
                     label: i18nc("@label installments of past purchases still to be billed", "Future installments")
                     value: page.amount(page.card.futureInstallments ?? 0)
-                }
-                UI.Button {
-                    visible: page.card.billKnown ?? false
-                    variant: UI.Button.Flat
-                    text: i18n("Show Transactions")
-                    icon.name: "view-financial-list"
-                    onClicked: page.openBill("open", i18nc("@title page of the open card bill", "Open Bill"))
                 }
             }
 
@@ -247,6 +242,13 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: (page.card.futureBills ?? []).length > 0
             title: i18nc("@title:group installments of past purchases still to be billed", "Future installments")
+            headerActions: [
+                Kirigami.Action {
+                    text: i18n("Transactions")
+                    icon.name: "go-next-symbolic"
+                    onTriggered: page.openBill("future", i18nc("@title page of installments still to be billed", "Future Installments"))
+                }
+            ]
 
             Repeater {
                 model: page.card.futureBills ?? []
@@ -256,12 +258,6 @@ Kirigami.ScrollablePage {
                                   modelData.count, modelData.monthLabel)
                     value: page.amount(modelData.amount)
                 }
-            }
-            UI.Button {
-                variant: UI.Button.Flat
-                text: i18n("Show Installments")
-                icon.name: "view-financial-list"
-                onClicked: page.openBill("future", i18nc("@title page of installments still to be billed", "Future Installments"))
             }
         }
 
@@ -339,6 +335,13 @@ Kirigami.ScrollablePage {
                 opacity: 0.7
             }
         }
+    }
+
+    Kirigami.Action {
+        id: openBillAction
+        text: i18n("Transactions")
+        icon.name: "go-next-symbolic"
+        onTriggered: page.openBill("open", i18nc("@title page of the open card bill", "Open Bill"))
     }
 
     Component {
