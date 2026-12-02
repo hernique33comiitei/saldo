@@ -11,6 +11,9 @@ RefreshablePage {
 
     // Optional: only this account's transactions.
     property string accountId: ""
+    // One bill of the card in accountId (TransactionsModel.bill): the month
+    // filter is hidden then, a bill has its own dates.
+    property string bill: ""
     // Phones: filters as chips, totals as tiles, rows with round icons.
     readonly property bool phone: Kirigami.Settings.isMobile
 
@@ -53,7 +56,7 @@ RefreshablePage {
                 }
                 UI.Select {
                     id: monthBox
-                    visible: !page.phone
+                    visible: !page.phone && page.bill.length === 0
                     model: [{ text: i18n("All months"), value: "" }].concat(FinanceSummary.months)
                     textRole: "text"
                     valueRole: "value"
@@ -93,6 +96,7 @@ RefreshablePage {
 
                     UI.Chip {
                         id: monthChip
+                        visible: page.bill.length === 0
                         dropDown: true
                         checked: transactions.month.length > 0
                         text: {
@@ -325,6 +329,7 @@ RefreshablePage {
         model: TransactionsModel {
             id: transactions
             accountId: page.accountId
+            bill: page.bill
         }
 
         section.property: "dateLabel"

@@ -21,6 +21,7 @@ set(SALDO_CORE_QML_FILES
     qml/LimitDonut.qml
     qml/CategoryDonut.qml
     qml/CashflowChart.qml
+    qml/BillsChart.qml
     qml/BalanceChart.qml
     qml/TransactionContent.qml
     qml/CardContent.qml

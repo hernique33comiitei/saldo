@@ -50,6 +50,39 @@ Kirigami.ScrollablePage {
     function amount(value) {
         return Config.privacyMode ? Money.masked : Money.format(value);
     }
+    // "+12%" / "−5%": empty when there is no bill before to compare.
+    function signedChange(change) {
+        if (change === undefined || change === null) {
+            return "";
+        }
+        return (change >= 0 ? "+" : "−") + Money.percent(Math.abs(change));
+    }
+    // "+12% vs. previous"
+    function changeText(change) {
+        const signed = signedChange(change);
+        return signed.length > 0 ? i18nc("bill compared with the one before; %1 signed percentage", "%1 vs. previous", signed) : "";
+    }
+    // The transactions of one bill (TransactionsModel.bill: an id, "open" or "future").
+    function openBill(bill, title) {
+        applicationWindow().pageStack.push(transactionsComponent, {
+            accountId: page.accountId,
+            bill: bill,
+            title: title
+        });
+    }
+
+    // The last bill's due date, and how far it is while it is still to pay.
+    readonly property string lastDueText: {
+        const label = card.lastBillDueLabel ?? "";
+        const days = card.lastBillDueIn;
+        if (days === undefined || days === null || days < 0 || (card.lastBillPaid ?? false)) {
+            return label;
+        }
+        if (days === 0) {
+            return i18nc("@label bill due date; %1 date", "%1 · today", label);
+        }
+        return i18ncp("@label bill due date; %2 date, %1 days from today", "%2 · in %1 day", "%2 · in %1 days", days, label);
+    }
 
     // "Label ........ value", like the rows of the overview cards.
     component InfoRow: RowLayout {
@@ -166,6 +199,13 @@ Kirigami.ScrollablePage {
                     label: i18nc("@label installments of past purchases still to be billed", "Future installments")
                     value: page.amount(page.card.futureInstallments ?? 0)
                 }
+                UI.Button {
+                    visible: page.card.billKnown ?? false
+                    variant: UI.Button.Flat
+                    text: i18n("Show Transactions")
+                    icon.name: "view-financial-list"
+                    onClicked: page.openBill("open", i18nc("@title page of the open card bill", "Open Bill"))
+                }
             }
 
             UI.Card {
@@ -180,7 +220,12 @@ Kirigami.ScrollablePage {
                 }
                 InfoRow {
                     label: i18n("Due on")
-                    value: page.card.lastBillDueLabel ?? ""
+                    value: page.lastDueText
+                }
+                InfoRow {
+                    visible: value.length > 0
+                    label: i18n("Compared with the bill before")
+                    value: page.signedChange(page.card.lastBillChange)
                 }
                 InfoRow {
                     label: i18n("Minimum payment")
@@ -196,52 +241,92 @@ Kirigami.ScrollablePage {
             }
         }
 
+        // What later bills already carry: installments of past purchases,
+        // by the bill they fall on.
         UI.Card {
             Layout.fillWidth: true
-            title: i18n("Previous bills")
+            visible: (page.card.futureBills ?? []).length > 0
+            title: i18nc("@title:group installments of past purchases still to be billed", "Future installments")
+
+            Repeater {
+                model: page.card.futureBills ?? []
+                delegate: InfoRow {
+                    required property var modelData
+                    label: i18ncp("@label a later bill: its month, how many installments it has", "%2 · %1 installment", "%2 · %1 installments",
+                                  modelData.count, modelData.monthLabel)
+                    value: page.amount(modelData.amount)
+                }
+            }
+            UI.Button {
+                variant: UI.Button.Flat
+                text: i18n("Show Installments")
+                icon.name: "view-financial-list"
+                onClicked: page.openBill("future", i18nc("@title page of installments still to be billed", "Future Installments"))
+            }
+        }
+
+        UI.Card {
+            Layout.fillWidth: true
+            title: i18n("Bills")
+
+            // The last six closed bills and the open one; a bar opens its transactions.
+            BillsChart {
+                Layout.fillWidth: true
+                visible: billChart.closedCount > 0
+                model: BillChartModel {
+                    id: billChart
+                    accountId: page.accountId
+                }
+                onBillClicked: bill => page.openBill(bill.billId, bill.isOpen ? i18nc("@title page of the open card bill", "Open Bill") : bill.title)
+            }
 
             Repeater {
                 model: BillsModel {
                     id: bills
                     accountId: page.accountId
                 }
-                delegate: ColumnLayout {
+                delegate: UI.ListRow {
                     id: billRow
                     required property var model
 
                     Layout.fillWidth: true
-                    spacing: Kirigami.Units.smallSpacing
+                    onClicked: page.openBill(billRow.model.billId, billRow.model.title)
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Kirigami.Units.largeSpacing
+                    contentItem: ColumnLayout {
+                        spacing: Kirigami.Units.smallSpacing
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Kirigami.Units.largeSpacing
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: billRow.model.monthLabel
+                                elide: Text.ElideRight
+                            }
+                            MoneyLabel {
+                                value: billRow.model.totalAmount
+                                currency: billRow.model.currency
+                            }
+                        }
+                        Item {
+                            Layout.fillWidth: true
+                            implicitHeight: Kirigami.Units.smallSpacing
+                            Rectangle {
+                                width: parent.width * (bills.maxValue > 0 ? billRow.model.totalAmount / bills.maxValue : 0)
+                                height: parent.height
+                                radius: height / 2
+                                color: Kirigami.Theme.highlightColor
+                                opacity: 0.6
+                            }
+                        }
                         QQC2.Label {
                             Layout.fillWidth: true
-                            text: billRow.model.monthLabel
-                            elide: Text.ElideRight
+                            text: [i18n("Closed %1 · due %2", billRow.model.closingLabel || "—", billRow.model.dueLabel || "—"),
+                                   page.changeText(billRow.model.change)].filter(part => part.length > 0).join(" · ")
+                            wrapMode: Text.Wrap
+                            font: Kirigami.Theme.smallFont
+                            opacity: 0.7
                         }
-                        MoneyLabel {
-                            value: billRow.model.totalAmount
-                            currency: billRow.model.currency
-                        }
-                    }
-                    Item {
-                        Layout.fillWidth: true
-                        implicitHeight: Kirigami.Units.smallSpacing
-                        Rectangle {
-                            width: parent.width * (bills.maxValue > 0 ? billRow.model.totalAmount / bills.maxValue : 0)
-                            height: parent.height
-                            radius: height / 2
-                            color: Kirigami.Theme.highlightColor
-                            opacity: 0.6
-                        }
-                    }
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: i18n("Closed %1 · due %2", billRow.model.closingLabel || "—", billRow.model.dueLabel || "—")
-                        elide: Text.ElideRight
-                        font: Kirigami.Theme.smallFont
-                        opacity: 0.7
                     }
                 }
             }

@@ -11,6 +11,8 @@ RefreshablePage {
 
     // Phones: PhoneCardRow rows.
     readonly property bool phone: Kirigami.Settings.isMobile
+    // Set by --page card: open the first card's page once the list loads.
+    property bool openFirstCard: false
 
     title: i18n("Credit Cards")
 
@@ -127,6 +129,16 @@ RefreshablePage {
         model: AccountsModel {
             id: cards
             type: "CREDIT"
+            // --page card (tests, screenshots): the first card, once listed.
+            onReloaded: {
+                if (page.openFirstCard && count > 0) {
+                    page.openFirstCard = false;
+                    applicationWindow().pageStack.push(detailComponent, {
+                        accountId: get(0).accountId,
+                        card: get(0)
+                    });
+                }
+            }
         }
 
         delegate: page.phone ? phoneRow : desktopRow

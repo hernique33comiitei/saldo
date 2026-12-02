@@ -42,12 +42,14 @@ Kirigami.ApplicationWindow {
             "setup": setupPage,
             "about": aboutPage,
             // The design system's catalog: --page gallery only, no menu entry.
-            "gallery": galleryPage
+            "gallery": galleryPage,
+            // The first card's page (tests, screenshots): --page card only.
+            "card": cardsPage
         };
         const page = pages[name] ?? overviewPage;
-        currentPage = pages[name] ? name : "overview";
+        currentPage = name === "card" ? "cards" : pages[name] ? name : "overview";
         pageStack.clear();
-        pageStack.push(page);
+        pageStack.push(page, name === "card" ? { openFirstCard: true } : {});
         if (globalDrawer.modal) {
             globalDrawer.close();
         }
