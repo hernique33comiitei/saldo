@@ -33,15 +33,54 @@ double sumSpent(const QString &where, const QVariantList &values)
     return q.exec() && q.next() ? q.value(0).toDouble() : 0.0;
 }
 
+// The installment of the row's purchase that is on the open bill (the lowest
+// one there). `openCondition` puts a row (alias u) on the open bill.
+QString openInstallmentSql(const QString &openCondition)
+{
+    return u"(SELECT MIN(u.installment_number) FROM transactions u WHERE u.account_id = t.account_id"
+           " AND u.purchase_date = t.purchase_date AND u.total_installments = t.total_installments AND %1)"_s.arg(openCondition);
+}
+
 // A later installment of a purchase whose earlier installment is still open:
 // it belongs to a bill to come, not to the open one. Some cards list every
 // installment still to come without a billId (9/10 and 10/10 next to 8/10).
-// `openCondition` puts a row (alias u) on the open bill.
 QString laterInstallmentSql(const QString &openCondition)
 {
-    return u"(t.total_installments > 1 AND COALESCE(t.purchase_date, '') <> '' AND t.installment_number >"
-           " (SELECT MIN(u.installment_number) FROM transactions u WHERE u.account_id = t.account_id"
-           " AND u.purchase_date = t.purchase_date AND u.total_installments = t.total_installments AND %1))"_s.arg(openCondition);
+    return u"(t.total_installments > 1 AND COALESCE(t.purchase_date, '') <> '' AND t.installment_number > %1)"_s.arg(openInstallmentSql(openCondition));
+}
+
+// How a card's open bill is told apart. With bills or billIds: the rows on no
+// bill. Otherwise: the rows after the creditData closing date.
+struct OpenRule {
+    bool known = false; // false when the institution gives neither
+    QString rows; // alias t
+    QVariantList rowValues;
+    QString inner; // the same for alias u (openInstallmentSql)
+    QVariantList innerValues;
+};
+
+OpenRule openRule(const QString &accountId, const QDate &creditCloseDate)
+{
+    OpenRule rule;
+    QSqlQuery q(Database::connection());
+    q.prepare(u"SELECT EXISTS (SELECT 1 FROM bills WHERE account_id = ?)"
+              " OR EXISTS (SELECT 1 FROM transactions WHERE account_id = ? AND COALESCE(bill_id, '') <> '')"_s);
+    q.addBindValue(accountId);
+    q.addBindValue(accountId);
+    if (q.exec() && q.next() && q.value(0).toBool()) {
+        rule.known = true;
+        rule.rows = u"t.account_id = ? AND COALESCE(t.bill_id, '') = ''"_s;
+        rule.rowValues = {accountId};
+        rule.inner = u"COALESCE(u.bill_id, '') = ''"_s;
+    } else if (creditCloseDate.isValid()) {
+        const QString close = creditCloseDate.toString(Qt::ISODate);
+        rule.known = true;
+        rule.rows = u"t.account_id = ? AND t.date > ?"_s;
+        rule.rowValues = {accountId, close};
+        rule.inner = u"u.date > ?"_s;
+        rule.innerValues = {close};
+    }
+    return rule;
 }
 
 struct LastBill {
@@ -49,6 +88,7 @@ struct LastBill {
     QDate closing;
     QDate due;
     double total = 0;
+    double previousTotal = 0;
 };
 
 // The most recent /bills object of the account. Some institutions leave its
@@ -57,7 +97,7 @@ LastBill lastBill(const QString &accountId)
 {
     LastBill bill;
     QSqlQuery q(Database::connection());
-    q.prepare(u"SELECT closing_date, due_date, total_amount FROM bills WHERE account_id = ? ORDER BY due_date DESC LIMIT 1"_s);
+    q.prepare(u"SELECT closing_date, due_date, total_amount FROM bills WHERE account_id = ? ORDER BY due_date DESC LIMIT 2"_s);
     q.addBindValue(accountId);
     if (!q.exec() || !q.next()) {
         return bill;
@@ -69,6 +109,9 @@ LastBill lastBill(const QString &accountId)
         bill.closing = bill.due.addDays(-7);
     }
     bill.total = q.value(2).toDouble();
+    if (q.next()) {
+        bill.previousTotal = q.value(2).toDouble();
+    }
     return bill;
 }
 }
@@ -85,32 +128,19 @@ CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate,
         bill.lastDue = last.due;
         bill.lastClosing = last.closing;
         bill.lastTotal = last.total;
+        bill.previousTotal = last.previousTotal;
     } else {
         bill.lastClosing = creditCloseDate;
         bill.lastDue = creditDueDate;
     }
 
-    q.prepare(u"SELECT 1 FROM transactions WHERE account_id = ? AND COALESCE(bill_id, '') <> '' LIMIT 1"_s);
-    q.addBindValue(accountId);
-    const bool usesBillIds = q.exec() && q.next();
-
-    if (hasBills || usesBillIds) {
-        // Not on any bill yet = open bill, but only the next installment of
-        // each purchase. Payments are internal (excluded); refunds count
-        // against it.
-        const QString unbilled = u"t.account_id = ? AND COALESCE(t.bill_id, '') = '' AND t.internal = 0 AND "_s;
-        const QString later = laterInstallmentSql(u"COALESCE(u.bill_id, '') = ''"_s);
-        bill.open = sumSpent(unbilled + u"NOT "_s + later, {accountId});
-        bill.futureInstallments = sumSpent(unbilled + later, {accountId});
-        bill.known = true;
-    } else if (creditCloseDate.isValid()) {
-        const QString close = creditCloseDate.toString(Qt::ISODate);
-        const QString afterClose = u"t.account_id = ? AND t.date > ? AND t.internal = 0 AND "_s;
-        const QString later = laterInstallmentSql(u"u.date > ?"_s);
-        bill.open = sumSpent(afterClose + u"NOT "_s + later, {accountId, close, close});
-        bill.futureInstallments = sumSpent(afterClose + later, {accountId, close, close});
-        bill.known = true;
-    }
+    // Not on any bill yet = open bill, but only the next installment of each
+    // purchase. Payments are internal (excluded); refunds count against it.
+    const CardBillFilter open = openBillFilter(accountId, creditCloseDate);
+    const CardBillFilter future = futureInstallmentsFilter(accountId, creditCloseDate);
+    bill.known = open.where != "0"_L1;
+    bill.open = sumSpent(open.where + u" AND t.internal = 0"_s, open.values);
+    bill.futureInstallments = sumSpent(future.where + u" AND t.internal = 0"_s, future.values);
 
     bill.openClosing = rollForward(bill.lastClosing.isValid() ? bill.lastClosing.addMonths(1) : QDate(), today);
     bill.openDue = rollForward(bill.lastDue.isValid() ? bill.lastDue.addMonths(1) : QDate(), bill.openClosing.isValid() ? bill.openClosing : today);
@@ -130,6 +160,56 @@ CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate,
     bill.open = std::max(0.0, bill.open);
     bill.futureInstallments = std::max(0.0, bill.futureInstallments);
     return bill;
+}
+
+CardBillFilter openBillFilter(const QString &accountId, const QDate &creditCloseDate)
+{
+    const OpenRule rule = openRule(accountId, creditCloseDate);
+    if (!rule.known) {
+        return {u"0"_s, {}};
+    }
+    return {rule.rows + u" AND NOT "_s + laterInstallmentSql(rule.inner), rule.rowValues + rule.innerValues};
+}
+
+CardBillFilter futureInstallmentsFilter(const QString &accountId, const QDate &creditCloseDate)
+{
+    const OpenRule rule = openRule(accountId, creditCloseDate);
+    if (!rule.known) {
+        return {u"0"_s, {}};
+    }
+    return {rule.rows + u" AND "_s + laterInstallmentSql(rule.inner), rule.rowValues + rule.innerValues};
+}
+
+QList<FutureBill> futureInstallmentsByBill(const QString &accountId, const QDate &creditCloseDate, const QDate &openDue)
+{
+    QList<FutureBill> bills;
+    const OpenRule rule = openRule(accountId, creditCloseDate);
+    if (!rule.known) {
+        return bills;
+    }
+    QSqlQuery q(Database::connection());
+    q.prepare(u"SELECT t.installment_number - "_s + openInstallmentSql(rule.inner)
+              + u" AS bill_offset, COALESCE(-SUM(t.normalized_amount), 0), COUNT(*) FROM transactions t WHERE "_s + rule.rows
+              + u" AND t.internal = 0 AND "_s + laterInstallmentSql(rule.inner) + u" GROUP BY bill_offset ORDER BY bill_offset"_s);
+    for (const QVariantList &values : {rule.innerValues, rule.rowValues, rule.innerValues}) {
+        for (const QVariant &value : values) {
+            q.addBindValue(value);
+        }
+    }
+    if (!q.exec()) {
+        return bills;
+    }
+    while (q.next()) {
+        FutureBill bill;
+        bill.offset = q.value(0).toInt();
+        bill.due = openDue.isValid() ? openDue.addMonths(bill.offset) : QDate();
+        bill.amount = q.value(1).toDouble();
+        bill.count = q.value(2).toInt();
+        if (bill.offset > 0) {
+            bills.append(bill);
+        }
+    }
+    return bills;
 }
 
 QDate cardRereadFrom(const QString &accountId, const QDate &creditCloseDate, const QDate &creditDueDate, const QDate &today)

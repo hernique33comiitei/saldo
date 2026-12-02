@@ -3,7 +3,8 @@
 
 #include "rowlistmodel.h"
 
-// Closed credit card bills of one card, newest first.
+// Closed credit card bills of one card, newest first; `change` is the ratio
+// against the bill before it (+0.12 = 12% more).
 class SALDOCORE_EXPORT BillsModel : public RowListModel
 {
     Q_OBJECT

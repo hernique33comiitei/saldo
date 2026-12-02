@@ -57,7 +57,8 @@ AccountsModel::AccountsModel(QObject *parent)
                     "owner", "balance", "currency", "creditLimit", "availableCreditLimit", "usedCredit", "usedRatio",
                     "minimumPayment", "cardLabel", "holderType",
                     "included", "sharedLimit", "iconName", "billKnown", "currentBill", "futureInstallments", "currentBillCloseLabel",
-                    "currentBillDueLabel", "closedToPay", "lastBillTotal", "lastBillDueLabel", "lastBillPaid", "lastBillOverdue"},
+                    "currentBillDueLabel", "closedToPay", "lastBillTotal", "lastBillDueLabel", "lastBillPaid", "lastBillOverdue",
+                    "lastBillDueIn", "lastBillChange", "futureBills"},
                    parent)
 {
     connect(Config::instance(), &Config::excludedCardIdsChanged, this, &AccountsModel::scheduleReload);
@@ -159,6 +160,20 @@ QList<QVariantMap> AccountsModel::fetchRows()
             row.insert(u"lastBillDueLabel"_s, MoneyFormat::shortDate(bill.lastDue));
             row.insert(u"lastBillPaid"_s, bill.lastPaid());
             row.insert(u"lastBillOverdue"_s, bill.lastOverdue());
+            // Days until the last bill is due (negative once past), null without one.
+            row.insert(u"lastBillDueIn"_s, bill.lastDue.isValid() ? QVariant(QDate::currentDate().daysTo(bill.lastDue)) : QVariant());
+            row.insert(u"lastBillChange"_s, bill.previousTotal >= 1 ? QVariant(bill.lastTotal / bill.previousTotal - 1) : QVariant());
+            QVariantList futureBills;
+            if (bill.futureInstallments > 0.005) {
+                for (const FutureBill &future : futureInstallmentsByBill(id, closeDate, bill.openDue)) {
+                    futureBills.append(QVariantMap{
+                        {u"monthLabel"_s, future.due.isValid() ? MoneyFormat::monthLabel(future.due) : QString()},
+                        {u"amount"_s, future.amount},
+                        {u"count"_s, future.count},
+                    });
+                }
+            }
+            row.insert(u"futureBills"_s, futureBills);
             cards.append({id, q.value(1).toString(), q.value(18).toString(), limit, available});
         }
     }

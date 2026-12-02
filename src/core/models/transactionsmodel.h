@@ -14,6 +14,9 @@ class SALDOCORE_EXPORT TransactionsModel : public RowListModel
     // "yyyy-MM" or empty for all months
     Q_PROPERTY(QString month READ month WRITE setMonth NOTIFY filterChanged)
     Q_PROPERTY(Kind kind READ kind WRITE setKind NOTIFY filterChanged)
+    // One bill of the card in accountId: a bill id, "open" (the open bill, as
+    // computeCardBill() counts it) or "future" (its installments to come).
+    Q_PROPERTY(QString bill READ bill WRITE setBill NOTIFY filterChanged)
     // When > 0, only that many rows (widget); otherwise pages of 100 + loadMore()
     Q_PROPERTY(int limit READ limit WRITE setLimit NOTIFY filterChanged)
     Q_PROPERTY(bool canLoadMore READ canLoadMore NOTIFY summaryChanged)
@@ -38,6 +41,8 @@ public:
     void setMonth(const QString &month);
     Kind kind() const;
     void setKind(Kind kind);
+    QString bill() const;
+    void setBill(const QString &bill);
     int limit() const;
     void setLimit(int limit);
     bool canLoadMore() const;
@@ -63,6 +68,7 @@ private:
     QString m_searchText;
     QString m_month;
     Kind m_kind = All;
+    QString m_bill;
     int m_limit = 0;
     int m_loaded = 0;
     bool m_canLoadMore = false;

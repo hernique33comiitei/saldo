@@ -178,6 +178,13 @@ QString MoneyFormat::dayLabel(const QDate &date)
     return label;
 }
 
+QString MoneyFormat::billTitle(const QDate &due)
+{
+    // The month name in a sentence: lowercase in Portuguese, unlike monthLabel().
+    return i18nc("@title page of one card bill; %1 month name, %2 year", "Bill of %1 %2", uiLocale().monthName(due.month(), QLocale::LongFormat),
+                 QString::number(due.year()));
+}
+
 QString MoneyFormat::monthLabel(const QDate &month)
 {
     QString label = uiLocale().standaloneMonthName(month.month(), QLocale::LongFormat);

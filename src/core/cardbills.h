@@ -4,7 +4,9 @@
 #include "saldocore_export.h"
 
 #include <QDate>
+#include <QList>
 #include <QString>
+#include <QVariantList>
 
 // What a credit card has to be paid, as opposed to how much of its limit is
 // used. Pluggy's account "balance" for a card is the whole outstanding debt
@@ -25,6 +27,7 @@ struct CardBill {
 
     // Last closed bill, and what is still to pay on it while it is not due.
     double lastTotal = 0;
+    double previousTotal = 0; // the bill before it, 0 when there is none
     QDate lastClosing;
     QDate lastDue;
     double lastUnpaid = 0; // last bill minus the money paid into the card since it closed
@@ -55,6 +58,29 @@ struct CardBill {
 // creditCloseDate/creditDueDate: the card's creditData dates, used when the
 // institution has no bill history.
 SALDOCORE_EXPORT CardBill computeCardBill(const QString &accountId, const QDate &creditCloseDate, const QDate &creditDueDate);
+
+// An SQL condition on transactions (alias t) and its bind values.
+struct CardBillFilter {
+    QString where;
+    QVariantList values;
+};
+// The rows of the card's open bill and its installments to come: the ones
+// computeCardBill() sums (which also leaves internal movements out). Without
+// bills, billIds or a closing date they match nothing.
+SALDOCORE_EXPORT CardBillFilter openBillFilter(const QString &accountId, const QDate &creditCloseDate);
+SALDOCORE_EXPORT CardBillFilter futureInstallmentsFilter(const QString &accountId, const QDate &creditCloseDate);
+
+// futureInstallments split by the bill each installment falls on: the bill
+// `offset` months after the open one, whose due date is openDue + offset
+// months (installment N of a purchase whose installment K is open falls
+// N - K bills later).
+struct FutureBill {
+    int offset = 0;
+    QDate due;
+    double amount = 0;
+    int count = 0;
+};
+SALDOCORE_EXPORT QList<FutureBill> futureInstallmentsByBill(const QString &accountId, const QDate &creditCloseDate, const QDate &openDue);
 
 // Date from which a sync must re-read the card's transactions: a week before the
 // last bill's closing, so the whole open bill. Some institutions do not share

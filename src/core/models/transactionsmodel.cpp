@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "transactionsmodel.h"
 
+#include "cardbills.h"
 #include "categories.h"
 #include "database.h"
 #include "money.h"
@@ -77,6 +78,19 @@ void TransactionsModel::setKind(Kind kind)
     }
 }
 
+QString TransactionsModel::bill() const
+{
+    return m_bill;
+}
+
+void TransactionsModel::setBill(const QString &bill)
+{
+    if (m_bill != bill) {
+        m_bill = bill;
+        Q_EMIT filterChanged();
+    }
+}
+
 int TransactionsModel::limit() const
 {
     return m_limit;
@@ -112,13 +126,29 @@ struct Filter {
     QVariantList values;
 };
 
-Filter buildFilter(const QString &accountId, const QString &search, const QString &month, TransactionsModel::Kind kind)
+Filter buildFilter(const QString &accountId, const QString &bill, const QString &search, const QString &month, TransactionsModel::Kind kind)
 {
     QStringList clauses{u"1 = 1"_s};
     QVariantList values;
     if (!accountId.isEmpty()) {
         clauses << u"t.account_id = ?"_s;
         values << accountId;
+    }
+    if (!bill.isEmpty()) {
+        if (bill == "open"_L1 || bill == "future"_L1) {
+            // The card's creditData closing date: the open bill's start when
+            // the institution sends no bills.
+            QSqlQuery q(Database::connection());
+            q.prepare(u"SELECT close_date FROM accounts WHERE id = ?"_s);
+            q.addBindValue(accountId);
+            const QDate close = q.exec() && q.next() ? QDate::fromString(q.value(0).toString(), Qt::ISODate) : QDate();
+            const CardBillFilter filter = bill == "open"_L1 ? openBillFilter(accountId, close) : futureInstallmentsFilter(accountId, close);
+            clauses << u"("_s + filter.where + u")"_s;
+            values << filter.values;
+        } else {
+            clauses << u"t.bill_id = ?"_s;
+            values << bill;
+        }
     }
     if (!search.trimmed().isEmpty()) {
         const QString like = u"%"_s + search.trimmed() + u"%"_s;
@@ -176,7 +206,7 @@ void TransactionsModel::setInternal(const QString &transactionId, int value)
 
 QList<QVariantMap> TransactionsModel::query(int limit, int offset)
 {
-    const Filter filter = buildFilter(m_accountId, m_searchText, m_month, m_kind);
+    const Filter filter = buildFilter(m_accountId, m_bill, m_searchText, m_month, m_kind);
     QSqlQuery q(Database::connection());
     q.prepare(u"SELECT t.id, t.date, t.description, t.normalized_amount, t.currency, t.category,"
               " (SELECT c.description_translated FROM categories c WHERE c.description = t.category LIMIT 1),"
@@ -228,7 +258,7 @@ QList<QVariantMap> TransactionsModel::query(int limit, int offset)
 
 void TransactionsModel::computeTotals()
 {
-    const Filter filter = buildFilter(m_accountId, m_searchText, m_month, m_kind);
+    const Filter filter = buildFilter(m_accountId, m_bill, m_searchText, m_month, m_kind);
     QSqlQuery q(Database::connection());
     q.prepare(u"SELECT "_s + Database::incomeSql() + u", "_s + Database::expenseSql()
               + u" FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE "_s + filter.where + u" AND "_s

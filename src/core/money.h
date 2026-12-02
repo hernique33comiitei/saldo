@@ -31,6 +31,8 @@ SALDOCORE_EXPORT QString shortDate(const QDate &date);
 SALDOCORE_EXPORT QString dayMonth(const QDate &date);
 SALDOCORE_EXPORT QString dayLabel(const QDate &date);
 SALDOCORE_EXPORT QString monthLabel(const QDate &month);
+// "Bill of November 2026" / "Fatura de novembro de 2026": a card bill's page title.
+SALDOCORE_EXPORT QString billTitle(const QDate &due);
 SALDOCORE_EXPORT QString shortMonthLabel(const QDate &month);
 }
 

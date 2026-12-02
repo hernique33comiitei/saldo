@@ -66,6 +66,7 @@ qt_add_qml_module(saldocore
         models/cashflowmodel.h models/cashflowmodel.cpp
         models/balancehistorymodel.h models/balancehistorymodel.cpp
         models/billsmodel.h models/billsmodel.cpp
+        models/billchartmodel.h models/billchartmodel.cpp
         models/investmentsmodel.h models/investmentsmodel.cpp
         models/itemsmodel.h models/itemsmodel.cpp
     QML_FILES ${SALDO_CORE_QML_FILES}

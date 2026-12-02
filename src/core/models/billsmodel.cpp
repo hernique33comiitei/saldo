@@ -9,7 +9,7 @@
 using namespace Qt::StringLiterals;
 
 BillsModel::BillsModel(QObject *parent)
-    : RowListModel({"billId", "dueDate", "dueLabel", "closingLabel", "monthLabel", "totalAmount", "minimumPayment", "currency"}, parent)
+    : RowListModel({"billId", "dueDate", "dueLabel", "closingLabel", "monthLabel", "title", "totalAmount", "minimumPayment", "currency", "change"}, parent)
 {
 }
 
@@ -54,10 +54,17 @@ QList<QVariantMap> BillsModel::fetchRows()
             {u"dueLabel"_s, MoneyFormat::shortDate(due)},
             {u"closingLabel"_s, MoneyFormat::shortDate(closing)},
             {u"monthLabel"_s, due.isValid() ? MoneyFormat::monthLabel(due) : QString()},
+            {u"title"_s, due.isValid() ? MoneyFormat::billTitle(due) : QString()},
             {u"totalAmount"_s, total},
             {u"minimumPayment"_s, q.value(4).toDouble()},
             {u"currency"_s, q.value(5)},
         });
+    }
+    // Against the bill before (the next row): null for the oldest, or when
+    // that one was (nearly) zero.
+    for (qsizetype i = 0; i < rows.size(); ++i) {
+        const double previous = i + 1 < rows.size() ? rows.at(i + 1).value(u"totalAmount"_s).toDouble() : 0.0;
+        rows[i].insert(u"change"_s, previous >= 1 ? QVariant(rows.at(i).value(u"totalAmount"_s).toDouble() / previous - 1) : QVariant());
     }
     return rows;
 }

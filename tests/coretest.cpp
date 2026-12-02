@@ -12,6 +12,9 @@
 #include "pluggyparser.h"
 #include "accountsmodel.h"
 #include "balancehistorymodel.h"
+#include "billchartmodel.h"
+#include "billsmodel.h"
+#include "transactionsmodel.h"
 
 #include <KLocalizedString>
 #include <KZip>
@@ -769,6 +772,43 @@ private Q_SLOTS:
         QCOMPARE(bill.open, 178.46 + 50);
         QCOMPARE(bill.futureInstallments, 2 * 178.46 + 50);
 
+        // By the bill they fall on: the next installment of each purchase on
+        // the bill after the open one, Magalu's last one on the bill after that.
+        const QDate openDue = today.addDays(20);
+        const QList<FutureBill> later = futureInstallmentsByBill(card.id, QDate(), openDue);
+        QCOMPARE(later.size(), 2);
+        QCOMPARE(later.at(0).offset, 1);
+        QCOMPARE(later.at(0).due, openDue.addMonths(1));
+        QCOMPARE(later.at(0).amount, 178.46 + 50);
+        QCOMPARE(later.at(0).count, 2);
+        QCOMPARE(later.at(1).offset, 2);
+        QCOMPARE(later.at(1).due, openDue.addMonths(2));
+        QCOMPARE(later.at(1).amount, 178.46);
+        QCOMPARE(later.at(1).count, 1);
+
+        AccountsModel cards;
+        cards.setType(u"CREDIT"_s);
+        cards.reload();
+        const QVariantList futureBills = cards.get(0).value(u"futureBills"_s).toList();
+        QCOMPARE(futureBills.size(), 2);
+        QCOMPARE(futureBills.at(0).toMap().value(u"amount"_s).toDouble(), 178.46 + 50);
+        QCOMPARE(futureBills.at(1).toMap().value(u"count"_s).toInt(), 1);
+
+        // A bill's transactions page lists what these sums count.
+        TransactionsModel transactions;
+        transactions.setAccountId(card.id);
+        transactions.setBill(u"open"_s);
+        transactions.reload();
+        QCOMPARE(transactions.count(), 2);
+        QCOMPARE(transactions.totalExpense(), 178.46 + 50);
+        transactions.setBill(u"future"_s);
+        transactions.reload();
+        QCOMPARE(transactions.count(), 3);
+        transactions.setBill(u"bill-oct"_s);
+        transactions.reload();
+        QCOMPARE(transactions.count(), 1);
+        QCOMPARE(transactions.get(0).value(u"transactionId"_s).toString(), magalu + u"-7"_s);
+
         // The window goes by Pluggy's date: the installments it dates on the
         // purchase day survive a sync that does not reach that far back...
         QVERIFY(Database::replaceTransactions(card.id, today.addDays(-30), {}));
@@ -782,6 +822,79 @@ private Q_SLOTS:
         const QVariantList months = FinanceSummary::instance()->months();
         QVERIFY(!months.isEmpty());
         QCOMPARE(months.first().toMap().value(u"value"_s).toString(), today.toString(u"yyyy-MM"_s));
+    }
+
+    void billHistory()
+    {
+        QVERIFY(Database::clearAll());
+        const QDate today = QDate::currentDate();
+        AccountRecord card;
+        card.id = u"card-h"_s;
+        card.itemId = u"item-h"_s;
+        card.type = u"CREDIT"_s;
+        card.creditLimit = 5000;
+        QVERIFY(Database::replaceAccounts(card.itemId, {card}));
+
+        auto bill = [&card](const QString &id, int dueInDays, double total) {
+            BillRecord b;
+            b.id = id;
+            b.accountId = card.id;
+            b.dueDate = QDate::currentDate().addDays(dueInDays);
+            b.closingDate = b.dueDate.addDays(-7);
+            b.totalAmount = total;
+            return b;
+        };
+        QVERIFY(Database::replaceBills(card.id, {bill(u"b1"_s, -73, 100), bill(u"b2"_s, -43, 150), bill(u"b3"_s, -13, 120)}));
+        TransactionRecord open;
+        open.id = u"open"_s;
+        open.date = today.addDays(-3);
+        open.normalizedAmount = -80;
+        QVERIFY(Database::replaceTransactions(card.id, QDate(), {open}));
+
+        // Newest first, each against the bill before it.
+        BillsModel bills;
+        bills.setAccountId(card.id);
+        bills.reload();
+        QCOMPARE(bills.count(), 3);
+        QCOMPARE(bills.get(0).value(u"change"_s).toDouble(), 120.0 / 150 - 1);
+        QCOMPARE(bills.get(1).value(u"change"_s).toDouble(), 0.5);
+        QVERIFY(!bills.get(2).value(u"change"_s).isValid());
+
+        const CardBill card0 = computeCardBill(card.id, QDate(), QDate());
+        QCOMPARE(card0.lastTotal, 120.0);
+        QCOMPARE(card0.previousTotal, 150.0);
+
+        // The chart: the last closed bills oldest first, then the open one.
+        // The first bar is still compared with the bill before it; the open
+        // one is not compared (it grows until it closes).
+        BillChartModel chart;
+        chart.setAccountId(card.id);
+        chart.setMonths(2);
+        chart.reload();
+        QCOMPARE(chart.count(), 3);
+        QCOMPARE(chart.closedCount(), 2);
+        QCOMPARE(chart.maxValue(), 150.0);
+        QCOMPARE(chart.get(0).value(u"billId"_s).toString(), u"b2"_s);
+        QCOMPARE(chart.get(0).value(u"change"_s).toDouble(), 0.5);
+        QCOMPARE(chart.get(1).value(u"closed"_s).toDouble(), 120.0);
+        QCOMPARE(chart.get(1).value(u"open"_s).toDouble(), 0.0);
+        QCOMPARE(chart.get(2).value(u"billId"_s).toString(), u"open"_s);
+        QVERIFY(chart.get(2).value(u"isOpen"_s).toBool());
+        QCOMPARE(chart.get(2).value(u"open"_s).toDouble(), 80.0);
+        QCOMPARE(chart.get(2).value(u"closed"_s).toDouble(), 0.0);
+        QVERIFY(!chart.get(2).value(u"change"_s).isValid());
+        chart.setMonths(6);
+        chart.reload();
+        QCOMPARE(chart.closedCount(), 3);
+        QVERIFY(!chart.get(0).value(u"change"_s).isValid());
+
+        // The card row: how far the last bill's due date is, and its change.
+        AccountsModel cards;
+        cards.setType(u"CREDIT"_s);
+        cards.reload();
+        QCOMPARE(cards.get(0).value(u"lastBillDueIn"_s).toInt(), -13);
+        QCOMPARE(cards.get(0).value(u"lastBillChange"_s).toDouble(), 120.0 / 150 - 1);
+        QVERIFY(cards.get(0).value(u"futureBills"_s).toList().isEmpty());
     }
 
     void repairsInconsistentSchema()
