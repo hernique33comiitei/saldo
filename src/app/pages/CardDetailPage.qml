@@ -119,6 +119,9 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Transactions")
             icon.name: "view-financial-list"
+            // Icon only on phones, like every page: with its text it did not fit
+            // beside the title and flipped in and out of the overflow menu.
+            displayHint: Kirigami.Settings.isMobile ? Kirigami.DisplayHint.IconOnly : Kirigami.DisplayHint.NoPreference
             onTriggered: applicationWindow().pageStack.push(transactionsComponent, {
                 accountId: page.accountId,
                 title: page.card.name

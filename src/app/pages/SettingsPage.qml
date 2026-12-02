@@ -93,6 +93,9 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Setup Guide")
             icon.name: "help-contents"
+            // Icon only on phones, like every page: with its text it did not fit
+            // beside the title and flipped in and out of the overflow menu.
+            displayHint: Kirigami.Settings.isMobile ? Kirigami.DisplayHint.IconOnly : Kirigami.DisplayHint.NoPreference
             onTriggered: applicationWindow().showPage("setup")
         }
     ]
