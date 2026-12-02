@@ -82,7 +82,17 @@ app (not the widget) also targets Android.
   (money into the card since it closed), and "Next bill(s)" = open + closed-not-due, summed by
   `FinanceSummary.nextBills`. An overdue bill with no payment found is flagged, never added to
   "Next bills" (Pluggy may not list the payment). Verified against real data: the open bills
-  summed to about half of the limit used.
+  summed to about half of the limit used. The same rule lists a bill's rows:
+  `openBillFilter()`/`futureInstallmentsFilter()` feed `TransactionsModel.bill` ("open", "future"
+  or a bill id: `t.bill_id`, whose non-internal rows add up to the bill's total in real data), and
+  `futureInstallmentsByBill()` puts installment N of a purchase whose installment K is open on the
+  bill N − K months after the open one.
+- **Card page:** `BillChartModel` (the last 6 closed bills, oldest first, then the open one; each
+  bar in `closed` or `open`, stacked, so the open one gets its own color) drawn by `BillsChart`;
+  a bar or a bill row opens that bill's transactions. "vs. previous" compares closed bills only (the
+  open one grows until it closes). Bill page titles come from `MoneyFormat::billTitle()` (month
+  name inside a sentence: lowercase in Portuguese). `--page card` opens the first card (tests,
+  screenshots; not in `--help`).
 - **Balance history comes from daily snapshots** (`balance_snapshots`, written by every sync).
   Never rebuild it from transactions: some banks move money (automatic savings) without
   transactions and the rebuilt history went below zero. `transaction_overrides` and
@@ -98,7 +108,10 @@ app (not the widget) also targets Android.
   width: in the balance chart the first/last days sit half a date label (plus `largeSpacing`)
   from the edges and the line continues flat from there to the edges. The continuation's line is
   antialiased (same sub-pixel height as `LineChart`), its fill is not, and x positions are whole
-  pixels; otherwise a step or a darker column shows at the junction.
+  pixels; otherwise a step or a darker column shows at the junction. Never put theme colors in a
+  `Repeater`'s model (a legend of `{name, color}`): when the colors change, the Repeater rebuilds
+  its items while Kirigami is still handing the new colors to them, and the app crashed (SIGSEGV in
+  `PlatformThemeData::setColor`, timing-dependent); use fixed items with color bindings.
 - **Color theme** (Settings → Appearance → Theme, `Config.theme`: "", "light", "dark";
   `src/app/colorscheme.cpp`, every platform, the app only; `--theme` overrides it for one run):
   Light/Dark activate Breeze Light/Dark with `KColorSchemeManager` (the KColorScheme library
@@ -249,6 +262,8 @@ from it (enforced, see Rule).
     its round − / + (replacing them left the old ones computing on a null parent), and asks for a
     width that leaves the value room.
   - `Banner` keeps its icon centered on wrapped text (Kirigami pins it to the top).
+  - `BillsChart`'s hover `MouseArea` keeps `hoverEnabled` off on phones: with it, a finger
+    that scrolled the page onto the chart left the tooltip up after it lifted.
   - Buttons Kirigami draws itself (page headers' actions, back and overflow, the drawer's ☰) get
     the round pressed state from `UI.PhoneChrome` (in `Main.qml`), again after every page change:
     headers are built per page, their buttons late.

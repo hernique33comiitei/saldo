@@ -58,8 +58,10 @@ vez para permitir instalar apps pelo navegador. Na primeira vez, o Saldo abre um
 
 - **Visão geral do mês:** dinheiro nas contas, entradas e saídas, gastos por categoria, entradas e
   saídas mês a mês e a evolução do saldo.
-- **Cartões de crédito:** limite geral e de cada cartão, fatura aberta, última fatura, próximas
-  faturas e as parcelas que ainda vão chegar. Cartões que dividem o mesmo limite contam uma vez só.
+- **Cartões de crédito:** limite geral e de cada cartão, fatura aberta, última fatura (quantos dias
+  faltam para vencer e quanto mudou em relação à anterior), próximas faturas e as parcelas que ainda
+  vão chegar, mês a mês. Um gráfico mostra as últimas faturas e a aberta; tocar numa barra abre os
+  lançamentos daquela fatura. Cartões que dividem o mesmo limite contam uma vez só.
 - **Extrato** com busca e filtros por mês, conta e categoria.
 - **Totais que fecham:** transferências entre as suas próprias contas e pagamentos de fatura ficam
   fora de entradas e saídas, e um estorno abate as despesas. Se o Saldo errar, dá para marcar à mão
