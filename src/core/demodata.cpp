@@ -302,13 +302,23 @@ bool DemoData::populate()
         {u"Livraria Página"_s, u"Bookstore"_s, 45, 180, 1},
     };
 
+    // Card spending starts after each card's first closing in the period, so
+    // its oldest bill covers a whole cycle: one made of the period's first
+    // three days alone came out at R$ 41,74, and the next one at "+9.946%".
+    auto firstClosing = [&from](const AccountRecord &card) {
+        const QDate closing(from.year(), from.month(), qMin(card.closeDate.day(), from.daysInMonth()));
+        return closing < from ? closing.addMonths(1) : closing;
+    };
+    const QDate platinumFrom = firstClosing(platinum);
+    const QDate goldFrom = firstClosing(gold);
+
     for (QDate month = from; month <= today; month = month.addMonths(1)) {
         const int days = month.daysInMonth();
         auto day = [&](int d) {
             return QDate(month.year(), month.month(), qMin(d, days));
         };
-        auto addIfPast = [&](QList<TransactionRecord> &list, const TransactionRecord &t) {
-            if (t.date <= today) {
+        auto addIfPast = [&](QList<TransactionRecord> &list, const TransactionRecord &t, const QDate &after = QDate()) {
+            if (t.date <= today && (!after.isValid() || t.date > after)) {
                 list.append(t);
             }
         };
@@ -329,11 +339,14 @@ bool DemoData::populate()
         for (const Spend &spend : cardSpend) {
             for (int i = 0; i < spend.perMonth; ++i) {
                 addIfPast(platinumTx,
-                          tx(nextId(), u"CREDIT"_s, day(1 + random.bounded(days)), spend.description, spend.category, money(random, spend.min, spend.max)));
+                          tx(nextId(), u"CREDIT"_s, day(1 + random.bounded(days)), spend.description, spend.category, money(random, spend.min, spend.max)),
+                          platinumFrom);
             }
         }
         for (const Spend &spend : goldSpend) {
-            addIfPast(goldTx, tx(nextId(), u"CREDIT"_s, day(3 + random.bounded(20)), spend.description, spend.category, money(random, spend.min, spend.max)));
+            addIfPast(goldTx,
+                      tx(nextId(), u"CREDIT"_s, day(3 + random.bounded(20)), spend.description, spend.category, money(random, spend.min, spend.max)),
+                      goldFrom);
         }
     }
 
