@@ -8,7 +8,10 @@
 
 #include <KLocalizedString>
 
+#include <QCollator>
 #include <QSqlQuery>
+
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -104,6 +107,34 @@ void TransactionsModel::setLimit(int limit)
     }
 }
 
+QString TransactionsModel::category() const
+{
+    return m_category;
+}
+
+void TransactionsModel::setCategory(const QString &category)
+{
+    if (m_category != category) {
+        m_category = category;
+        Q_EMIT filterChanged();
+    }
+}
+
+int TransactionsModel::totalCount() const
+{
+    return m_totalCount;
+}
+
+double TransactionsModel::net() const
+{
+    return m_totalIncome - m_totalExpense;
+}
+
+QVariantList TransactionsModel::categories() const
+{
+    return m_categories;
+}
+
 bool TransactionsModel::canLoadMore() const
 {
     return m_canLoadMore;
@@ -126,7 +157,12 @@ struct Filter {
     QVariantList values;
 };
 
-Filter buildFilter(const QString &accountId, const QString &bill, const QString &search, const QString &month, TransactionsModel::Kind kind)
+Filter buildFilter(const QString &accountId,
+                   const QString &bill,
+                   const QString &search,
+                   const QString &month,
+                   TransactionsModel::Kind kind,
+                   const QString &category)
 {
     QStringList clauses{u"1 = 1"_s};
     QVariantList values;
@@ -166,6 +202,10 @@ Filter buildFilter(const QString &accountId, const QString &bill, const QString 
     if (!month.isEmpty()) {
         clauses << u"substr(t.date, 1, 7) = ?"_s;
         values << month;
+    }
+    if (!category.isEmpty()) {
+        clauses << u"t.category = ?"_s;
+        values << category;
     }
     if (kind == TransactionsModel::Income) {
         clauses << u"t.normalized_amount > 0"_s;
@@ -214,7 +254,7 @@ void TransactionsModel::setInternal(const QString &transactionId, int value)
 
 QList<QVariantMap> TransactionsModel::query(int limit, int offset)
 {
-    const Filter filter = buildFilter(m_accountId, m_bill, m_searchText, m_month, m_kind);
+    const Filter filter = buildFilter(m_accountId, m_bill, m_searchText, m_month, m_kind, m_category);
     QSqlQuery q(Database::connection());
     q.prepare(u"SELECT t.id, t.date, t.description, t.normalized_amount, t.currency, t.category,"
               " (SELECT c.description_translated FROM categories c WHERE c.description = t.category LIMIT 1),"
@@ -266,7 +306,7 @@ QList<QVariantMap> TransactionsModel::query(int limit, int offset)
 
 void TransactionsModel::computeTotals()
 {
-    const Filter filter = buildFilter(m_accountId, m_bill, m_searchText, m_month, m_kind);
+    const Filter filter = buildFilter(m_accountId, m_bill, m_searchText, m_month, m_kind, m_category);
     QSqlQuery q(Database::connection());
     q.prepare(u"SELECT "_s + Database::incomeSql() + u", "_s + Database::expenseSql()
               + u" FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE "_s + filter.where + u" AND "_s
@@ -280,6 +320,36 @@ void TransactionsModel::computeTotals()
     if (q.next()) {
         m_totalIncome = q.value(0).toDouble();
         m_totalExpense = q.value(1).toDouble();
+    }
+
+    // Every row the list shows, movements between own accounts included.
+    q.prepare(u"SELECT COUNT(*) FROM transactions t WHERE "_s + filter.where);
+    for (const QVariant &value : filter.values) {
+        q.addBindValue(value);
+    }
+    m_totalCount = q.exec() && q.next() ? q.value(0).toInt() : 0;
+
+    q.prepare(u"SELECT DISTINCT t.category,"
+              " (SELECT c.description_translated FROM categories c WHERE c.description = t.category LIMIT 1)"
+              " FROM transactions t WHERE COALESCE(t.category, '') <> '' AND (COALESCE(?, '') = '' OR t.account_id = ?)"_s);
+    q.addBindValue(m_accountId);
+    q.addBindValue(m_accountId);
+    m_categories.clear();
+    if (q.exec()) {
+        QList<QVariantMap> categories;
+        while (q.next()) {
+            const QString category = q.value(0).toString();
+            categories.append({{u"value"_s, category},
+                               {u"text"_s, Categories::displayName(category, q.value(1).toString())},
+                               {u"icon"_s, Categories::iconName(category)}});
+        }
+        const QCollator collator(MoneyFormat::uiLocale());
+        std::sort(categories.begin(), categories.end(), [&collator](const QVariantMap &a, const QVariantMap &b) {
+            return collator.compare(a.value(u"text"_s).toString(), b.value(u"text"_s).toString()) < 0;
+        });
+        for (const QVariantMap &category : std::as_const(categories)) {
+            m_categories.append(category);
+        }
     }
 }
 

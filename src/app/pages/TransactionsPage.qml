@@ -14,6 +14,9 @@ RefreshablePage {
     // One bill of the card in accountId (TransactionsModel.bill): the month
     // filter is hidden then, a bill has its own dates.
     property string bill: ""
+    // Optional: only this category (TransactionsModel.category), e.g. from the
+    // overview's categories.
+    property string category: ""
     // Phones: filters as chips, totals as tiles, rows with round icons.
     readonly property bool phone: Kirigami.Settings.isMobile
 
@@ -66,6 +69,16 @@ RefreshablePage {
                     onModelChanged: Qt.callLater(() => currentIndex = Math.max(0, indexOfValue(transactions.month)))
                 }
                 UI.Select {
+                    id: categoryBox
+                    visible: !page.phone
+                    model: [{ text: i18n("All categories"), value: "" }].concat(transactions.categories)
+                    textRole: "text"
+                    valueRole: "value"
+                    onActivated: transactions.category = currentValue
+                    // Rebuilt on every reload: stay on the category picked.
+                    onModelChanged: Qt.callLater(() => currentIndex = Math.max(0, indexOfValue(transactions.category)))
+                }
+                UI.Select {
                     id: kindBox
                     visible: !page.phone
                     model: [
@@ -105,6 +118,24 @@ RefreshablePage {
                             return month.length > 0 && entry ? entry.text : i18n("All months");
                         }
                         onClicked: monthMenu.popup(monthChip, 0, monthChip.height)
+                    }
+                    // The category: a menu while none is picked, then its name
+                    // with a ✕ that goes back to all of them.
+                    UI.Chip {
+                        id: categoryChip
+                        readonly property bool on: transactions.category.length > 0
+                        dropDown: !on
+                        removable: on
+                        checked: on
+                        text: {
+                            if (!on) {
+                                return i18nc("@action:button filter chip that picks a category", "Category");
+                            }
+                            const entry = transactions.categories.find(candidate => candidate.value === transactions.category);
+                            return entry ? entry.text : transactions.category;
+                        }
+                        onClicked: categoryMenu.popup(categoryChip, 0, categoryChip.height)
+                        onRemoved: transactions.category = ""
                     }
                     Repeater {
                         model: [
@@ -185,15 +216,29 @@ RefreshablePage {
                 }
             }
 
+            // Phones: how many rows the filters match, and what they add up to.
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: page.phone && list.count > 0
+                font: Kirigami.Theme.smallFont
+                opacity: 0.7
+                elide: Text.ElideRight
+                text: i18np("%1 transaction · net %2", "%1 transactions · net %2", transactions.totalCount,
+                            Config.privacyMode ? Money.masked : Money.formatSigned(transactions.net))
+            }
+
             QQC2.Label {
                 Layout.fillWidth: true
                 visible: !page.phone && list.count > 0
                 font: Kirigami.Theme.smallFont
                 opacity: 0.8
-                elide: Text.ElideRight
-                text: i18n("Income %1 · Expenses %2",
-                           Config.privacyMode ? Money.masked : Money.format(transactions.totalIncome),
-                           Config.privacyMode ? Money.masked : Money.format(transactions.totalExpense))
+                // Narrow windows: the net on a line of its own, not cut off.
+                wrapMode: Text.Wrap
+                text: i18np("%1 transaction · Income %2 · Expenses %3 · Net %4", "%1 transactions · Income %2 · Expenses %3 · Net %4",
+                            transactions.totalCount,
+                            Config.privacyMode ? Money.masked : Money.format(transactions.totalIncome),
+                            Config.privacyMode ? Money.masked : Money.format(transactions.totalExpense),
+                            Config.privacyMode ? Money.masked : Money.formatSigned(transactions.net))
             }
         }
         background: Rectangle {
@@ -227,6 +272,22 @@ RefreshablePage {
             }
             onObjectAdded: (index, object) => monthMenu.insertItem(index, object)
             onObjectRemoved: (index, object) => monthMenu.removeItem(object)
+        }
+    }
+
+    // Phones: the categories of the category chip.
+    UI.Menu {
+        id: categoryMenu
+
+        Instantiator {
+            model: [{ text: i18n("All categories"), value: "" }].concat(transactions.categories)
+            delegate: QQC2.MenuItem {
+                required property var modelData
+                text: modelData.text
+                onTriggered: transactions.category = modelData.value
+            }
+            onObjectAdded: (index, object) => categoryMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => categoryMenu.removeItem(object)
         }
     }
 
@@ -353,6 +414,7 @@ RefreshablePage {
             id: transactions
             accountId: page.accountId
             bill: page.bill
+            category: page.category
         }
 
         section.property: "dateLabel"
@@ -371,10 +433,10 @@ RefreshablePage {
             width: parent.width - Kirigami.Units.gridUnit * 4
             visible: list.count === 0
             icon.name: transactions.searchText.length > 0 ? "edit-find" : "view-financial-list"
-            text: transactions.searchText.length > 0 || transactions.month.length > 0 ? i18n("No matching transactions") : i18n("No transactions")
-            explanation: transactions.searchText.length > 0 || transactions.month.length > 0
-                ? i18n("Try another search or month.")
-                : i18n("Transactions appear here after a sync.")
+            readonly property bool filtered: transactions.searchText.length > 0 || transactions.month.length > 0
+                                             || transactions.category.length > 0
+            text: filtered ? i18n("No matching transactions") : i18n("No transactions")
+            explanation: filtered ? i18n("Try another search, month or category.") : i18n("Transactions appear here after a sync.")
         }
     }
 }

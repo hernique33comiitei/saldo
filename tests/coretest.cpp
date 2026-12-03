@@ -841,6 +841,77 @@ private Q_SLOTS:
         QCOMPARE(months.first().toMap().value(u"value"_s).toString(), today.toString(u"yyyy-MM"_s));
     }
 
+    // The statement's count, net and category filter, combined with the
+    // month and the kind.
+    void transactionFilters()
+    {
+        QVERIFY(Database::clearAll());
+        const QDate today = QDate::currentDate();
+        const QDate lastMonth = today.addMonths(-1);
+        AccountRecord bank;
+        bank.id = u"bank-f"_s;
+        bank.itemId = u"item-tf"_s;
+        bank.type = u"BANK"_s;
+        QVERIFY(Database::replaceAccounts(bank.itemId, {bank}));
+
+        int n = 0;
+        auto tx = [&](const QDate &date, const QString &category, double amount) {
+            TransactionRecord t;
+            t.id = u"tf-%1"_s.arg(++n);
+            t.accountId = bank.id;
+            t.date = date;
+            t.sourceDate = date;
+            t.description = category;
+            t.category = category;
+            t.normalizedAmount = amount;
+            t.status = u"POSTED"_s;
+            return t;
+        };
+        QVERIFY(Database::replaceTransactions(bank.id,
+                                              QDate(),
+                                              {tx(today, u"Salary"_s, 5000),
+                                               tx(today, u"Groceries"_s, -300),
+                                               tx(today, u"Groceries"_s, -200),
+                                               tx(lastMonth, u"Groceries"_s, -150),
+                                               tx(today, u"Rent"_s, -1500),
+                                               tx(today, u"Same person transfer"_s, -1000)}));
+        QVERIFY(Database::detectInternalTransfers());
+
+        TransactionsModel transactions;
+        transactions.reload();
+        // Every row is listed and counted; the transfer between own accounts
+        // stays out of the totals.
+        QCOMPARE(transactions.totalCount(), 6);
+        QCOMPARE(transactions.totalIncome(), 5000.0);
+        QCOMPARE(transactions.totalExpense(), 300.0 + 200 + 150 + 1500);
+        QCOMPARE(transactions.net(), 5000.0 - 2150);
+
+        QStringList categories;
+        for (const QVariant &category : transactions.categories()) {
+            categories << category.toMap().value(u"value"_s).toString();
+        }
+        QCOMPARE(categories, QStringList({u"Groceries"_s, u"Rent"_s, u"Salary"_s, u"Same person transfer"_s}));
+
+        transactions.setCategory(u"Groceries"_s);
+        transactions.reload();
+        QCOMPARE(transactions.count(), 3);
+        QCOMPARE(transactions.totalCount(), 3);
+        QCOMPARE(transactions.net(), -650.0);
+        // The category list does not shrink to the one picked.
+        QCOMPARE(transactions.categories().size(), 4);
+
+        transactions.setMonth(today.toString(u"yyyy-MM"_s));
+        transactions.reload();
+        QCOMPARE(transactions.totalCount(), 2);
+        QCOMPARE(transactions.totalExpense(), 500.0);
+
+        transactions.setCategory(QString());
+        transactions.setKind(TransactionsModel::Income);
+        transactions.reload();
+        QCOMPARE(transactions.totalCount(), 1);
+        QCOMPARE(transactions.net(), 5000.0);
+    }
+
     void billHistory()
     {
         // The change next to each bill.
