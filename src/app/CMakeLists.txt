@@ -81,7 +81,7 @@ if(ANDROID)
         view-financial-account-credit-card-symbolic view-financial-account-investment
         view-financial-account-savings
         view-financial-category-income view-financial-list view-hidden view-pim-tasks view-refresh
-        view-statistics view-visible wallet-open)
+        view-statistics view-visible wallet-open window-close-symbolic)
     target_link_libraries(saldo PRIVATE Qt6::Svg OpenSSL::SSL)
     # create-apk target (used by KDE Craft): manifest, gradle and icon from android/.
     ecm_add_android_apk(saldo ANDROID_DIR ${CMAKE_SOURCE_DIR}/android)

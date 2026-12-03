@@ -218,7 +218,7 @@ Kirigami.ScrollablePage {
         }
 
         Section {
-            title: "UI.Chip: checked · unchecked · drop-down · disabled"
+            title: "UI.Chip: checked · unchecked · drop-down · removable (a filter that is on; ✕ removes it) · disabled"
             Flow {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
@@ -232,6 +232,18 @@ Kirigami.ScrollablePage {
                 UI.Chip {
                     text: "All months"
                     dropDown: true
+                }
+                UI.Chip {
+                    id: removableChip
+                    text: "Groceries"
+                    checked: true
+                    removable: true
+                    onRemoved: {
+                        text = "Category";
+                        checked = false;
+                        removable = false;
+                        dropDown = true;
+                    }
                 }
                 UI.Chip {
                     text: "Disabled"

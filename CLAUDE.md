@@ -260,8 +260,9 @@ from it (enforced, see Rule).
     style's background insets cleared (see Phone gotchas); pages set no paddings, insets or
     margins of their own on rows), `PageTitle`, `IconBadge`, `Badge` (a few characters in a tinted
     pill after a row's text: an installment "3/10"; `TransactionContent`, in the core, takes it
-    as `installmentBadge`, and the widget passes its own in Plasma's look), `Chip`, `TabBar`,
-    `DrawerItem`, `FormLayout`.
+    as `installmentBadge`, and the widget passes its own in Plasma's look), `Chip` (`dropDown`
+    opens a menu; `removable`: a filter that is on, named by the chip, whose ✕ emits `removed()`),
+    `TabBar`, `DrawerItem`, `FormLayout`.
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,
     `BusyIndicator`. Feedback: `Banner`, `EmptyState`, `Toast`. Overlays: `Sheet`, `ConfirmSheet`.
