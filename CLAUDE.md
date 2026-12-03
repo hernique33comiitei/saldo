@@ -90,10 +90,12 @@ app (not the widget) also targets Android.
 - **Card page:** `BillChartModel` (the last 6 closed bills, oldest first, then the open one; each
   bar in `closed` or `open`, stacked, so the open one gets its own color) drawn by `BillsChart`;
   a bar or a bill row opens that bill's transactions. Phones: 4 closed + the open one, bars at
-  `barShare` 0.65 of their column (centered; fewer bars would grow wide), and a tap selects a bar
-  (`selectable`) whose bill shows in a tinted row under the chart, the way into it (a tooltip under
-  the finger covered the card). Bill rows: month + amount, then due date + a colored "+12%" (red =
-  grew), text in line with the card title (`Layout` margins of minus the row's padding). "vs. previous" compares closed bills only (the
+  `barShare` 0.65 of their column (BarChart centers each bar in its column; fewer bars would grow
+  wide), and the chart is only a picture (`interactive` false; a tooltip under the finger covered
+  the card, and picking a bar to compare repeated the list under it): the newest bar solid among
+  muted ones (`emphasizeLast`), its bill named above the chart as the way into it. Bill rows:
+  month + amount, then due date + a colored "+12%" (red = grew), text in line with the card title
+  (`Layout` margins of minus the row's padding). "vs. previous" compares closed bills only (the
   open one grows until it closes). Bill page titles come from `MoneyFormat::billTitle()` (month
   name inside a sentence: lowercase in Portuguese). `--page card` opens the first card (tests,
   screenshots; not in `--help`).
@@ -169,7 +171,8 @@ app (not the widget) also targets Android.
   control right), field labels above the fields.
 - **Spacing:** page margins (Kirigami's default `Page` padding), card padding and gaps between
   cards are all `Kirigami.Units.gridUnit`; rows inside a card `largeSpacing`; a label and its
-  value `smallSpacing`. `AbstractCard`'s own default padding (`largeSpacing`) is too tight, so
+  value `smallSpacing`. On phones a card's title gets `largeSpacing` more under it (`UI.Card`'s
+  `headerGap`): with the rows' own gap only, the title did not stand apart from the first row. `AbstractCard`'s own default padding (`largeSpacing`) is too tight, so
   `UI.Card`/`StatCard` set `gridUnit`. A card's header height comes from its title only
   (header buttons overhang it), so titles of cards side by side line up.
 - **Narrow windows** (the window minimum is 20 grid units, ~360 px; Android is narrow too): in Qt

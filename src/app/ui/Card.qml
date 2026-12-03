@@ -18,6 +18,9 @@ Kirigami.AbstractCard {
     // Spacing rule of the app: page margins, card padding and gaps between
     // cards are all Kirigami.Units.gridUnit.
     padding: Kirigami.Units.gridUnit
+    // Phones: room under the title (and its link), which otherwise sat as
+    // close to the first row as the rows to each other and did not stand apart.
+    readonly property real headerGap: Platform.isPhone ? Kirigami.Units.largeSpacing : 0
 
     // Phones only, so the desktop keeps the style's card untouched.
     Component.onCompleted: {
@@ -48,7 +51,7 @@ Kirigami.AbstractCard {
         // Only the title sets the height; header buttons overhang it a little
         // (into the padding), so cards with and without buttons keep their
         // titles on the same line.
-        implicitHeight: heading.implicitHeight
+        implicitHeight: heading.implicitHeight + card.headerGap
 
         RowLayout {
             id: headerRow
@@ -56,6 +59,7 @@ Kirigami.AbstractCard {
                 left: parent.left
                 right: parent.right
                 verticalCenter: parent.verticalCenter
+                verticalCenterOffset: -card.headerGap / 2
             }
             spacing: Kirigami.Units.smallSpacing
 
