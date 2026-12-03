@@ -354,6 +354,24 @@ i18n: translate the new sync error messages
   it (`gh issue unpin N`: GitHub keeps a closed issue pinned); the next plan gets a new roadmap,
   pinned in its place. Find the current one with `gh issue list --state open --search
   "[ROADMAP] in:title"`.
+- **The kanban is the GitHub Project "saldo"** (private, number 2, owner hernique33comiitei). Every
+  issue of this repo is in it (its "Auto-add to project" workflow adds new ones; check with `gh
+  project item-list 2 --owner hernique33comiitei`) and **always has Status and Priority set**:
+  fill both when the issue is created and update them as the work moves, in the same step as the
+  work. They live in the project, not in labels: in the browser, the issue's sidebar (Projects →
+  saldo) edits them and the card moves on the board.
+  - Status: `Backlog` (planned, not next) → `Ready` (the next few in the roadmap, nothing they
+    depend on still open) → `In progress` (set when starting it; one task at a time; the open
+    roadmap stays here) → `In review` (a pull request open for it) → `Done`. The project's "Item
+    closed" workflow moves a closed issue to Done (`Closes #N` included); check that it did.
+  - Priority: `P0`/`P1`/`P2` = the body's "Prioridade" Alta/Média/Baixa (change both together).
+    Bugs: `P0` for a wrong number or something that breaks for the user, `P1` for the demo or
+    looks, `P2` for the rest.
+  - From the terminal (`gh` needs the `project` scope): the item id from `gh project item-list 2
+    --owner hernique33comiitei --format json`, the field and option ids from `gh project
+    field-list 2 --owner hernique33comiitei --format json`, then `gh project item-edit
+    --project-id PVT_kwHOBmyJIM4BubJS --id <item> --field-id <field> --single-select-option-id
+    <option>`.
 - **Milestones group issues by subject**, an area of the app or a theme ("Cartões", "Extrato",
   "Visão geral", "Planejamento", "Relatórios e exportação", "Privacidade"), never by order or
   phase ("Parte 3", "Fase 1", "v0.2"): the order lives in the roadmap, and a subject outlives any
