@@ -343,6 +343,30 @@ widget: hide the balance label inside the system tray
 i18n: translate the new sync error messages
 ```
 
+## Issues
+
+- **Future work lives in GitHub issues of this repo**: one issue per task with its implementation
+  plan, one milestone per part of the plan ("Parte 3: Visão geral e extrato"…), and the pinned
+  roadmap issue (#17, "Roteiro") with the order. Take the next task from the roadmap; new ideas and
+  bugs found on the way become issues of their own, not notes left in a chat or a file.
+- **Issues are public: no sensitive data in them**, not in the title, body, comments or pictures.
+  Never real balances or amounts, names of merchants or people from the user's accounts, CPF/CNPJ,
+  account numbers, Pluggy item IDs, Client ID/Secret, API keys, or logs and screenshots with real
+  data. Use the demo's numbers (`saldo --demo`) or made-up ones, and read the body again before
+  creating it.
+- Written in Brazilian Portuguese, like the issue forms (they face users on GitHub); code names stay
+  as they are.
+- **Follow the issue form even with `gh`.** `gh issue create` does not render the YAML forms in
+  `.github/ISSUE_TEMPLATE/`, so write the body as the form would: each field as a `### <label>`
+  section, in the form's order, and the label the form adds. Planned work: `tarefa.yml` (Contexto,
+  O que fazer, Como fazer, Fora do escopo, Critérios de aceite, Como testar, Onde, Prioridade, Depende
+  de), `--label tarefa` and `--milestone "Parte N: …"`. Bugs: `problema.yml`, `--label bug`. Ideas:
+  `ideia.yml`, `--label enhancement`. For example: `gh issue create --title "…" --label tarefa
+  --milestone "Parte 3: Visão geral e extrato" --body-file body.md`.
+- The commit that finishes a task ends its body with `Closes #N` (GitHub closes the issue when it
+  reaches `main`); then tick it in the roadmap.
+- Only the personal account (`gh auth status`: hernique33comiitei).
+
 ## Build / run / test
 
 - Build + install to `~/.local`: `./install.sh` (installs the missing deps of the spec with `dnf`,

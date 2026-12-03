@@ -1,0 +1,78 @@
+name: Tarefa
+description: Um trabalho planejado no Saldo, com o plano de como fazer (para quem desenvolve).
+labels: [tarefa]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Esta página é pública.** Nada de dados reais: saldos, valores, nomes de lojas ou pessoas
+        das suas contas, CPF/CNPJ, números de conta, IDs de item, Client ID/Secret ou prints com
+        dados reais. Use os números da demo (`saldo --demo`) ou inventados.
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Por que fazer isto. O problema de quem usa, antes da solução.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: O que fazer
+      description: O que muda para quem usa, tela por tela.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Como fazer
+      description: O plano de implementação. Arquivos, modelos, consultas, componentes do design system, regras do CLAUDE.md que se aplicam.
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: Fora do escopo
+      description: O que fica para outra tarefa.
+  - type: textarea
+    id: done
+    attributes:
+      label: Critérios de aceite
+      description: Uma lista de verificação. A tarefa só fecha com todos marcados.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Como testar
+      description: Testes automáticos, telas no computador (largo e 365 px, claro e escuro), no celular pelo adb, tradução, galeria.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Onde
+      multiple: true
+      options:
+        - App no computador
+        - Widget do Plasma
+        - App no Android
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridade
+      options:
+        - Alta
+        - Média
+        - Baixa
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depende de
+      description: Outras issues que precisam vir antes (#12).
