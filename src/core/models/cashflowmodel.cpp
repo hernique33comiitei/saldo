@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "cashflowmodel.h"
 
+#include "cardbills.h"
 #include "categories.h"
 #include "database.h"
 #include "money.h"
@@ -66,13 +67,20 @@ QList<QVariantMap> CashflowModel::fetchRows()
     }
     const QDate first = thisMonth.addMonths(-(m_months - 1));
 
+    // Like the statement, without the cards' installments to come: dated in
+    // the months they fall on, the current month counted one that is only on
+    // the bill after the open one.
     QHash<QString, std::pair<double, double>> sums;
+    const CardBillFilter future = allFutureInstallmentsFilter();
     QSqlQuery q(Database::connection());
     q.prepare(u"SELECT substr(t.date, 1, 7) AS month, "_s + Database::incomeSql() + u", "_s + Database::expenseSql()
               + u" FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE t.date >= ? AND t.date < ? AND "_s
-              + Database::countedSql() + u" GROUP BY month"_s);
+              + Database::countedSql() + u" AND NOT "_s + future.where + u" GROUP BY month"_s);
     q.addBindValue(first.toString(Qt::ISODate));
     q.addBindValue(thisMonth.addMonths(1).toString(Qt::ISODate));
+    for (const QVariant &value : future.values) {
+        q.addBindValue(value);
+    }
     q.exec();
     while (q.next()) {
         sums.insert(q.value(0).toString(), {q.value(1).toDouble(), q.value(2).toDouble()});

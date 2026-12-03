@@ -70,8 +70,9 @@ struct CardBillFilter {
 SALDOCORE_EXPORT CardBillFilter openBillFilter(const QString &accountId, const QDate &creditCloseDate);
 SALDOCORE_EXPORT CardBillFilter futureInstallmentsFilter(const QString &accountId, const QDate &creditCloseDate);
 // The installments to come of every card (or of `accountId` alone, when given):
-// the rows futureInstallmentsFilter() lists under the card. The statement leaves
-// them out until their bill opens; dated months ahead, they sat at its top.
+// the rows futureInstallmentsFilter() lists under the card. The statement and
+// every month total leave them out until their bill opens; dated months ahead,
+// they sat at the statement's top. "0" (false) when no card has any.
 SALDOCORE_EXPORT CardBillFilter allFutureInstallmentsFilter(const QString &accountId = QString());
 
 // futureInstallments split by the bill each installment falls on: the bill

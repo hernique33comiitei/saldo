@@ -14,6 +14,8 @@
 #include "balancehistorymodel.h"
 #include "billchartmodel.h"
 #include "billsmodel.h"
+#include "cashflowmodel.h"
+#include "categoryspendmodel.h"
 #include "transactionsmodel.h"
 
 #include <KLocalizedString>
@@ -825,6 +827,31 @@ private Q_SLOTS:
             QCOMPARE(transactions.totalExpense(), 2 * 178.46 + 50);
         }
         transactions.setAccountId(card.id);
+
+        // Every month total agrees with the statement: next month has the
+        // other purchase's open installment (dated then), not Magalu's 9/10,
+        // which is on the bill after the open one.
+        const QDate nextMonth = today.addMonths(1);
+        CashflowModel cashflow;
+        cashflow.setEndMonth(nextMonth.toString(u"yyyy-MM"_s));
+        cashflow.reload();
+        QCOMPARE(cashflow.endExpense(), 50.0);
+        CategorySpendModel categories;
+        categories.setMonth(nextMonth.toString(u"yyyy-MM"_s));
+        categories.reload();
+        QCOMPARE(categories.total(), 50.0);
+        for (const QDate &month : {today, nextMonth}) {
+            TransactionsModel statement;
+            statement.setMonth(month.toString(u"yyyy-MM"_s));
+            statement.reload();
+            cashflow.setEndMonth(month.toString(u"yyyy-MM"_s));
+            cashflow.reload();
+            QCOMPARE(cashflow.endExpense(), statement.totalExpense());
+            if (month == today) {
+                FinanceSummary::instance()->reload();
+                QCOMPARE(FinanceSummary::instance()->monthExpenses(), statement.totalExpense());
+            }
+        }
 
         // The window goes by Pluggy's date: the installments it dates on the
         // purchase day survive a sync that does not reach that far back...

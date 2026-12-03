@@ -91,11 +91,16 @@ void FinanceSummary::reload()
         }
     }
 
+    // Like the statement, without the cards' installments to come.
     const QString month = QDate::currentDate().toString(u"yyyy-MM"_s);
+    const CardBillFilter future = allFutureInstallmentsFilter();
     q.prepare(u"SELECT "_s + Database::incomeSql() + u", "_s + Database::expenseSql()
               + u" FROM transactions t JOIN accounts a ON a.id = t.account_id WHERE substr(t.date, 1, 7) = ? AND "_s
-              + Database::countedSql());
+              + Database::countedSql() + u" AND NOT "_s + future.where);
     q.addBindValue(month);
+    for (const QVariant &value : future.values) {
+        q.addBindValue(value);
+    }
     q.exec();
     if (q.next()) {
         m_monthIncome = q.value(0).toDouble();

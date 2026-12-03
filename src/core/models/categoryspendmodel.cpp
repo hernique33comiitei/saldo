@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "categoryspendmodel.h"
 
+#include "cardbills.h"
 #include "categories.h"
 #include "database.h"
 
@@ -52,6 +53,8 @@ double CategorySpendModel::total() const
 QList<QVariantMap> CategorySpendModel::fetchRows()
 {
     const QString month = m_month.isEmpty() ? QDate::currentDate().toString(u"yyyy-MM"_s) : m_month;
+    // Like the statement, without the cards' installments to come.
+    const CardBillFilter future = allFutureInstallmentsFilter();
     QSqlQuery q(Database::connection());
     q.prepare(u"SELECT t.category,"
               " (SELECT c.description_translated FROM categories c WHERE c.description = t.category LIMIT 1),"
@@ -59,8 +62,11 @@ QList<QVariantMap> CategorySpendModel::fetchRows()
               " FROM transactions t JOIN accounts a ON a.id = t.account_id"
               // Card refunds (money into a card) lower their category's total.
               " WHERE (t.normalized_amount < 0 OR a.type = 'CREDIT') AND substr(t.date, 1, 7) = ? AND "_s
-              + Database::countedSql() + u" GROUP BY t.category HAVING spent > 0.005 ORDER BY spent DESC"_s);
+              + Database::countedSql() + u" AND NOT "_s + future.where + u" GROUP BY t.category HAVING spent > 0.005 ORDER BY spent DESC"_s);
     q.addBindValue(month);
+    for (const QVariant &value : future.values) {
+        q.addBindValue(value);
+    }
     q.exec();
 
     struct Entry {
