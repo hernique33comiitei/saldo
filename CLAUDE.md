@@ -248,8 +248,9 @@ from it (enforced, see Rule).
     `SectionHeader` (a `ListSectionHeader`; the `section.delegate` of lists), `ListRow` (an
     `ItemDelegate`; `variant` List: a list's delegate, on phones with the page's side margins;
     InCard: a row among a card's content, text in line with the card's title and only the pressed
-    tint reaching into the card's padding, a `largeSpacing` around the text on phones; pages set
-    no paddings or margins of their own on rows: a page-made bleed left the tint tight on the text), `PageTitle`, `IconBadge`, `Chip`, `TabBar`,
+    tint reaching into the card's padding; on phones 1.5 × `largeSpacing` around the text and the
+    style's 4 px background insets cleared, or the tint sat 4 px from the text; pages set no
+    paddings, insets or margins of their own on rows), `PageTitle`, `IconBadge`, `Chip`, `TabBar`,
     `DrawerItem`, `FormLayout`.
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,

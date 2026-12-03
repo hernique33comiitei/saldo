@@ -12,8 +12,8 @@ import org.kde.kirigami as Kirigami
 // Desktop: the style's ItemDelegate and its paddings. Phones: no background of
 // its own (it sat as a white band on cards) and the design system's pressed
 // tint instead of Breeze's highlight; a list row gets the page's side margins
-// and room between rows, a row in a card a largeSpacing all around its text,
-// so the pressed tint never sits tight on it.
+// and room between rows, a row in a card 1.5 × largeSpacing all around its
+// text, with the tint over the whole row, so it never sits tight on the text.
 QQC2.ItemDelegate {
     id: row
 
@@ -28,12 +28,29 @@ QQC2.ItemDelegate {
         if (Platform.isPhone) {
             background = phoneBackground.createObject(row);
             // Each side: the style sets them one by one, and those win over `padding`.
-            const side = variant === ListRow.InCard ? Kirigami.Units.largeSpacing : Kirigami.Units.gridUnit;
-            leftPadding = side;
-            rightPadding = side;
-            topPadding = Kirigami.Units.largeSpacing;
-            bottomPadding = Kirigami.Units.largeSpacing;
+            if (variant === ListRow.InCard) {
+                // The style insets the background 4 px inside the row: with it
+                // the tint sat a few pixels from the text. The tint takes the
+                // row's whole area, and the padding is all of the room around
+                // the text.
+                leftInset = 0;
+                rightInset = 0;
+                topInset = 0;
+                bottomInset = 0;
+                const room = Kirigami.Units.largeSpacing * 1.5;
+                leftPadding = room;
+                rightPadding = room;
+                topPadding = room;
+                bottomPadding = room;
+            } else {
+                leftPadding = Kirigami.Units.gridUnit;
+                rightPadding = Kirigami.Units.gridUnit;
+                topPadding = Kirigami.Units.largeSpacing;
+                bottomPadding = Kirigami.Units.largeSpacing;
+            }
         }
+        // Text in line with the card's: only the background reaches into the
+        // card's padding, by the row's own padding.
         if (variant === ListRow.InCard) {
             row.Layout.leftMargin = Qt.binding(() => -row.leftPadding);
             row.Layout.rightMargin = Qt.binding(() => -row.rightPadding);
