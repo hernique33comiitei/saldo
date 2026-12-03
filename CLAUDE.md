@@ -136,8 +136,12 @@ app (not the widget) also targets Android.
   `kdeglobals`) or `GNOME` (without), and on the phone with `tools/phone-test.sh matrix`.
 - **Overview month:** the select at the top of the overview (the month chips on phones) drives
   everything there that depends on a month: `CategorySpendModel.month` and `CashflowModel.endMonth`
-  (the chart's last pair of bars and the "in the month" totals). Stat cards, limit and balance
-  history are not per month. Both keep the picked month when a sync rebuilds the list.
+  (the chart's last pair of bars, the "in the month" totals and `MonthInsights`: the share of the
+  income kept, `endSavingsRate`, and in the current month from its 7th day the expenses by its
+  end at the pace so far, `endPaceProjection`, counting only what is dated up to today). Stat
+  cards, limit, balance history and what is left after the next bills
+  (`FinanceSummary.afterNextBills`) are not per month. Both keep the picked month when a sync
+  rebuilds the list.
 - **Cache schema changes:** bump `SchemaVersion` *and* list the new column in `SentinelColumns`
   (`database.cpp`). `ensureSchema()` runs under `BEGIN IMMEDIATE` and rebuilds the cache when the
   version differs or a sentinel column is missing; a DB with a newer version is never touched.
@@ -311,7 +315,7 @@ from it (enforced, see Rule).
     the round pressed state from `UI.PhoneChrome` (in `Main.qml`), again after every page change:
     headers are built per page, their buttons late.
 - **App compositions** that know the data (`BalanceHero`, `StatCard`, `PhoneDrawerContent`,
-  `PhoneCardRow`, `BillRow`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
+  `PhoneCardRow`, `BillRow`, `MonthInsights`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
   built from `UI.*`: the design system never imports the app's data.
 - **Catalog** (the Storybook): `pages/GalleryPage.qml`, `saldo --demo --page gallery` (phone:
   `tools/phone-test.sh run --demo --page gallery`). Every component in its states; the

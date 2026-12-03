@@ -64,6 +64,8 @@ RefreshablePage {
             visible: FinanceSummary.hasData
             balance: FinanceSummary.totalCash
             caption: i18np("%1 account", "%1 accounts", FinanceSummary.accountCount)
+            afterBills: FinanceSummary.afterNextBills
+            showAfterBills: FinanceSummary.nextBills > 0.005
             income: cashflow.endIncome
             expense: cashflow.endExpense
         }
@@ -325,6 +327,10 @@ RefreshablePage {
             Layout.fillWidth: true
             visible: FinanceSummary.hasData
             title: i18n("Income and expenses")
+            MonthInsights {
+                Layout.fillWidth: true
+                cashflow: cashflow
+            }
             CashflowChart {
                 Layout.fillWidth: true
                 showLegend: false

@@ -27,6 +27,8 @@ class SALDOCORE_EXPORT FinanceSummary : public QObject
     // What the cards have to be paid next: open bills + closed bills not due yet.
     Q_PROPERTY(double nextBills READ nextBills NOTIFY changed)
     Q_PROPERTY(QDate nextBillDue READ nextBillDue NOTIFY changed)
+    // What is left in the accounts once the next bills are paid.
+    Q_PROPERTY(double afterNextBills READ afterNextBills NOTIFY changed)
     Q_PROPERTY(double monthIncome READ monthIncome NOTIFY changed)
     Q_PROPERTY(double monthExpenses READ monthExpenses NOTIFY changed)
     Q_PROPERTY(int connectionCount READ connectionCount NOTIFY changed)
@@ -57,6 +59,7 @@ public:
     double cardUsedRatio() const;
     double nextBills() const;
     QDate nextBillDue() const;
+    double afterNextBills() const;
     double monthIncome() const;
     double monthExpenses() const;
     int connectionCount() const;

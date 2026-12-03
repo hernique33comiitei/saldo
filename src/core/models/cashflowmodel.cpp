@@ -59,6 +59,29 @@ double CashflowModel::endExpense() const
     return m_endExpense;
 }
 
+double CashflowModel::endSavingsRate() const
+{
+    return m_endIncome > 0.005 ? (m_endIncome - m_endExpense) / m_endIncome : 0.0;
+}
+
+double CashflowModel::endPaceProjection() const
+{
+    return m_endPaceProjection;
+}
+
+QDate CashflowModel::endPaceUntil() const
+{
+    return m_endPaceUntil;
+}
+
+double CashflowModel::paceProjection(double spentSoFar, const QDate &today)
+{
+    if (!today.isValid() || today.day() < paceFromDay) {
+        return 0.0;
+    }
+    return spentSoFar / today.day() * today.daysInMonth();
+}
+
 QList<QVariantMap> CashflowModel::fetchRows()
 {
     QDate thisMonth = QDate::fromString(m_endMonth + u"-01"_s, Qt::ISODate);
@@ -84,6 +107,24 @@ QList<QVariantMap> CashflowModel::fetchRows()
     q.exec();
     while (q.next()) {
         sums.insert(q.value(0).toString(), {q.value(1).toDouble(), q.value(2).toDouble()});
+    }
+
+    // The pace: what went out up to today (not what is dated later this month).
+    const QDate today = QDate::currentDate();
+    m_endPaceProjection = 0;
+    m_endPaceUntil = QDate();
+    if (thisMonth.year() == today.year() && thisMonth.month() == today.month() && today.day() >= paceFromDay) {
+        q.prepare(u"SELECT "_s + Database::expenseSql() + u" FROM transactions t JOIN accounts a ON a.id = t.account_id"
+                  " WHERE t.date >= ? AND t.date <= ? AND "_s + Database::countedSql() + u" AND NOT "_s + future.where);
+        q.addBindValue(thisMonth.toString(Qt::ISODate));
+        q.addBindValue(today.toString(Qt::ISODate));
+        for (const QVariant &value : future.values) {
+            q.addBindValue(value);
+        }
+        if (q.exec() && q.next()) {
+            m_endPaceProjection = paceProjection(q.value(0).toDouble(), today);
+            m_endPaceUntil = QDate(today.year(), today.month(), today.daysInMonth());
+        }
     }
 
     QList<QVariantMap> rows;

@@ -85,7 +85,10 @@ RefreshablePage {
                 iconName: "view-bank"
                 value: FinanceSummary.totalCash
                 warnNegative: true
-                caption: i18np("%1 account", "%1 accounts", FinanceSummary.accountCount)
+                caption: FinanceSummary.nextBills > 0.005
+                         ? i18np("%1 account · %2 after the next bills", "%1 accounts · %2 after the next bills", FinanceSummary.accountCount,
+                                 Config.privacyMode ? Money.masked : Money.format(FinanceSummary.afterNextBills))
+                         : i18np("%1 account", "%1 accounts", FinanceSummary.accountCount)
             }
             StatCard {
                 Layout.fillWidth: true
@@ -292,6 +295,11 @@ RefreshablePage {
                             }
                         }
                     }
+                }
+
+                MonthInsights {
+                    Layout.fillWidth: true
+                    cashflow: cashflow
                 }
 
                 CashflowChart {

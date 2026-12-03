@@ -217,6 +217,11 @@ double FinanceSummary::nextBills() const
     return m_nextBills;
 }
 
+double FinanceSummary::afterNextBills() const
+{
+    return m_totalCash - m_nextBills;
+}
+
 QDate FinanceSummary::nextBillDue() const
 {
     return m_nextBillDue;

@@ -937,6 +937,24 @@ private Q_SLOTS:
         transactions.reload();
         QCOMPARE(transactions.totalCount(), 1);
         QCOMPARE(transactions.net(), 5000.0);
+
+        // The overview's month: 60% of the income kept; the pace only for
+        // the current month, from its 7th day.
+        CashflowModel cashflow;
+        cashflow.reload();
+        QCOMPARE(cashflow.endSavingsRate(), (5000.0 - 2000) / 5000);
+        QCOMPARE(cashflow.endPaceProjection(), CashflowModel::paceProjection(2000, today));
+        cashflow.setEndMonth(lastMonth.toString(u"yyyy-MM"_s));
+        cashflow.reload();
+        QCOMPARE(cashflow.endSavingsRate(), 0.0); // no income that month
+        QCOMPARE(cashflow.endPaceProjection(), 0.0);
+        QCOMPARE(CashflowModel::paceProjection(1000, QDate(2026, 12, 10)), 3100.0);
+        QCOMPARE(CashflowModel::paceProjection(1000, QDate(2026, 12, 6)), 0.0);
+        QCOMPARE(CashflowModel::paceProjection(1000, QDate(2027, 2, 7)), 1000.0 / 7 * 28);
+
+        FinanceSummary::instance()->reload();
+        QCOMPARE(FinanceSummary::instance()->afterNextBills(),
+                 FinanceSummary::instance()->totalCash() - FinanceSummary::instance()->nextBills());
     }
 
     void billHistory()

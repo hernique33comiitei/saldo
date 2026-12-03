@@ -28,6 +28,7 @@ set(SALDO_APP_QML_FILES
     components/PhoneDrawerContent.qml
     components/PhoneCardRow.qml
     components/BillRow.qml
+    components/MonthInsights.qml
 )
 # Serve every QML file from the module root so they see each other.
 foreach(_file ${SALDO_APP_QML_FILES})

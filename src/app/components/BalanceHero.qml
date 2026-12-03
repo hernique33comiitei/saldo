@@ -15,6 +15,9 @@ Rectangle {
 
     property real balance: 0
     property string caption
+    // What is left once the next bills are paid (FinanceSummary.afterNextBills).
+    property real afterBills: 0
+    property bool showAfterBills: false
     property real income: 0
     // Money going out, negative (or zero).
     property real expense: 0
@@ -63,6 +66,14 @@ Rectangle {
             color: hero.textColor
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * UI.Tokens.fontSection
             elide: Text.ElideRight
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            visible: hero.showAfterBills
+            text: i18n("%1 after the next bills", Config.privacyMode ? Money.masked : Money.format(hero.afterBills))
+            color: hero.textColor
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize * UI.Tokens.fontCaption
+            wrapMode: Text.Wrap
         }
 
         // The month's income and expenses on a darker band.
