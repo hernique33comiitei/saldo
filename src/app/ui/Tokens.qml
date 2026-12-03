@@ -27,6 +27,10 @@ QtObject {
     readonly property real tintIconIdle: 0.75   // a tab's icon when not current
     readonly property real tintSwitchOff: 0.25  // a switch's track when off
     readonly property real tintScrim: 0.4       // the dark layer behind a sheet
+    // Bars of a chart, the highlight color over the background.
+    readonly property real tintChartPending: 0.45     // a bar still growing (the open bill)
+    readonly property real tintChartMuted: 0.5        // the bars behind an emphasized one
+    readonly property real tintChartMutedPending: 0.3 // the same, still growing
 
     // A fixed-width font where Kirigami has none: Theme.fixedWidthFont is
     // newer than Debian 13's Kirigami 6.13 (use `fixedWidthFont?.family ??`).
@@ -35,6 +39,7 @@ QtObject {
     // Type scale, multipliers of the default font's point size.
     readonly property real fontMoneyLarge: 2.4
     readonly property real fontMoneyMedium: 1.3
+    readonly property real fontMoneyHeadline: 1.5 // a card's headline amount (a bill's total)
     readonly property real fontTitle: 1.1
     readonly property real fontSection: 0.9
     readonly property real fontCaption: 0.85

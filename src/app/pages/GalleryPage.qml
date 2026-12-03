@@ -100,6 +100,52 @@ Kirigami.ScrollablePage {
         }
 
         Section {
+            title: "UI.ListRow in a card (variant InCard): idle · pressed"
+            UI.Card {
+                Layout.fillWidth: true
+                title: "Bills"
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: "The rows' text lines up with the title; only the pressed tint reaches into the card's padding."
+                    wrapMode: Text.Wrap
+                    opacity: 0.7
+                }
+                Repeater {
+                    model: [
+                        { month: "November 2026", due: "Due 10/11/2026", amount: "R$ 4.402,56", pressed: false },
+                        { month: "October 2026", due: "Due 10/10/2026", amount: "R$ 4.378,34", pressed: true }
+                    ]
+                    delegate: UI.ListRow {
+                        id: sampleRow
+                        required property var modelData
+                        Layout.fillWidth: true
+                        variant: UI.ListRow.InCard
+                        highlighted: modelData.pressed
+                        contentItem: ColumnLayout {
+                            spacing: Kirigami.Units.smallSpacing
+                            RowLayout {
+                                Layout.fillWidth: true
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    text: sampleRow.modelData.month
+                                }
+                                QQC2.Label {
+                                    text: sampleRow.modelData.amount
+                                }
+                            }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: sampleRow.modelData.due
+                                font: Kirigami.Theme.smallFont
+                                opacity: 0.7
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Section {
             title: "UI.IconBadge: highlight · positive · neutral · negative · disabled"
             Flow {
                 Layout.fillWidth: true

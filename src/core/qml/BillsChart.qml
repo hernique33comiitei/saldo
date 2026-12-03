@@ -32,11 +32,13 @@ ColumnLayout {
     // model emits summaryChanged (maxValue) before it swaps the rows.
     readonly property var axis: ChartScale.zeroBased(model ? model.maxValue : 0, 3, 5)
     readonly property int count: model ? model.count : 0
-    readonly property color closedColor: Kirigami.Theme.highlightColor
-    readonly property color openColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.45)
-    // emphasizeLast: the other bars, muted (an open one more).
-    readonly property color mutedClosedColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.5)
-    readonly property color mutedOpenColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.3)
+    // The bars' colors. The tints come from the app's design system
+    // (org.saldo.ui, which the core cannot import): the open bill lighter, and
+    // with emphasizeLast the bars behind the newest, muted (an open one more).
+    property color closedColor: Kirigami.Theme.highlightColor
+    required property color openColor
+    required property color mutedClosedColor
+    required property color mutedOpenColor
 
     // emphasizeLast: the bars as three stacked series (one value per row,
     // the others 0), so the newest bar gets a color of its own.
@@ -71,8 +73,7 @@ ColumnLayout {
         if (change === undefined || change === null) {
             return "";
         }
-        const signed = (change >= 0 ? "+" : "−") + Money.percent(Math.abs(change));
-        return i18ndc("saldo", "bill compared with the one before; %1 signed percentage", "%1 vs. previous", signed);
+        return i18ndc("saldo", "bill compared with the one before; %1 signed percentage", "%1 vs. previous", Money.signedPercent(change));
     }
 
     spacing: Kirigami.Units.smallSpacing

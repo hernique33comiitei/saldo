@@ -19,6 +19,8 @@ SALDOCORE_EXPORT QString compact(double value, const QString &currency = QString
 // axis step, so every label of one axis reads the same way ("R$ 5K", "R$ 10K").
 SALDOCORE_EXPORT QString axisLabel(double value, double step, const QString &currency = QStringLiteral("BRL"));
 SALDOCORE_EXPORT QString percent(double ratio);
+// A change, always signed: "+12%", "−5%" (a minus sign, not a hyphen).
+SALDOCORE_EXPORT QString signedPercent(double ratio);
 SALDOCORE_EXPORT QString number(double value, int decimals); // "12,3"
 SALDOCORE_EXPORT QString relativeTime(const QDateTime &when);
 // Dates: the numbers are always in the Brazilian order (dd/MM/yyyy), like the
@@ -54,6 +56,7 @@ public:
     Q_INVOKABLE QString compact(double value, const QString &currency = QStringLiteral("BRL")) const;
     Q_INVOKABLE QString axisLabel(double value, double step, const QString &currency = QStringLiteral("BRL")) const;
     Q_INVOKABLE QString percent(double ratio) const;
+    Q_INVOKABLE QString signedPercent(double ratio) const;
     Q_INVOKABLE QString number(double value, int decimals = 0) const;
     Q_INVOKABLE QString relativeTime(const QDateTime &when) const;
     Q_INVOKABLE QString shortDate(const QDate &date) const;

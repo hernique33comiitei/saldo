@@ -264,10 +264,6 @@ RefreshablePage {
             required property int index
 
             width: ListView.view.width
-            leftPadding: Kirigami.Units.gridUnit
-            rightPadding: Kirigami.Units.gridUnit
-            topPadding: Kirigami.Units.largeSpacing
-            bottomPadding: Kirigami.Units.largeSpacing
             onClicked: transactionDialog.openFor(transactions, transactions.get(index))
 
             contentItem: RowLayout {

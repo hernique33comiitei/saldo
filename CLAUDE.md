@@ -93,9 +93,9 @@ app (not the widget) also targets Android.
   `barShare` 0.65 of their column (BarChart centers each bar in its column; fewer bars would grow
   wide), and the chart is only a picture (`interactive` false; a tooltip under the finger covered
   the card, and picking a bar to compare repeated the list under it): the newest bar solid among
-  muted ones (`emphasizeLast`), its bill named above the chart as the way into it. Bill rows:
-  month + amount, then due date + a colored "+12%" (red = grew), text in line with the card title
-  (`Layout` margins of minus the row's padding). "vs. previous" compares closed bills only (the
+  muted ones (`emphasizeLast`, bar colors passed in from `UI.Tokens`), its bill named above the
+  chart (`BillRow` `headline`) as the way into it. Bill rows (`components/BillRow.qml`): month +
+  amount, then due date + a colored "+12%" (`Money.signedPercent`; red = grew). "vs. previous" compares closed bills only (the
   open one grows until it closes). Bill page titles come from `MoneyFormat::billTitle()` (month
   name inside a sentence: lowercase in Portuguese). `--page card` opens the first card (tests,
   screenshots; not in `--help`).
@@ -246,7 +246,10 @@ from it (enforced, see Rule).
   system's look in `Component.onCompleted` (never `phone ? x : undefined` bindings, see Phones).
   - Layout: `Card` (a `Kirigami.AbstractCard`; no title → no header), `SummaryHeader`,
     `SectionHeader` (a `ListSectionHeader`; the `section.delegate` of lists), `ListRow` (an
-    `ItemDelegate`: list rows and links in cards), `PageTitle`, `IconBadge`, `Chip`, `TabBar`,
+    `ItemDelegate`; `variant` List: a list's delegate, on phones with the page's side margins;
+    InCard: a row among a card's content, text in line with the card's title and only the pressed
+    tint reaching into the card's padding, a `largeSpacing` around the text on phones; pages set
+    no paddings or margins of their own on rows: a page-made bleed left the tint tight on the text), `PageTitle`, `IconBadge`, `Chip`, `TabBar`,
     `DrawerItem`, `FormLayout`.
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,
@@ -282,7 +285,7 @@ from it (enforced, see Rule).
     the round pressed state from `UI.PhoneChrome` (in `Main.qml`), again after every page change:
     headers are built per page, their buttons late.
 - **App compositions** that know the data (`BalanceHero`, `StatCard`, `PhoneDrawerContent`,
-  `PhoneCardRow`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
+  `PhoneCardRow`, `BillRow`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
   built from `UI.*`: the design system never imports the app's data.
 - **Catalog** (the Storybook): `pages/GalleryPage.qml`, `saldo --demo --page gallery` (phone:
   `tools/phone-test.sh run --demo --page gallery`). Every component in its states; the

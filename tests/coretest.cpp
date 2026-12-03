@@ -826,6 +826,10 @@ private Q_SLOTS:
 
     void billHistory()
     {
+        // The change next to each bill.
+        QCOMPARE(MoneyFormat::signedPercent(0.12), u"+12%"_s);
+        QCOMPARE(MoneyFormat::signedPercent(-0.05), u"\u22125%"_s);
+
         QVERIFY(Database::clearAll());
         const QDate today = QDate::currentDate();
         AccountRecord card;

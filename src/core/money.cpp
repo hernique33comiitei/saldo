@@ -98,6 +98,14 @@ QString MoneyFormat::percent(double ratio)
     return i18nc("percentage", "%1%", brazil().toString(std::lround(ratio * 100)));
 }
 
+QString MoneyFormat::signedPercent(double ratio)
+{
+    if (!std::isfinite(ratio)) {
+        ratio = 0;
+    }
+    return (ratio >= 0 ? u"+"_s : u"\u2212"_s) + percent(std::abs(ratio));
+}
+
 QString MoneyFormat::number(double value, int decimals)
 {
     return brazil().toString(value, 'f', decimals);
@@ -234,6 +242,11 @@ QString Money::axisLabel(double value, double step, const QString &currency) con
 QString Money::percent(double ratio) const
 {
     return MoneyFormat::percent(ratio);
+}
+
+QString Money::signedPercent(double ratio) const
+{
+    return MoneyFormat::signedPercent(ratio);
 }
 
 QString Money::number(double value, int decimals) const

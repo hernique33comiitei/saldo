@@ -85,8 +85,7 @@ Kirigami.ScrollablePage {
         property string trailingIcon: "go-next-symbolic"
 
         Layout.fillWidth: true
-        leftPadding: 0
-        rightPadding: 0
+        variant: UI.ListRow.InCard
         contentItem: RowLayout {
             spacing: Kirigami.Units.largeSpacing
             Kirigami.Icon {

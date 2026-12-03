@@ -52,16 +52,6 @@ RefreshablePage {
             required property var model
 
             width: ListView.view.width
-            // Phones: the page's side margins, more room between rows. Set
-            // here, not bound, so the desktop keeps the style's own paddings.
-            Component.onCompleted: {
-                if (page.phone) {
-                    leftPadding = Kirigami.Units.gridUnit;
-                    rightPadding = Kirigami.Units.gridUnit;
-                    topPadding = Kirigami.Units.largeSpacing;
-                    bottomPadding = Kirigami.Units.largeSpacing;
-                }
-            }
             hoverEnabled: false
             down: false
             contentItem: RowLayout {
