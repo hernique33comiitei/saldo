@@ -876,6 +876,7 @@ private Q_SLOTS:
         QCOMPARE(chart.maxValue(), 150.0);
         QCOMPARE(chart.get(0).value(u"billId"_s).toString(), u"b2"_s);
         QCOMPARE(chart.get(0).value(u"change"_s).toDouble(), 0.5);
+        QVERIFY(!chart.get(2).value(u"closingLabel"_s).toString().isEmpty());
         QCOMPARE(chart.get(1).value(u"closed"_s).toDouble(), 120.0);
         QCOMPARE(chart.get(1).value(u"open"_s).toDouble(), 0.0);
         QCOMPARE(chart.get(2).value(u"billId"_s).toString(), u"open"_s);

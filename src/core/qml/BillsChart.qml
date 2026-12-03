@@ -11,19 +11,19 @@ import "chartscale.js" as ChartScale
 // is a BillChartModel. The open bill is lighter: it still grows until it
 // closes. Value axis on the left, each bill's month (its due date) under its
 // bar. With a mouse: the bill on hover, a click emits billClicked() with the
-// bill's row. `selectable` (phones): a tap selects the bar (selectedIndex) and
-// the page shows that bill below the chart; a tooltip under a finger covered
-// the card and hid the bar itself.
+// bill's row. Phones (`interactive` false, `emphasizeLast`): just a picture,
+// the newest bar (the open bill, which the page shows above the chart) solid
+// among muted ones; the bill list under it already gives each month.
 ColumnLayout {
     id: root
 
     property var model
     property real chartHeight: Kirigami.Units.gridUnit * 8
-    property bool selectable: false
-    property int selectedIndex: -1
-    // Share of its column each bar takes, centered over its month; 0: the
-    // bars fill their columns but for a largeSpacing gap. Phones show fewer
-    // bars, which would otherwise grow wide.
+    property bool interactive: true
+    property bool emphasizeLast: false
+    // Share of its column each bar takes (BarChart centers each bar in its
+    // column); 0: all of it but a largeSpacing gap. Phones show fewer bars,
+    // which would otherwise grow wide.
     property real barShare: 0
 
     signal billClicked(var bill)
@@ -34,6 +34,31 @@ ColumnLayout {
     readonly property int count: model ? model.count : 0
     readonly property color closedColor: Kirigami.Theme.highlightColor
     readonly property color openColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.45)
+    // emphasizeLast: the other bars, muted (an open one more).
+    readonly property color mutedClosedColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.5)
+    readonly property color mutedOpenColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.3)
+
+    // emphasizeLast: the bars as three stacked series (one value per row,
+    // the others 0), so the newest bar gets a color of its own.
+    property int revision: 0
+    readonly property var series: {
+        root.revision; // get() is not a binding: re-read after each reload
+        const closed = [], open = [], newest = [];
+        for (let i = 0; i < root.count; ++i) {
+            const row = root.model.get(i);
+            const isNewest = i === root.count - 1;
+            closed.push(!isNewest && !row.isOpen ? row.total : 0);
+            open.push(!isNewest && row.isOpen ? row.total : 0);
+            newest.push(isNewest ? row.total : 0);
+        }
+        return { closed: closed, open: open, newest: newest };
+    }
+    Connections {
+        target: root.model
+        function onReloaded() {
+            root.revision++;
+        }
+    }
 
     function axisText(value) {
         return Config.privacyMode ? Money.masked : Money.axisLabel(value, axis.step);
@@ -68,10 +93,12 @@ ColumnLayout {
         }
     }
 
+    // The legend (emphasizeLast: the page names the newest bar instead).
     // Two fixed entries, not a Repeater over the colors: a model that changes
     // with the theme's colors rebuilt the entries while Kirigami was still
     // handing the new colors to them, and the app crashed.
     RowLayout {
+        visible: !root.emphasizeLast
         spacing: Kirigami.Units.largeSpacing
         LegendEntry {
             text: i18nd("saldo", "Closed bills")
@@ -115,8 +142,8 @@ ColumnLayout {
                 bottom: months.top
                 bottomMargin: Kirigami.Units.smallSpacing
             }
-            // With barShare: the gap between bars, half of it on each side.
-            readonly property real gap: root.barShare > 0 ? width / Math.max(1, root.count) * (1 - root.barShare) : 0
+            // With barShare: the gap between bars (BarChart splits it around each bar).
+            readonly property real gap: root.barShare > 0 ? width / Math.max(1, root.count) * (1 - root.barShare) : Kirigami.Units.largeSpacing
         }
 
         // Grid lines and the value of each one.
@@ -145,11 +172,10 @@ ColumnLayout {
             }
         }
 
-        // Hovered bill, or the selected one.
+        // Hovered bill.
         Rectangle {
-            readonly property int index: root.selectable ? root.selectedIndex : hover.index
-            visible: index >= 0 && index < root.count
-            x: columns.x + index * hover.columnWidth
+            visible: hover.index >= 0
+            x: columns.x + hover.index * hover.columnWidth
             y: columns.y
             width: hover.columnWidth
             height: columns.height
@@ -160,11 +186,8 @@ ColumnLayout {
 
         Charts.BarChart {
             id: bars
-            anchors {
-                fill: columns
-                leftMargin: columns.gap / 2
-                rightMargin: columns.gap / 2
-            }
+            visible: !root.emphasizeLast
+            anchors.fill: columns
             // One of the two is 0 in every row: stacked, each bar shows the other.
             valueSources: [
                 Charts.ModelSource { model: root.model; roleName: "closed" },
@@ -176,7 +199,25 @@ ColumnLayout {
             yRange.from: root.axis.from
             yRange.to: root.axis.to
             yRange.automatic: false
-            spacing: root.barShare > 0 ? columns.gap : Kirigami.Units.largeSpacing
+            spacing: Kirigami.Units.largeSpacing
+            radius: 2
+        }
+        // emphasizeLast: closed, open and the newest, one of the three in every row.
+        Charts.BarChart {
+            visible: root.emphasizeLast
+            anchors.fill: columns
+            valueSources: [
+                Charts.ArraySource { array: root.series.closed },
+                Charts.ArraySource { array: root.series.open },
+                Charts.ArraySource { array: root.series.newest }
+            ]
+            colorSource: Charts.ArraySource { array: [root.mutedClosedColor, root.mutedOpenColor, root.closedColor] }
+            nameSource: Charts.ArraySource { array: [i18nd("saldo", "Closed bills"), i18nd("saldo", "Open bill"), i18nd("saldo", "Latest bill")] }
+            stacked: true
+            yRange.from: root.axis.from
+            yRange.to: root.axis.to
+            yRange.automatic: false
+            spacing: columns.gap
             radius: 2
         }
 
@@ -192,12 +233,15 @@ ColumnLayout {
                 model: root.model
                 delegate: QQC2.Label {
                     required property string label
+                    required property int index
+                    readonly property bool newest: root.emphasizeLast && index === root.count - 1
                     width: months.width / Math.max(1, root.count)
                     horizontalAlignment: Text.AlignHCenter
                     text: label
                     elide: Text.ElideRight
                     font: Kirigami.Theme.smallFont
-                    opacity: 0.7
+                    color: newest ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
+                    opacity: newest ? 1 : 0.7
                 }
             }
         }
@@ -211,18 +255,12 @@ ColumnLayout {
             readonly property var row: index >= 0 && root.model ? root.model.get(index) : null
 
             anchors.fill: columns
-            // No hover when selecting: a finger that scrolled the page onto
-            // the chart left the hover (and its tip) up after it lifted.
-            hoverEnabled: !root.selectable
+            enabled: root.interactive
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: mouse => {
                 const column = Math.floor(mouse.x / columnWidth);
-                if (!root.model || column < 0 || column >= root.count) {
-                    return;
-                }
-                if (root.selectable) {
-                    root.selectedIndex = column;
-                } else {
+                if (root.model && column >= 0 && column < root.count) {
                     root.billClicked(root.model.get(column));
                 }
             }
@@ -230,7 +268,7 @@ ColumnLayout {
             // Own lines instead of `text`, and an explicit content size (see
             // CashflowChart: the Breeze style measured the first line only).
             QQC2.ToolTip {
-                visible: !root.selectable && hover.row !== null
+                visible: hover.row !== null
                 x: Math.max(0, Math.min(hover.width - width, (hover.index + 0.5) * hover.columnWidth - width / 2))
                 y: -height - Kirigami.Units.smallSpacing
                 contentWidth: tipLines.implicitWidth

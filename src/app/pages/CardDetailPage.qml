@@ -45,12 +45,11 @@ Kirigami.ScrollablePage {
     }
 
     readonly property bool wide: width > Kirigami.Units.gridUnit * 36
-    // The bill picked on the phone's chart (BillsChart.selectedIndex).
+    // The newest bill on the chart (the open one): shown above it on phones.
     property int billChartRevision: 0
-    readonly property var selectedBill: {
+    readonly property var latestBill: {
         page.billChartRevision; // get() is not a binding: re-read after each reload
-        const index = billsChart.selectedIndex;
-        return index >= 0 && index < billChart.count ? billChart.get(index) : null;
+        return billChart.count > 0 ? billChart.get(billChart.count - 1) : null;
     }
     readonly property bool hasLastBill: (card.lastBillTotal ?? 0) > 0 && (card.lastBillDueLabel ?? "").length > 0
 
@@ -343,12 +342,64 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             title: i18n("Bills")
 
-            // The last six closed bills and the open one; a bar opens its transactions.
+            // Phones: the newest bill (the chart's solid bar) and the way into
+            // it; the list under the chart gives the other months.
+            UI.ListRow {
+                id: latest
+
+                readonly property var bill: page.latestBill
+
+                Layout.fillWidth: true
+                // Text in line with the card's title (as BillRow).
+                Layout.leftMargin: -leftPadding
+                Layout.rightMargin: -rightPadding
+                visible: billsChart.visible && billsChart.emphasizeLast && bill !== null
+                onClicked: page.openBill(bill.billId, bill.isOpen ? i18nc("@title page of the open card bill", "Open Bill") : bill.title)
+
+                contentItem: RowLayout {
+                    spacing: Kirigami.Units.largeSpacing
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+
+                        QQC2.Label {
+                            Layout.fillWidth: true
+                            text: !latest.bill ? ""
+                                : latest.bill.isOpen ? i18nc("@label the open bill; %1 bill title", "%1 (open)", latest.bill.title)
+                                : latest.bill.title
+                            elide: Text.ElideRight
+                            opacity: 0.8
+                        }
+                        BigAmount {
+                            value: latest.bill ? latest.bill.total : 0
+                        }
+                        QQC2.Label {
+                            Layout.fillWidth: true
+                            text: !latest.bill ? ""
+                                : latest.bill.isOpen ? i18nc("@info the open bill; %1 date", "Closes around %1", latest.bill.closingLabel)
+                                : i18nc("@label a bill's due date", "Due %1", latest.bill.dueLabel)
+                            elide: Text.ElideRight
+                            font: Kirigami.Theme.smallFont
+                            opacity: 0.7
+                        }
+                    }
+                    Kirigami.Icon {
+                        source: "go-next-symbolic"
+                        implicitWidth: Kirigami.Units.iconSizes.small
+                        implicitHeight: Kirigami.Units.iconSizes.small
+                    }
+                }
+            }
+
+            // The last closed bills and the open one. With a mouse a bar opens
+            // its transactions; on phones it is just a picture.
             BillsChart {
                 id: billsChart
                 Layout.fillWidth: true
                 visible: billChart.closedCount > 0
-                selectable: UI.Platform.isPhone
+                interactive: !UI.Platform.isPhone
+                emphasizeLast: UI.Platform.isPhone
                 // Five bars on phones, as thick as six were.
                 barShare: UI.Platform.isPhone ? 0.65 : 0
                 model: BillChartModel {
@@ -357,33 +408,10 @@ Kirigami.ScrollablePage {
                     // Phones: five bars (four closed bills and the open one);
                     // seven left the bars thin and the sides too wide.
                     months: UI.Platform.isPhone ? 4 : 6
-                    // Start on the newest bar (the open bill); keep the pick
-                    // when a sync reloads the same bills.
-                    onReloaded: {
-                        page.billChartRevision++;
-                        if (billsChart.selectedIndex < 0 || billsChart.selectedIndex >= count) {
-                            billsChart.selectedIndex = count - 1;
-                        }
-                    }
+                    onReloaded: page.billChartRevision++
                 }
                 onBillClicked: bill => page.openBill(bill.billId, bill.isOpen ? i18nc("@title page of the open card bill", "Open Bill") : bill.title)
             }
-
-            // Phones: the bill picked on the chart, and the way into it.
-            BillRow {
-                readonly property var bill: page.selectedBill
-
-                visible: billsChart.visible && billsChart.selectable && bill !== null
-                // Tinted like a pressed row: it belongs to the picked bar.
-                highlighted: true
-                title: bill ? (bill.isOpen ? i18n("Open bill") : bill.title) : ""
-                subtitle: bill ? i18nc("@label a bill's due date", "Due %1", bill.dueLabel) : ""
-                amount: bill ? bill.total : 0
-                change: bill ? bill.change : null
-                chevron: true
-                onClicked: page.openBill(bill.billId, bill.isOpen ? i18nc("@title page of the open card bill", "Open Bill") : bill.title)
-            }
-
             Repeater {
                 model: BillsModel {
                     id: bills
