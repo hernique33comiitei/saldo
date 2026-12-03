@@ -346,9 +346,14 @@ i18n: translate the new sync error messages
 ## Issues
 
 - **Future work lives in GitHub issues of this repo**: one issue per task with its implementation
-  plan, grouped in milestones, and the pinned roadmap issue (#17, `[ROADMAP] - Ordem das próximas
-  tarefas`) with the order. Take the next task from the roadmap; new ideas and bugs found on the
-  way become issues of their own (and a line in the roadmap), not notes left in a chat or a file.
+  plan, grouped in milestones, and a roadmap issue with the order. Take the next task from the
+  roadmap; new ideas and bugs found on the way become issues of their own (and a line in the
+  roadmap), not notes left in a chat or a file.
+- **One roadmap at a time, always pinned.** The open `[ROADMAP] - …` issue (now #17) is pinned
+  (`gh issue pin N`) as soon as it is created. When every item in it is closed, close it and unpin
+  it (`gh issue unpin N`: GitHub keeps a closed issue pinned); the next plan gets a new roadmap,
+  pinned in its place. Find the current one with `gh issue list --state open --search
+  "[ROADMAP] in:title"`.
 - **Milestones group issues by subject**, an area of the app or a theme ("Cartões", "Extrato",
   "Visão geral", "Planejamento", "Relatórios e exportação", "Privacidade"), never by order or
   phase ("Parte 3", "Fase 1", "v0.2"): the order lives in the roadmap, and a subject outlives any
