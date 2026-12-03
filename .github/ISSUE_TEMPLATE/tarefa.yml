@@ -1,5 +1,6 @@
 name: Tarefa
 description: Um trabalho planejado no Saldo, com o plano de como fazer (para quem desenvolve).
+title: "[FEAT] - "
 labels: [tarefa]
 body:
   - type: markdown
@@ -8,6 +9,11 @@ body:
         **Esta página é pública.** Nada de dados reais: saldos, valores, nomes de lojas ou pessoas
         das suas contas, CPF/CNPJ, números de conta, IDs de item, Client ID/Secret ou prints com
         dados reais. Use os números da demo (`saldo --demo`) ou inventados.
+
+        Título: `[TIPO] - resumo`. Troque `FEAT` pelo tipo certo: `FEAT`, `BUG`, `UI`, `WIDGET`,
+        `DEMO`, `I18N`, `DOCS`, `TEST`, `CI`, `PACKAGING`, `REFACTOR` ou `CHORE` (a lista com o que
+        cada um quer dizer está no `CLAUDE.md`). Escolha o milestone pelo assunto (Cartões,
+        Extrato, Planejamento…).
   - type: textarea
     id: context
     attributes:

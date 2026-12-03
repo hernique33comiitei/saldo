@@ -1,5 +1,6 @@
 name: Ideia
 description: Uma tela, um gráfico ou algo que faria o Saldo mais útil.
+title: "[FEAT] - "
 labels: [enhancement]
 body:
   - type: textarea

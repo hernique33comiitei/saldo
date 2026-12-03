@@ -1,5 +1,6 @@
 name: Problema
 description: Algo não funciona ou mostra um valor errado.
+title: "[BUG] - "
 labels: [bug]
 body:
   - type: markdown

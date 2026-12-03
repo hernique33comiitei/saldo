@@ -346,9 +346,23 @@ i18n: translate the new sync error messages
 ## Issues
 
 - **Future work lives in GitHub issues of this repo**: one issue per task with its implementation
-  plan, one milestone per part of the plan ("Parte 3: Visão geral e extrato"…), and the pinned
-  roadmap issue (#17, "Roteiro") with the order. Take the next task from the roadmap; new ideas and
-  bugs found on the way become issues of their own, not notes left in a chat or a file.
+  plan, grouped in milestones, and the pinned roadmap issue (#17, `[ROADMAP] - Ordem das próximas
+  tarefas`) with the order. Take the next task from the roadmap; new ideas and bugs found on the
+  way become issues of their own (and a line in the roadmap), not notes left in a chat or a file.
+- **Milestones group issues by subject**, an area of the app or a theme ("Cartões", "Extrato",
+  "Visão geral", "Planejamento", "Relatórios e exportação", "Privacidade"), never by order or
+  phase ("Parte 3", "Fase 1", "v0.2"): the order lives in the roadmap, and a subject outlives any
+  plan. Put a new issue in the subject that fits; create a milestone only for a subject none
+  covers, named by it, with a one-line description.
+- **Titles: `[TYPE] - summary`**, e.g. `[FEAT] - Orçamento por categoria`. The summary in
+  Brazilian Portuguese, starting with a capital letter, no trailing period, no area prefix
+  ("Extrato: …"; the milestone says it). The types are the commit types in capitals, with `BUG`
+  for `fix`, plus `DEMO` and `ROADMAP`:
+  - `FEAT` something new for the user · `BUG` something broken or a wrong value · `UI` look and
+    layout, no new behavior · `WIDGET` the Plasma widget · `DEMO` the demo data · `I18N`
+    translations · `DOCS` README, CLAUDE.md, the setup guide's texts · `TEST` tests and test
+    tools · `CI` workflows · `PACKAGING` spec, debian, metainfo, APK · `REFACTOR` code with no
+    visible change · `CHORE` cleanup, dependencies · `ROADMAP` the pinned roadmap only.
 - **Issues are public: no sensitive data in them**, not in the title, body, comments or pictures.
   Never real balances or amounts, names of merchants or people from the user's accounts, CPF/CNPJ,
   account numbers, Pluggy item IDs, Client ID/Secret, API keys, or logs and screenshots with real
@@ -360,9 +374,9 @@ i18n: translate the new sync error messages
   `.github/ISSUE_TEMPLATE/`, so write the body as the form would: each field as a `### <label>`
   section, in the form's order, and the label the form adds. Planned work: `tarefa.yml` (Contexto,
   O que fazer, Como fazer, Fora do escopo, Critérios de aceite, Como testar, Onde, Prioridade, Depende
-  de), `--label tarefa` and `--milestone "Parte N: …"`. Bugs: `problema.yml`, `--label bug`. Ideas:
-  `ideia.yml`, `--label enhancement`. For example: `gh issue create --title "…" --label tarefa
-  --milestone "Parte 3: Visão geral e extrato" --body-file body.md`.
+  de), `--label tarefa` and a milestone. Bugs: `problema.yml`, `--label bug`. Ideas: `ideia.yml`,
+  `--label enhancement`. For example: `gh issue create --title "[FEAT] - Orçamento por categoria"
+  --label tarefa --milestone "Planejamento" --body-file body.md`.
 - The commit that finishes a task ends its body with `Closes #N` (GitHub closes the issue when it
   reaches `main`); then tick it in the roadmap.
 - Only the personal account (`gh auth status`: hernique33comiitei).
