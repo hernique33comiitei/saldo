@@ -162,6 +162,45 @@ Kirigami.ScrollablePage {
         }
 
         Section {
+            title: "UI.Badge: next to a row's text (an installment) · a long text elides first"
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+                QQC2.Label {
+                    text: "Notebook Loja Tech"
+                    font.weight: Font.DemiBold
+                }
+                UI.Badge {
+                    text: "3/10"
+                }
+                UI.Badge {
+                    text: "12/12"
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
+                    Layout.maximumWidth: Math.ceil(implicitWidth)
+                    Layout.horizontalStretchFactor: 1000
+                    text: "Geladeira frost free duplex inox da loja de eletrodomésticos do centro"
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+                }
+                UI.Badge {
+                    text: "10/12"
+                }
+                Item {
+                    Layout.fillWidth: true
+                    Layout.horizontalStretchFactor: 1
+                }
+            }
+        }
+
+        Section {
             title: "UI.IconBadge: highlight · positive · neutral · negative · disabled"
             Flow {
                 Layout.fillWidth: true

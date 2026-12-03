@@ -230,6 +230,12 @@ RefreshablePage {
         }
     }
 
+    // A purchase's installment, after its description.
+    Component {
+        id: installmentBadgeComponent
+        UI.Badge {}
+    }
+
     Component {
         id: desktopRow
         UI.ListRow {
@@ -250,6 +256,7 @@ RefreshablePage {
                 pending: delegate.model.pending
                 internal: delegate.model.internal
                 showAccount: page.accountId.length === 0
+                installmentBadge: installmentBadgeComponent
             }
         }
     }
@@ -279,12 +286,30 @@ RefreshablePage {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    QQC2.Label {
+                    // The installment badge follows the description's text
+                    // (the description's sizes: see TransactionContent).
+                    RowLayout {
                         Layout.fillWidth: true
-                        text: row.model.description
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
+                        spacing: Kirigami.Units.smallSpacing
+                        QQC2.Label {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 0
+                            Layout.maximumWidth: Math.ceil(implicitWidth)
+                            Layout.horizontalStretchFactor: 1000
+                            text: row.model.description
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                        }
+                        UI.Badge {
+                            visible: row.model.installment.length > 0
+                            text: row.model.installment
+                            accessibleName: i18n("installment %1", row.model.installment)
+                        }
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.horizontalStretchFactor: 1
+                        }
                     }
                     QQC2.Label {
                         Layout.fillWidth: true
@@ -312,9 +337,7 @@ RefreshablePage {
                     QQC2.Label {
                         Layout.alignment: Qt.AlignRight
                         visible: text.length > 0
-                        text: row.model.pending ? i18n("pending")
-                            : row.model.installment.length > 0 ? i18n("installment %1", row.model.installment)
-                            : ""
+                        text: row.model.pending ? i18n("pending") : ""
                         font: Kirigami.Theme.smallFont
                         opacity: 0.7
                     }

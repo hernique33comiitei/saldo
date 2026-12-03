@@ -6,6 +6,7 @@ set(SALDO_UI_QML_FILES
     Platform.qml
     Card.qml
     IconBadge.qml
+    Badge.qml
     Chip.qml
     TabBar.qml
     DrawerItem.qml

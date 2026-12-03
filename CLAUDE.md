@@ -182,6 +182,12 @@ app (not the widget) also targets Android.
   from the card's/page's width (never from the content's own implicit width, which would feed
   back), or use a `Flow`; labels take `fillWidth` and wrap or elide; long IDs use
   `Text.WrapAnywhere`; no fixed `Layout.minimumWidth` on fields. Check every page at 365 px.
+  Text followed by something that must stay right after it (a description and its installment
+  badge): the label gets `fillWidth`, `preferredWidth: 0`, `maximumWidth:
+  Math.ceil(implicitWidth)` and `horizontalStretchFactor: 1000`, then the badge, then a filler
+  `Item` (stretch 1). Layouts round widths down: at its plain `implicitWidth` the label came out a
+  fraction of a pixel short and elided with room to spare; a label without `fillWidth` never
+  shrank and pushed the row past the window; preferred 0 keeps a long text from widening the page.
 - **Phones** (`Kirigami.Settings.isMobile`: Android; the desktop never changes with these): the
   five sections are tabs at the bottom (`UI.TabBar` in `Main.qml`, labels of about 8
   characters, `@title:tab` contexts: "Resumo", "Extrato", "Investir"), and the drawer keeps only
@@ -250,7 +256,9 @@ from it (enforced, see Rule).
     InCard: a row among a card's content, text in line with the card's title and only the pressed
     tint reaching into the card's padding; on phones 1.5 × `largeSpacing` around the text and the
     style's background insets cleared (see Phone gotchas); pages set no paddings, insets or
-    margins of their own on rows), `PageTitle`, `IconBadge`, `Chip`, `TabBar`,
+    margins of their own on rows), `PageTitle`, `IconBadge`, `Badge` (a few characters in a tinted
+    pill after a row's text: an installment "3/10"; `TransactionContent`, in the core, takes it
+    as `installmentBadge`, and the widget passes its own in Plasma's look), `Chip`, `TabBar`,
     `DrawerItem`, `FormLayout`.
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,

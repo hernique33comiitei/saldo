@@ -20,6 +20,29 @@ PlasmaExtras.Representation {
 
     collapseMarginsHint: true
 
+    // A purchase's installment ("3/10") after its description (TransactionContent):
+    // the app's badge, in Plasma's look.
+    Component {
+        id: installmentBadgeComponent
+        Rectangle {
+            property alias text: badgeLabel.text
+            property string accessibleName
+            implicitWidth: badgeLabel.implicitWidth + Kirigami.Units.smallSpacing * 3
+            implicitHeight: badgeLabel.implicitHeight + Kirigami.Units.smallSpacing
+            radius: height / 2
+            color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
+            Accessible.role: Accessible.StaticText
+            Accessible.name: accessibleName
+            PlasmaComponents3.Label {
+                id: badgeLabel
+                anchors.centerIn: parent
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.85
+                font.features: { "tnum": 1 }
+                Accessible.ignored: true
+            }
+        }
+    }
+
     header: PlasmaExtras.PlasmoidHeading {
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.smallSpacing
@@ -404,6 +427,7 @@ PlasmaExtras.Representation {
                                 currency: txDelegate.model.currency
                                 pending: txDelegate.model.pending
                                 internal: txDelegate.model.internal
+                                installmentBadge: installmentBadgeComponent
                             }
                         }
 
