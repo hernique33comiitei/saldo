@@ -259,6 +259,11 @@ private Q_SLOTS:
         QCOMPARE(Categories::iconName(u"Credit card payment"_s), u"view-financial-account-credit-card-symbolic"_s);
         QCOMPARE(Categories::iconName(QString()), u"tag-symbolic"_s);
         QCOMPARE(Categories::displayName(QString(), QString()).isEmpty(), false);
+
+        // Sorted without accents or case, the same on every platform.
+        QVERIFY(Categories::sortKey(u"Água"_s) < Categories::sortKey(u"Banco"_s));
+        QVERIFY(Categories::sortKey(u"educação"_s) < Categories::sortKey(u"Energia"_s));
+        QCOMPARE(Categories::sortKey(u"Saúde"_s), Categories::sortKey(u"SAUDE"_s));
     }
 
     void itemIdValidation()

@@ -74,3 +74,16 @@ QString Categories::displayName(const QString &description, const QString &trans
     }
     return description;
 }
+
+QString Categories::sortKey(const QString &name)
+{
+    const QString decomposed = name.normalized(QString::NormalizationForm_D);
+    QString key;
+    key.reserve(decomposed.size());
+    for (const QChar c : decomposed) {
+        if (c.category() != QChar::Mark_NonSpacing) {
+            key.append(c);
+        }
+    }
+    return key.toCaseFolded();
+}

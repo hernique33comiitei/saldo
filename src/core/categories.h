@@ -15,4 +15,9 @@ SALDOCORE_EXPORT QString iconName(const QString &category);
 // language is Portuguese, the English description otherwise.
 SALDOCORE_EXPORT QString displayName(const QString &description, const QString &translated);
 
+// Key to sort names by: no accents, case folded ("Água" before "Banco").
+// Not QCollator: Qt for Android has no ICU, and its POSIX collation knows
+// only the C locale (code point order, "Água" after "Z") and warns.
+SALDOCORE_EXPORT QString sortKey(const QString &name);
+
 }

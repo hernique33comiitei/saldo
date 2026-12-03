@@ -8,7 +8,6 @@
 
 #include <KLocalizedString>
 
-#include <QCollator>
 #include <QSqlQuery>
 
 #include <algorithm>
@@ -343,9 +342,11 @@ void TransactionsModel::computeTotals()
                                {u"text"_s, Categories::displayName(category, q.value(1).toString())},
                                {u"icon"_s, Categories::iconName(category)}});
         }
-        const QCollator collator(MoneyFormat::uiLocale());
-        std::sort(categories.begin(), categories.end(), [&collator](const QVariantMap &a, const QVariantMap &b) {
-            return collator.compare(a.value(u"text"_s).toString(), b.value(u"text"_s).toString()) < 0;
+        std::sort(categories.begin(), categories.end(), [](const QVariantMap &a, const QVariantMap &b) {
+            const QString textA = a.value(u"text"_s).toString();
+            const QString textB = b.value(u"text"_s).toString();
+            const int order = Categories::sortKey(textA).compare(Categories::sortKey(textB));
+            return order != 0 ? order < 0 : textA < textB;
         });
         for (const QVariantMap &category : std::as_const(categories)) {
             m_categories.append(category);
