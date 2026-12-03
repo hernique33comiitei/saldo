@@ -149,6 +149,14 @@ Filter buildFilter(const QString &accountId, const QString &bill, const QString 
             clauses << u"t.bill_id = ?"_s;
             values << bill;
         }
+    } else {
+        // A card's installments to come are dated in the months they fall on:
+        // they only show under their card's "future installments".
+        const CardBillFilter future = allFutureInstallmentsFilter(accountId);
+        if (future.where != "0"_L1) {
+            clauses << u"NOT "_s + future.where;
+            values << future.values;
+        }
     }
     if (!search.trimmed().isEmpty()) {
         const QString like = u"%"_s + search.trimmed() + u"%"_s;

@@ -86,7 +86,9 @@ app (not the widget) also targets Android.
   `openBillFilter()`/`futureInstallmentsFilter()` feed `TransactionsModel.bill` ("open", "future"
   or a bill id: `t.bill_id`, whose non-internal rows add up to the bill's total in real data), and
   `futureInstallmentsByBill()` puts installment N of a purchase whose installment K is open on the
-  bill N − K months after the open one.
+  bill N − K months after the open one. The statement (any account, any month, the widget's list)
+  leaves future installments out (`allFutureInstallmentsFilter()`): dated months ahead, they sat at
+  the top of "All months" and counted in its totals; they show only under their card.
 - **Card page:** `BillChartModel` (the last 6 closed bills, oldest first, then the open one; each
   bar in `closed` or `open`, stacked, so the open one gets its own color) drawn by `BillsChart`;
   a bar or a bill row opens that bill's transactions. Phones: 4 closed + the open one, bars at

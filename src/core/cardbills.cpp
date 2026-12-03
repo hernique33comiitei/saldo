@@ -180,6 +180,31 @@ CardBillFilter futureInstallmentsFilter(const QString &accountId, const QDate &c
     return {rule.rows + u" AND "_s + laterInstallmentSql(rule.inner), rule.rowValues + rule.innerValues};
 }
 
+CardBillFilter allFutureInstallmentsFilter(const QString &accountId)
+{
+    QSqlQuery q(Database::connection());
+    q.prepare(u"SELECT id, close_date FROM accounts WHERE type = 'CREDIT' AND (COALESCE(?, '') = '' OR id = ?)"_s);
+    q.addBindValue(accountId);
+    q.addBindValue(accountId);
+    QStringList clauses;
+    QVariantList values;
+    if (q.exec()) {
+        while (q.next()) {
+            const CardBillFilter card = futureInstallmentsFilter(q.value(0).toString(), QDate::fromString(q.value(1).toString(), Qt::ISODate));
+            if (card.where != "0"_L1) {
+                clauses << u"("_s + card.where + u")"_s;
+                values << card.values;
+            }
+        }
+    }
+    if (clauses.isEmpty()) {
+        return {u"0"_s, {}};
+    }
+    // A NULL inside (a row with no installment numbers) must not hide the row
+    // when the caller negates the condition.
+    return {u"COALESCE("_s + clauses.join(u" OR "_s) + u", 0)"_s, values};
+}
+
 QList<FutureBill> futureInstallmentsByBill(const QString &accountId, const QDate &creditCloseDate, const QDate &openDue)
 {
     QList<FutureBill> bills;

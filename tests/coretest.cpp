@@ -809,6 +809,23 @@ private Q_SLOTS:
         QCOMPARE(transactions.count(), 1);
         QCOMPARE(transactions.get(0).value(u"transactionId"_s).toString(), magalu + u"-7"_s);
 
+        // The statement (the card's, or all accounts') leaves the installments
+        // to come out: dated months ahead, they sat at its top and counted in
+        // its totals.
+        for (const QString &account : {card.id, QString()}) {
+            transactions.setBill(QString());
+            transactions.setAccountId(account);
+            transactions.reload();
+            QStringList ids;
+            for (int i = 0; i < transactions.count(); ++i) {
+                ids << transactions.get(i).value(u"transactionId"_s).toString();
+            }
+            ids.sort();
+            QCOMPARE(ids, QStringList({magalu + u"-7"_s, magalu + u"-8"_s, other + u"-9"_s}));
+            QCOMPARE(transactions.totalExpense(), 2 * 178.46 + 50);
+        }
+        transactions.setAccountId(card.id);
+
         // The window goes by Pluggy's date: the installments it dates on the
         // purchase day survive a sync that does not reach that far back...
         QVERIFY(Database::replaceTransactions(card.id, today.addDays(-30), {}));
