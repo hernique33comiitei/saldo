@@ -145,6 +145,11 @@ void ensureSchema(QSqlDatabase db)
     execText(db, u"PRAGMA journal_mode=WAL"_s);
     execText(db, u"PRAGMA synchronous=NORMAL"_s);
     execText(db, u"PRAGMA busy_timeout=5000"_s);
+    // Temporary files (a statement journal past 64 KiB, sorts) in memory: Qt's
+    // SQLite looks for a temp directory in /var/tmp, /usr/tmp and /tmp, which
+    // an Android app cannot write, so dropping a large table inside a
+    // transaction failed with "disk I/O error" and the cache was never rebuilt.
+    execText(db, u"PRAGMA temp_store=MEMORY"_s);
 
     // Take the write lock before looking: the app and the widget may open the
     // file at the same moment, and their checks/rebuilds must not interleave.

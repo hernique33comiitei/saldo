@@ -1066,6 +1066,18 @@ private Q_SLOTS:
         QVERIFY(Database::replaceTransactions(u"some-account"_s, QDate(), {t}));
     }
 
+    // Temporary files stay in memory (2 = MEMORY): on Android the temp
+    // directories SQLite looks for cannot be written, and rebuilding a large
+    // cache failed with "disk I/O error".
+    void keepsTemporaryFilesInMemory()
+    {
+        Database::closeThreadConnection();
+        QSqlQuery q(Database::connection());
+        QVERIFY(q.exec(u"PRAGMA temp_store"_s));
+        QVERIFY(q.next());
+        QCOMPARE(q.value(0).toInt(), 2);
+    }
+
     void accountsModelFilter()
     {
         QVERIFY(Database::clearAll());

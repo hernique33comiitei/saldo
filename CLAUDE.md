@@ -148,7 +148,10 @@ app (not the widget) also targets Android.
   Why: on the 2026-11-22 upgrade an old plasmashell recreated v1 tables while the app stamped
   version 2, every transaction insert failed, and the app showed zero income/expenses. Failed
   cache writes now surface as sync errors. After installing a schema change, restart plasmashell
-  (`./install.sh --restart-plasma`).
+  (`./install.sh --restart-plasma`). Every connection keeps SQLite's temporary files in memory
+  (`temp_store=MEMORY`): Qt's SQLite looks for `/var/tmp`, `/usr/tmp`, `/tmp`, which an Android
+  app cannot write, and dropping a large table in the rebuild's transaction spilled its statement
+  journal there and failed with "disk I/O error" on every start (#19).
 - **One Meu Pluggy item per bank.** The authorization page ("Selecione a conta") shares a single
   bank, so each bank is its own item (max 5), and Pluggy names every one "MeuPluggy". Always show
   a connection through `Config::displayItemName()` (user-given name → connector name → the bank
