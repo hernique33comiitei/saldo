@@ -249,8 +249,8 @@ from it (enforced, see Rule).
     `ItemDelegate`; `variant` List: a list's delegate, on phones with the page's side margins;
     InCard: a row among a card's content, text in line with the card's title and only the pressed
     tint reaching into the card's padding; on phones 1.5 × `largeSpacing` around the text and the
-    style's 4 px background insets cleared, or the tint sat 4 px from the text; pages set no
-    paddings, insets or margins of their own on rows), `PageTitle`, `IconBadge`, `Chip`, `TabBar`,
+    style's background insets cleared (see Phone gotchas); pages set no paddings, insets or
+    margins of their own on rows), `PageTitle`, `IconBadge`, `Chip`, `TabBar`,
     `DrawerItem`, `FormLayout`.
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,
@@ -266,6 +266,11 @@ from it (enforced, see Rule).
 - **Phone gotchas met** (each fixed in the component, keep them):
   - A KDE style sets some paddings side by side (`leftPadding`…), which win over `padding`: set
     each side (TextArea, PasswordField).
+  - The style also insets a control's background inside it (an `ItemDelegate`'s by 4 px on each
+    side), so a background of our own ends short of what the padding says: with an 8 px padding,
+    `ListRow`'s pressed tint sat 4 px from the text and still looked cramped. Clear the insets
+    where the background must reach the padding's edge (`ListRow` InCard). A screenshot does not
+    tell padding from inset: log the real values on the phone (`console.warn`, `phone-test.sh log`).
   - Visual objects created on a Popup (not an item) warn "not placed in the graphics scene":
     create them on an item (`popup.contentItem.parent`, `drawer.contentItem`).
   - Bottom sheets (`SheetStyle`, for `Sheet`, `ConfirmSheet`): Breeze's gridUnit dialog margin
