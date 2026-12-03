@@ -25,7 +25,8 @@ RefreshablePage {
             displayHint: page.phone ? Kirigami.DisplayHint.IconOnly : Kirigami.DisplayHint.NoPreference
             enabled: Credentials.configured && !SyncManager.running
             onTriggered: SyncManager.sync()
-        }
+        },
+        PrivacyAction {}
     ]
 
     header: UI.SummaryHeader {

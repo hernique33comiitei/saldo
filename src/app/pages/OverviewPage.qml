@@ -36,12 +36,7 @@ RefreshablePage {
             enabled: Credentials.configured && !SyncManager.running
             onTriggered: SyncManager.sync()
         },
-        Kirigami.Action {
-            text: Config.privacyMode ? i18n("Show Values") : i18n("Hide Values")
-            icon.name: Config.privacyMode ? "view-visible" : "view-hidden"
-            shortcut: Kirigami.Settings.isMobile ? "" : "Ctrl+H"
-            onTriggered: Config.privacyMode = !Config.privacyMode
-        }
+        PrivacyAction {}
     ]
 
     header: SyncBanner {}

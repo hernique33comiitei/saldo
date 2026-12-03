@@ -21,6 +21,8 @@ RefreshablePage {
     property string category: ""
     // Open beside the overview (Main.openStatement): a Close action.
     property bool beside: false
+    // In its own column beside the overview, which has Refresh and the eye.
+    readonly property bool sideColumn: beside && applicationWindow().pageStack.columnView.columnResizeMode === Kirigami.ColumnView.DynamicColumns
     // Phones: filters as chips, totals as tiles, rows with round icons.
     readonly property bool phone: Kirigami.Settings.isMobile
 
@@ -35,12 +37,16 @@ RefreshablePage {
             // No shortcuts on phones: a menu showed them over the text ("Ctrl+H").
             shortcut: Kirigami.Settings.isMobile ? "" : StandardKey.Refresh
             displayHint: page.phone ? Kirigami.DisplayHint.IconOnly : Kirigami.DisplayHint.NoPreference
+            visible: !page.sideColumn
             enabled: Credentials.configured && !SyncManager.running
             onTriggered: SyncManager.sync()
         },
+        PrivacyAction {
+            visible: !page.sideColumn
+        },
         Kirigami.Action {
             // In its own column only; covering the overview, Back does it.
-            visible: page.beside && applicationWindow().pageStack.columnView.columnResizeMode === Kirigami.ColumnView.DynamicColumns
+            visible: page.sideColumn
             text: i18nc("@action:button close the statement opened beside the overview", "Close")
             icon.name: "window-close-symbolic"
             onTriggered: applicationWindow().pageStack.pop()

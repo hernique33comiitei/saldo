@@ -240,6 +240,10 @@ app (not the widget) also targets Android.
   initials avatars for authors and opens the license in a sheet glued to the top. Ours has no
   avatars and no "Libraries in use" card, and shows the license in a `UI.Sheet`, centered on the desktop
   (`maximumWidth` set, or the unwrapped text stretches it to the window), a bottom sheet on phones.
+- **Hiding values:** every page with amounts has the eye in its header (`PrivacyAction`, Ctrl+H on
+  the desktop, after Refresh). Each page has its own copy: Qt hands a shortcut shared by several
+  actions to one of them per press, and they all toggle `Config.privacyMode`. Amounts go through
+  `MoneyLabel` or `Config.privacyMode ? Money.masked : Money.format(…)`.
 - **Widget status:** `Plasmoid.status` is `NeedsAttentionStatus` only for what the user must fix
   (`FinanceSummary.actionNeeded`: a connection to reconnect, an expired authorization;
   `SyncManager.actionNeeded`: rejected credentials, an item not found, the local cache), because
@@ -325,8 +329,12 @@ from it (enforced, see Rule).
   - Buttons Kirigami draws itself (page headers' actions, back and overflow, the drawer's ☰) get
     the round pressed state from `UI.PhoneChrome` (in `Main.qml`), again after every page change:
     headers are built per page, their buttons late.
+  - `PageTitle` takes the header row's width minus the other items, the actions counted at their
+    implicit width: Kirigami's `ActionToolBar` asks for a preferred width of 0 (minimum: the ⋮
+    button), so a long title ("Mastercard Platinum") took the room and sent the card page's two
+    icons to the overflow menu.
 - **App compositions** that know the data (`BalanceHero`, `StatCard`, `PhoneDrawerContent`,
-  `PhoneCardRow`, `BillRow`, `MonthInsights`, `ChangeLabel`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
+  `PhoneCardRow`, `BillRow`, `MonthInsights`, `ChangeLabel`, `PrivacyAction`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
   built from `UI.*`: the design system never imports the app's data.
 - **Catalog** (the Storybook): `pages/GalleryPage.qml`, `saldo --demo --page gallery` (phone:
   `tools/phone-test.sh run --demo --page gallery`). Every component in its states; the

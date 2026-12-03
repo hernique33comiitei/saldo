@@ -125,7 +125,8 @@ Kirigami.ScrollablePage {
                 accountId: page.accountId,
                 title: page.card.name
             })
-        }
+        },
+        PrivacyAction {}
     ]
 
     ColumnLayout {

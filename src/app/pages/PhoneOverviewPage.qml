@@ -29,18 +29,13 @@ RefreshablePage {
 
     actions: [
         Kirigami.Action {
-            text: Config.privacyMode ? i18n("Show Values") : i18n("Hide Values")
-            icon.name: Config.privacyMode ? "view-visible" : "view-hidden"
-            displayHint: Kirigami.DisplayHint.IconOnly
-            onTriggered: Config.privacyMode = !Config.privacyMode
-        },
-        Kirigami.Action {
             text: i18n("Refresh")
             icon.name: "view-refresh"
             displayHint: Kirigami.DisplayHint.IconOnly
             enabled: Credentials.configured && !SyncManager.running
             onTriggered: SyncManager.sync()
-        }
+        },
+        PrivacyAction {}
     ]
 
     header: SyncBanner {}
