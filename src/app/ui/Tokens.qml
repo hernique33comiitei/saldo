@@ -27,6 +27,7 @@ QtObject {
     readonly property real tintIconIdle: 0.75   // a tab's icon when not current
     readonly property real tintSwitchOff: 0.25  // a switch's track when off
     readonly property real tintScrim: 0.4       // the dark layer behind a sheet
+    readonly property real tintInverse: 0.88    // a toast: the text color over the page, its text in the page's color
     // Bars of a chart, the highlight color over the background.
     readonly property real tintChartPending: 0.45     // a bar still growing (the open bill)
     readonly property real tintChartMuted: 0.5        // the bars behind an emphasized one
@@ -61,6 +62,12 @@ QtObject {
     readonly property real focusBorder: 2
     readonly property real sheetHandleWidth: Kirigami.Units.gridUnit * 2
     readonly property real sheetHandleHeight: 4
+    readonly property real toastMinHeight: Kirigami.Units.gridUnit * 2.75
+    readonly property real toastMaxWidth: Kirigami.Units.gridUnit * 30
+
+    // How long a toast stays up, in ms: good news, then errors and hints.
+    readonly property int toastShort: 4000
+    readonly property int toastLong: 10000
 
     // The app icon's green, darkened for white text at 4.5:1 or more
     // (#17845a 4.7:1; the icon's own #1b9e6b gave 3.4:1). BalanceHero only.

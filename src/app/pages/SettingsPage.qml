@@ -522,7 +522,7 @@ Kirigami.ScrollablePage {
                         currentIndex: Math.max(0, codes.indexOf(Config.language))
                         onActivated: {
                             Config.language = codes[currentIndex];
-                            applicationWindow().showPassiveNotification(i18n("Restart Saldo to apply the language change."), "long");
+                            applicationWindow().toast.show(i18n("Restart Saldo to apply the language change."), UI.Toast.Information);
                         }
                     }
                 }
@@ -609,7 +609,11 @@ Kirigami.ScrollablePage {
         nameFilters: [i18nc("file type filter; keep (*.zip)", "ZIP files (*.zip)")]
         onAccepted: {
             const error = PluggyExport.save(selectedFile);
-            applicationWindow().showPassiveNotification(error.length > 0 ? error : i18n("Pluggy data exported."), "long");
+            if (error.length > 0) {
+                applicationWindow().toast.show(error, UI.Toast.Error);
+            } else {
+                applicationWindow().toast.show(i18n("Pluggy data exported."), UI.Toast.Positive);
+            }
         }
     }
 }

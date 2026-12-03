@@ -102,6 +102,13 @@ Kirigami.ApplicationWindow {
         window: root
     }
 
+    // Short messages from any page: applicationWindow().toast.show(…).
+    property alias toast: appToast
+    UI.Toast {
+        id: appToast
+        window: root
+    }
+
     Connections {
         target: Credentials
         function onConfiguredChanged() {

@@ -47,7 +47,7 @@ Kirigami.ScrollablePage {
         spacing: Kirigami.Units.gridUnit
 
         Section {
-            title: "Interactive (first, for adb taps): UI.Sheet · UI.ConfirmSheet · UI.Select"
+            title: "Interactive (first, for adb taps): UI.Sheet · UI.ConfirmSheet · UI.Toast · UI.Select"
             Flow {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
@@ -58,6 +58,22 @@ Kirigami.ScrollablePage {
                 UI.Button {
                     text: "Open confirmation"
                     onClicked: sampleConfirm.open()
+                }
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+                UI.Button {
+                    text: "Toast"
+                    onClicked: applicationWindow().toast.show("Pluggy data exported.", UI.Toast.Positive)
+                }
+                UI.Button {
+                    text: "Error toast"
+                    onClicked: applicationWindow().toast.show("Could not write the file: the folder is read-only.", UI.Toast.Error)
+                }
+                UI.Button {
+                    text: "Long toast"
+                    onClicked: applicationWindow().toast.show("Restart Saldo to apply the language change.", UI.Toast.Information)
                 }
             }
             UI.Select {

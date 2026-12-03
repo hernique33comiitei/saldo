@@ -19,6 +19,8 @@ wrapped='(QQC2\.(Button|TextField|TextArea|ComboBox|Switch|SpinBox|ToolButton|Bu
 wrapped+='|Kirigami\.(Dialog|PromptDialog|PasswordField|SearchField|InlineMessage|PlaceholderMessage|AbstractCard|ListSectionHeader|FormLayout))\s*\{'
 # Literal looks: colors and radii come from UI.Tokens.
 literal='Kirigami\.ColorUtils\.tintWithAlpha|radius: *[0-9]|"#[0-9a-fA-F]{6}"'
+# Messages go through UI.Toast (applicationWindow().toast.show), never Kirigami's own.
+literal+='|showPassiveNotification'
 
 files=$(find src/app/pages src/app/components src/app/Main.qml -name '*.qml' | sort)
 found=$(grep -nE "$wrapped|$literal" $files || true)

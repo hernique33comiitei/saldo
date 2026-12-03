@@ -36,6 +36,7 @@ set(SALDO_UI_QML_FILES
     BusyIndicator.qml
     Sheet.qml
     ConfirmSheet.qml
+    Toast.qml
 )
 set_source_files_properties(Tokens.qml Platform.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 

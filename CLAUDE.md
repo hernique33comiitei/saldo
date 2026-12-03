@@ -253,7 +253,12 @@ from it (enforced, see Rule).
     `DrawerItem`, `FormLayout`.
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,
-    `BusyIndicator`. Feedback: `Banner`, `EmptyState`. Overlays: `Sheet`, `ConfirmSheet`.
+    `BusyIndicator`. Feedback: `Banner`, `EmptyState`, `Toast`. Overlays: `Sheet`, `ConfirmSheet`.
+  - `Toast`: one per window (`Main.qml`), pages call `applicationWindow().toast.show(text,
+    UI.Toast.Positive|Error|Information)` (good news 4 s, the others 10 s; one at a time). Desktop:
+    Kirigami's passive notification, but closed by the toast's own timer: Kirigami's only runs
+    while the pointer is not over it, and after the export's save dialog it stayed up until
+    clicked. Phones: above the tabs, in the inverse of the page's colors, tap to close.
   - Shared phone parts: `FieldBackground` (filled + hairline: a fill alone vanished on cards),
     `PillBackground`/`PillContent` (buttons), `RoundButtonBackground` (icon buttons),
     `SheetBackground` + `SheetStyle` (bottom sheets).
@@ -294,7 +299,7 @@ from it (enforced, see Rule).
 - **Rule:** pages and app components use `UI.*`, never create the controls the design system
   wraps (`QQC2.Button/TextField/ComboBox/Switch/SpinBox/ToolButton/ItemDelegate/Menu…`,
   `Kirigami.Dialog/PromptDialog/InlineMessage/PlaceholderMessage/AbstractCard/ListSectionHeader/
-  FormLayout…`), nor use literal looks. `tools/check-ui.sh` lists what bypasses it; the ctest
+  FormLayout…`), nor call `showPassiveNotification`, nor use literal looks. `tools/check-ui.sh` lists what bypasses it; the ctest
   `check-ui` runs it `--strict`, so the tests fail.
 - **Checking a change:** desktop screenshots of every page (light/dark, wide/narrow) against the
   previous commit built in a worktree, taken the same day (the demo data is dated from today: a
