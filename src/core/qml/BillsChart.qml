@@ -10,12 +10,21 @@ import "chartscale.js" as ChartScale
 // A card's last closed bills and then the open one, oldest to newest. `model`
 // is a BillChartModel. The open bill is lighter: it still grows until it
 // closes. Value axis on the left, each bill's month (its due date) under its
-// bar, the bill on hover; a click emits billClicked() with the bill's row.
+// bar. With a mouse: the bill on hover, a click emits billClicked() with the
+// bill's row. `selectable` (phones): a tap selects the bar (selectedIndex) and
+// the page shows that bill below the chart; a tooltip under a finger covered
+// the card and hid the bar itself.
 ColumnLayout {
     id: root
 
     property var model
     property real chartHeight: Kirigami.Units.gridUnit * 8
+    property bool selectable: false
+    property int selectedIndex: -1
+    // Share of its column each bar takes, centered over its month; 0: the
+    // bars fill their columns but for a largeSpacing gap. Phones show fewer
+    // bars, which would otherwise grow wide.
+    property real barShare: 0
 
     signal billClicked(var bill)
 
@@ -80,10 +89,34 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: root.chartHeight
 
+        // The axis labels' own font, from a label: Kirigami.Theme on a
+        // TextMetrics (not an item) gave Android's default font, narrower
+        // than the labels', and the values spilled into the card's padding.
+        QQC2.Label {
+            id: axisFont
+            visible: false
+            font: Kirigami.Theme.smallFont
+        }
         TextMetrics {
             id: widestValue
-            font: Kirigami.Theme.smallFont
+            font: axisFont.font
             text: root.axisText(root.axis.to)
+        }
+
+        // One column per bill: grid lines, months, hover and taps go by it.
+        Item {
+            id: columns
+            anchors {
+                left: parent.left
+                leftMargin: widestValue.width + Kirigami.Units.smallSpacing
+                right: parent.right
+                top: parent.top
+                topMargin: widestValue.height / 2
+                bottom: months.top
+                bottomMargin: Kirigami.Units.smallSpacing
+            }
+            // With barShare: the gap between bars, half of it on each side.
+            readonly property real gap: root.barShare > 0 ? width / Math.max(1, root.count) * (1 - root.barShare) : 0
         }
 
         // Grid lines and the value of each one.
@@ -92,12 +125,12 @@ ColumnLayout {
             delegate: Item {
                 id: tick
                 required property int index
-                readonly property real lineY: bars.y + bars.height * (1 - index / root.axis.intervals)
+                readonly property real lineY: columns.y + columns.height * (1 - index / root.axis.intervals)
 
                 Rectangle {
-                    x: bars.x
+                    x: columns.x
                     y: tick.lineY
-                    width: bars.width
+                    width: columns.width
                     height: 1
                     color: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
                 }
@@ -112,13 +145,14 @@ ColumnLayout {
             }
         }
 
-        // Hovered bill.
+        // Hovered bill, or the selected one.
         Rectangle {
-            visible: hover.index >= 0
-            x: bars.x + hover.index * hover.columnWidth
-            y: bars.y
+            readonly property int index: root.selectable ? root.selectedIndex : hover.index
+            visible: index >= 0 && index < root.count
+            x: columns.x + index * hover.columnWidth
+            y: columns.y
             width: hover.columnWidth
-            height: bars.height
+            height: columns.height
             radius: Kirigami.Units.smallSpacing
             color: Kirigami.Theme.highlightColor
             opacity: 0.15
@@ -127,13 +161,9 @@ ColumnLayout {
         Charts.BarChart {
             id: bars
             anchors {
-                left: parent.left
-                leftMargin: widestValue.width + Kirigami.Units.smallSpacing
-                right: parent.right
-                top: parent.top
-                topMargin: widestValue.height / 2
-                bottom: months.top
-                bottomMargin: Kirigami.Units.smallSpacing
+                fill: columns
+                leftMargin: columns.gap / 2
+                rightMargin: columns.gap / 2
             }
             // One of the two is 0 in every row: stacked, each bar shows the other.
             valueSources: [
@@ -146,7 +176,7 @@ ColumnLayout {
             yRange.from: root.axis.from
             yRange.to: root.axis.to
             yRange.automatic: false
-            spacing: Kirigami.Units.largeSpacing
+            spacing: root.barShare > 0 ? columns.gap : Kirigami.Units.largeSpacing
             radius: 2
         }
 
@@ -154,8 +184,8 @@ ColumnLayout {
         Row {
             id: months
             anchors {
-                left: bars.left
-                right: bars.right
+                left: columns.left
+                right: columns.right
                 bottom: parent.bottom
             }
             Repeater {
@@ -175,20 +205,24 @@ ColumnLayout {
         MouseArea {
             id: hover
 
-            readonly property real columnWidth: bars.width / Math.max(1, root.count)
+            readonly property real columnWidth: columns.width / Math.max(1, root.count)
             readonly property int index: (containsMouse || pressed) && root.count > 0
                                          ? Math.max(0, Math.min(root.count - 1, Math.floor(mouseX / columnWidth))) : -1
             readonly property var row: index >= 0 && root.model ? root.model.get(index) : null
 
-            anchors.fill: bars
-            // Phones: no hover, so the tip shows only while pressed. With
-            // hover, a finger that scrolled the page onto the chart left the
-            // tip up after it lifted.
-            hoverEnabled: !Kirigami.Settings.isMobile
+            anchors.fill: columns
+            // No hover when selecting: a finger that scrolled the page onto
+            // the chart left the hover (and its tip) up after it lifted.
+            hoverEnabled: !root.selectable
             cursorShape: Qt.PointingHandCursor
             onClicked: mouse => {
                 const column = Math.floor(mouse.x / columnWidth);
-                if (root.model && column >= 0 && column < root.count) {
+                if (!root.model || column < 0 || column >= root.count) {
+                    return;
+                }
+                if (root.selectable) {
+                    root.selectedIndex = column;
+                } else {
                     root.billClicked(root.model.get(column));
                 }
             }
@@ -196,7 +230,7 @@ ColumnLayout {
             // Own lines instead of `text`, and an explicit content size (see
             // CashflowChart: the Breeze style measured the first line only).
             QQC2.ToolTip {
-                visible: hover.row !== null
+                visible: !root.selectable && hover.row !== null
                 x: Math.max(0, Math.min(hover.width - width, (hover.index + 0.5) * hover.columnWidth - width / 2))
                 y: -height - Kirigami.Units.smallSpacing
                 contentWidth: tipLines.implicitWidth

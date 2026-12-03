@@ -688,8 +688,8 @@ msgid "Cards"
 msgstr "Cartões"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:124 src/app/Main.qml:197
-#: src/app/pages/CardDetailPage.qml:120 src/app/pages/CardDetailPage.qml:247
-#: src/app/pages/CardDetailPage.qml:342 src/app/pages/TransactionsPage.qml:20
+#: src/app/pages/CardDetailPage.qml:195 src/app/pages/CardDetailPage.qml:325
+#: src/app/pages/CardDetailPage.qml:416 src/app/pages/TransactionsPage.qml:20
 msgid "Transactions"
 msgstr "Transações"
 
@@ -724,7 +724,7 @@ msgstr "Adicione as credenciais e conexões do Meu Pluggy no app Saldo."
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:178
 #: src/app/components/NoDataMessage.qml:23 src/app/pages/AccountsPage.qml:120
-#: src/app/pages/SettingsPage.qml:484 src/app/pages/SetupPage.qml:544
+#: src/app/pages/SettingsPage.qml:487 src/app/pages/SetupPage.qml:544
 msgid "Sync Now"
 msgstr "Sincronizar agora"
 
@@ -774,14 +774,14 @@ msgstr "Este mês"
 #: plasmoid/package/contents/ui/FullRepresentation.qml:303
 #: src/app/pages/TransactionsPage.qml:112
 #: src/app/pages/TransactionsPage.qml:136 src/core/qml/CashflowChart.qml:45
-#: src/core/qml/CashflowChart.qml:131
+#: src/core/qml/CashflowChart.qml:139
 msgid "Income"
 msgstr "Entradas"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:309
 #: src/app/pages/TransactionsPage.qml:113
 #: src/app/pages/TransactionsPage.qml:137 src/core/qml/CashflowChart.qml:46
-#: src/core/qml/CashflowChart.qml:131
+#: src/core/qml/CashflowChart.qml:139
 msgid "Expenses"
 msgstr "Saídas"
 
@@ -955,12 +955,12 @@ msgid "Name This Connection"
 msgstr "Nomear conexão"
 
 #: src/app/components/RenameConnectionDialog.qml:31
-#: src/app/pages/SettingsPage.qml:220
+#: src/app/pages/SettingsPage.qml:223
 msgid "Save"
 msgstr "Salvar"
 
 #: src/app/components/RenameConnectionDialog.qml:32
-#: src/app/pages/SettingsPage.qml:595
+#: src/app/pages/SettingsPage.qml:598
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1108,119 +1108,121 @@ msgstr ""
 msgid "Set up Meu Pluggy to see your accounts."
 msgstr "Configure o Meu Pluggy para ver suas contas."
 
-#: src/app/pages/CardDetailPage.qml:63 src/core/qml/BillsChart.qml:41
-msgctxt "bill compared with the one before; %1 signed percentage"
-msgid "%1 vs. previous"
-msgstr "%1 vs. anterior"
-
-#: src/app/pages/CardDetailPage.qml:82
+#: src/app/pages/CardDetailPage.qml:84
 msgctxt "@label bill due date; %1 date"
 msgid "%1 · today"
 msgstr "%1 · hoje"
 
-#: src/app/pages/CardDetailPage.qml:84
+#: src/app/pages/CardDetailPage.qml:86
 msgctxt "@label bill due date; %2 date, %1 days from today"
 msgid "%2 · in %1 day"
 msgid_plural "%2 · in %1 days"
 msgstr[0] "%2 · em %1 dia"
 msgstr[1] "%2 · em %1 dias"
 
-#: src/app/pages/CardDetailPage.qml:116
+#: src/app/pages/CardDetailPage.qml:191
 msgid "Credit Card"
 msgstr "Cartão de crédito"
 
-#: src/app/pages/CardDetailPage.qml:152
+#: src/app/pages/CardDetailPage.qml:230
 msgid "“Used” is everything not paid yet, future installments included."
 msgstr "“Usado” é tudo o que ainda não foi pago, parcelas futuras incluídas."
 
-#: src/app/pages/CardDetailPage.qml:158
+#: src/app/pages/CardDetailPage.qml:236
 msgid "Count this card in the overall limit"
 msgstr "Contar este cartão no limite geral"
 
-#: src/app/pages/CardDetailPage.qml:175
+#: src/app/pages/CardDetailPage.qml:253
 msgid "Current bill (open)"
 msgstr "Fatura atual (aberta)"
 
-#: src/app/pages/CardDetailPage.qml:186
+#: src/app/pages/CardDetailPage.qml:264
 msgid "This institution does not tell which purchases are on the open bill."
 msgstr "Esta instituição não informa quais compras estão na fatura aberta."
 
-#: src/app/pages/CardDetailPage.qml:191
+#: src/app/pages/CardDetailPage.qml:269
 msgid "Closes around"
 msgstr "Fecha por volta de"
 
-#: src/app/pages/CardDetailPage.qml:195
+#: src/app/pages/CardDetailPage.qml:273
 msgid "Due around"
 msgstr "Vence por volta de"
 
-#: src/app/pages/CardDetailPage.qml:201
+#: src/app/pages/CardDetailPage.qml:279
 msgctxt "@label installments of past purchases still to be billed"
 msgid "Future installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:211
+#: src/app/pages/CardDetailPage.qml:289
 msgid "Last closed bill"
 msgstr "Última fatura fechada"
 
-#: src/app/pages/CardDetailPage.qml:217
+#: src/app/pages/CardDetailPage.qml:295
 msgid "Due on"
 msgstr "Vence em"
 
-#: src/app/pages/CardDetailPage.qml:222
+#: src/app/pages/CardDetailPage.qml:300
 msgid "Compared with the bill before"
 msgstr "Comparada com a anterior"
 
-#: src/app/pages/CardDetailPage.qml:226
+#: src/app/pages/CardDetailPage.qml:304
 msgid "Minimum payment"
 msgstr "Pagamento mínimo"
 
-#: src/app/pages/CardDetailPage.qml:230
+#: src/app/pages/CardDetailPage.qml:308
 msgid "Status"
 msgstr "Situação"
 
-#: src/app/pages/CardDetailPage.qml:231
+#: src/app/pages/CardDetailPage.qml:309
 msgid "Paid"
 msgstr "Paga"
 
-#: src/app/pages/CardDetailPage.qml:232
+#: src/app/pages/CardDetailPage.qml:310
 msgid "No payment found yet"
 msgstr "Nenhum pagamento encontrado ainda"
 
-#: src/app/pages/CardDetailPage.qml:233
+#: src/app/pages/CardDetailPage.qml:311
 msgid "%1 still to pay"
 msgstr "Faltam %1"
 
-#: src/app/pages/CardDetailPage.qml:244
+#: src/app/pages/CardDetailPage.qml:322
 msgctxt "@title:group installments of past purchases still to be billed"
 msgid "Future installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:249
+#: src/app/pages/CardDetailPage.qml:327
 msgctxt "@title page of installments still to be billed"
 msgid "Future Installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:257
+#: src/app/pages/CardDetailPage.qml:335
 msgctxt "@label a later bill: its month, how many installments it has"
 msgid "%2 · %1 installment"
 msgid_plural "%2 · %1 installments"
 msgstr[0] "%2 · %1 parcela"
 msgstr[1] "%2 · %1 parcelas"
 
-#: src/app/pages/CardDetailPage.qml:266
+#: src/app/pages/CardDetailPage.qml:344
 msgid "Bills"
 msgstr "Faturas"
 
-#: src/app/pages/CardDetailPage.qml:276 src/app/pages/CardDetailPage.qml:344
+#: src/app/pages/CardDetailPage.qml:369 src/app/pages/CardDetailPage.qml:384
+#: src/app/pages/CardDetailPage.qml:418
 msgctxt "@title page of the open card bill"
 msgid "Open Bill"
 msgstr "Fatura aberta"
 
-#: src/app/pages/CardDetailPage.qml:320
-msgid "Closed %1 · due %2"
-msgstr "Fechou %1 · venceu %2"
+#: src/app/pages/CardDetailPage.qml:379 src/core/qml/BillsChart.qml:81
+#: src/core/qml/BillsChart.qml:174
+msgid "Open bill"
+msgstr "Fatura aberta"
 
-#: src/app/pages/CardDetailPage.qml:333
+#: src/app/pages/CardDetailPage.qml:380 src/app/pages/CardDetailPage.qml:396
+msgctxt "@label a bill's due date"
+msgid "Due %1"
+msgstr "Vencimento em %1"
+
+#: src/app/pages/CardDetailPage.qml:407
 msgid "This institution does not share past bills through Pluggy."
 msgstr "Esta instituição não compartilha faturas anteriores pela Pluggy."
 
@@ -1297,92 +1299,92 @@ msgstr "%1% usado"
 msgid "Setup Guide"
 msgstr "Guia de configuração"
 
-#: src/app/pages/SettingsPage.qml:107
+#: src/app/pages/SettingsPage.qml:110
 msgid ""
 "Not connected yet. The setup guide walks you through Meu Pluggy step by step."
 msgstr ""
 "Ainda não conectado. O assistente de configuração guia você pelo Meu Pluggy "
 "passo a passo."
 
-#: src/app/pages/SettingsPage.qml:110
+#: src/app/pages/SettingsPage.qml:113
 msgid "Open Setup Guide"
 msgstr "Abrir assistente"
 
-#: src/app/pages/SettingsPage.qml:149
+#: src/app/pages/SettingsPage.qml:152
 msgid "Credentials saved in the system keyring."
 msgstr "Credenciais salvas no chaveiro do sistema."
 
-#: src/app/pages/SettingsPage.qml:154
+#: src/app/pages/SettingsPage.qml:157
 msgid "Credentials removed."
 msgstr "Credenciais removidas."
 
-#: src/app/pages/SettingsPage.qml:174
+#: src/app/pages/SettingsPage.qml:177
 msgid "Meu Pluggy credentials"
 msgstr "Credenciais do Meu Pluggy"
 
-#: src/app/pages/SettingsPage.qml:180 src/app/pages/SetupPage.qml:206
+#: src/app/pages/SettingsPage.qml:183 src/app/pages/SetupPage.qml:206
 msgid "Client ID"
 msgstr "Client ID"
 
-#: src/app/pages/SettingsPage.qml:195 src/app/pages/SetupPage.qml:241
+#: src/app/pages/SettingsPage.qml:198 src/app/pages/SetupPage.qml:241
 msgid "Client Secret"
 msgstr "Client Secret"
 
-#: src/app/pages/SettingsPage.qml:200 src/app/pages/SetupPage.qml:248
+#: src/app/pages/SettingsPage.qml:203 src/app/pages/SetupPage.qml:248
 msgid "Stored in the system keyring"
 msgstr "Guardado no chaveiro do sistema"
 
-#: src/app/pages/SettingsPage.qml:227
+#: src/app/pages/SettingsPage.qml:230
 msgid "Test Connection"
 msgstr "Testar conexão"
 
-#: src/app/pages/SettingsPage.qml:255
+#: src/app/pages/SettingsPage.qml:258
 msgid "Remove Credentials"
 msgstr "Remover credenciais"
 
-#: src/app/pages/SettingsPage.qml:270
+#: src/app/pages/SettingsPage.qml:273
 msgid "Connections"
 msgstr "Conexões"
 
-#: src/app/pages/SettingsPage.qml:275
+#: src/app/pages/SettingsPage.qml:278
 msgid "None yet"
 msgstr "Nenhuma ainda"
 
-#: src/app/pages/SettingsPage.qml:326
+#: src/app/pages/SettingsPage.qml:329
 msgid "updated %1"
 msgstr "atualizada %1"
 
-#: src/app/pages/SettingsPage.qml:327
+#: src/app/pages/SettingsPage.qml:330
 msgid "authorized until %1"
 msgstr "autorizada até %1"
 
-#: src/app/pages/SettingsPage.qml:346 src/app/pages/SetupPage.qml:445
+#: src/app/pages/SettingsPage.qml:349 src/app/pages/SetupPage.qml:445
 msgid "Name this connection"
 msgstr "Nomear esta conexão"
 
-#: src/app/pages/SettingsPage.qml:356 src/app/pages/SetupPage.qml:454
+#: src/app/pages/SettingsPage.qml:359 src/app/pages/SetupPage.qml:454
 msgid "Remove connection"
 msgstr "Remover conexão"
 
-#: src/app/pages/SettingsPage.qml:377
+#: src/app/pages/SettingsPage.qml:380
 msgid "Add a connection"
 msgstr "Adicionar conexão"
 
-#: src/app/pages/SettingsPage.qml:386
+#: src/app/pages/SettingsPage.qml:389
 msgid "Item ID from the Pluggy dashboard"
 msgstr "ID do item no painel da Pluggy"
 
-#: src/app/pages/SettingsPage.qml:392 src/app/pages/SetupPage.qml:399
+#: src/app/pages/SettingsPage.qml:395 src/app/pages/SetupPage.qml:399
 msgid "Add"
 msgstr "Adicionar"
 
-#: src/app/pages/SettingsPage.qml:397 src/app/pages/SetupPage.qml:67
+#: src/app/pages/SettingsPage.qml:400 src/app/pages/SetupPage.qml:67
 msgid "No item ID found. It looks like 3fa85f64-5717-4562-b3fc-2c963f66afa6."
 msgstr ""
 "Nenhum ID de item encontrado. Ele tem este formato: 3fa85f64-5717-4562-"
 "b3fc-2c963f66afa6."
 
-#: src/app/pages/SettingsPage.qml:422
+#: src/app/pages/SettingsPage.qml:425
 msgid ""
 "Each bank you authorize in Meu Pluggy is a separate connection (up to 5). "
 "Authorizations last one year; renewing one may give it a new item ID."
@@ -1390,29 +1392,29 @@ msgstr ""
 "Cada banco que você autoriza no Meu Pluggy é uma conexão separada (até 5). "
 "As autorizações duram um ano; ao renovar, a conexão pode ganhar um novo ID."
 
-#: src/app/pages/SettingsPage.qml:437
+#: src/app/pages/SettingsPage.qml:440
 msgid "Sync"
 msgstr "Sincronização"
 
-#: src/app/pages/SettingsPage.qml:440
+#: src/app/pages/SettingsPage.qml:443
 msgid "Transaction history"
 msgstr "Histórico de transações"
 
-#: src/app/pages/SettingsPage.qml:441
+#: src/app/pages/SettingsPage.qml:444
 msgid "How far back the first sync goes."
 msgstr "Até quando a primeira sincronização busca."
 
-#: src/app/pages/SettingsPage.qml:447
+#: src/app/pages/SettingsPage.qml:450
 msgid "%1 month"
 msgid_plural "%1 months"
 msgstr[0] "%1 mês"
 msgstr[1] "%1 meses"
 
-#: src/app/pages/SettingsPage.qml:457
+#: src/app/pages/SettingsPage.qml:460
 msgid "Check for new data every"
 msgstr "Buscar dados novos a cada"
 
-#: src/app/pages/SettingsPage.qml:458
+#: src/app/pages/SettingsPage.qml:461
 msgid ""
 "Meu Pluggy refreshes your banks once a day on its own; checking more often "
 "only picks up that daily update sooner."
@@ -1420,43 +1422,43 @@ msgstr ""
 "O Meu Pluggy atualiza seus bancos sozinho uma vez por dia; verificar com "
 "mais frequência só pega essa atualização diária mais cedo."
 
-#: src/app/pages/SettingsPage.qml:465
+#: src/app/pages/SettingsPage.qml:468
 msgid "%1 hour"
 msgid_plural "%1 hours"
 msgstr[0] "%1 hora"
 msgstr[1] "%1 horas"
 
-#: src/app/pages/SettingsPage.qml:465
+#: src/app/pages/SettingsPage.qml:468
 msgid "%1 minute"
 msgid_plural "%1 minutes"
 msgstr[0] "%1 minuto"
 msgstr[1] "%1 minutos"
 
-#: src/app/pages/SettingsPage.qml:475
+#: src/app/pages/SettingsPage.qml:478
 msgid "Last sync"
 msgstr "Última sincronização"
 
-#: src/app/pages/SettingsPage.qml:494
+#: src/app/pages/SettingsPage.qml:497
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/app/pages/SettingsPage.qml:497 src/app/pages/SettingsPage.qml:502
+#: src/app/pages/SettingsPage.qml:500 src/app/pages/SettingsPage.qml:505
 msgid "Hide values"
 msgstr "Ocultar valores"
 
-#: src/app/pages/SettingsPage.qml:498
+#: src/app/pages/SettingsPage.qml:501
 msgid "Hides the amounts in the app and in the widget."
 msgstr "Esconde os valores no app e no widget."
 
-#: src/app/pages/SettingsPage.qml:509
+#: src/app/pages/SettingsPage.qml:512
 msgid "Language"
 msgstr "Idioma"
 
-#: src/app/pages/SettingsPage.qml:512
+#: src/app/pages/SettingsPage.qml:515
 msgid "App language"
 msgstr "Idioma do app"
 
-#: src/app/pages/SettingsPage.qml:513
+#: src/app/pages/SettingsPage.qml:516
 msgid ""
 "Takes effect the next time Saldo starts. The Plasma widget follows the "
 "system language."
@@ -1464,27 +1466,27 @@ msgstr ""
 "Vale a partir da próxima vez que o Saldo abrir. O widget do Plasma segue o "
 "idioma do sistema."
 
-#: src/app/pages/SettingsPage.qml:518 src/app/pages/SettingsPage.qml:540
+#: src/app/pages/SettingsPage.qml:521 src/app/pages/SettingsPage.qml:543
 msgid "System default"
 msgstr "Padrão do sistema"
 
-#: src/app/pages/SettingsPage.qml:522
+#: src/app/pages/SettingsPage.qml:525
 msgid "Restart Saldo to apply the language change."
 msgstr "Reinicie o Saldo para aplicar a troca de idioma."
 
-#: src/app/pages/SettingsPage.qml:530
+#: src/app/pages/SettingsPage.qml:533
 msgid "Appearance"
 msgstr "Aparência"
 
-#: src/app/pages/SettingsPage.qml:533
+#: src/app/pages/SettingsPage.qml:536
 msgid "Theme"
 msgstr "Tema"
 
-#: src/app/pages/SettingsPage.qml:535
+#: src/app/pages/SettingsPage.qml:538
 msgid "“System default” follows the phone's dark mode."
 msgstr "“Padrão do sistema” segue o modo escuro do celular."
 
-#: src/app/pages/SettingsPage.qml:536
+#: src/app/pages/SettingsPage.qml:539
 msgid ""
 "“System default” follows the system: Plasma's colors, or the desktop's dark "
 "mode elsewhere. The Plasma widget follows Plasma."
@@ -1492,25 +1494,25 @@ msgstr ""
 "“Padrão do sistema” segue o sistema: as cores do Plasma ou, fora dele, o "
 "modo escuro do desktop. O widget do Plasma segue o Plasma."
 
-#: src/app/pages/SettingsPage.qml:540
+#: src/app/pages/SettingsPage.qml:543
 msgctxt "color theme"
 msgid "Light"
 msgstr "Claro"
 
-#: src/app/pages/SettingsPage.qml:540
+#: src/app/pages/SettingsPage.qml:543
 msgctxt "color theme"
 msgid "Dark"
 msgstr "Escuro"
 
-#: src/app/pages/SettingsPage.qml:549
+#: src/app/pages/SettingsPage.qml:552
 msgid "Local data"
 msgstr "Dados locais"
 
-#: src/app/pages/SettingsPage.qml:552
+#: src/app/pages/SettingsPage.qml:555
 msgid "Pluggy data"
 msgstr "Dados da Pluggy"
 
-#: src/app/pages/SettingsPage.qml:553
+#: src/app/pages/SettingsPage.qml:556
 msgid ""
 "Saves everything Pluggy sent as CSV tables in a .zip file: connections, "
 "accounts, transactions, bills, investments and categories. It holds account "
@@ -1520,15 +1522,15 @@ msgstr ""
 "contas, lançamentos, faturas, investimentos e categorias. Ele tem números de "
 "conta, o seu CPF e todos os lançamentos: guarde-o com cuidado."
 
-#: src/app/pages/SettingsPage.qml:555
+#: src/app/pages/SettingsPage.qml:558
 msgid "Export…"
 msgstr "Exportar…"
 
-#: src/app/pages/SettingsPage.qml:570
+#: src/app/pages/SettingsPage.qml:573
 msgid "Local cache"
 msgstr "Cache local"
 
-#: src/app/pages/SettingsPage.qml:571
+#: src/app/pages/SettingsPage.qml:574
 msgid ""
 "Deletes the downloaded data; the next sync fetches it again. Settings, "
 "connection names, transfer choices and balance history are kept."
@@ -1537,15 +1539,15 @@ msgstr ""
 "Configurações, nomes das conexões, escolhas de transferência e histórico de "
 "saldo são mantidos."
 
-#: src/app/pages/SettingsPage.qml:573
+#: src/app/pages/SettingsPage.qml:576
 msgid "Clear Local Cache"
 msgstr "Limpar cache local"
 
-#: src/app/pages/SettingsPage.qml:589
+#: src/app/pages/SettingsPage.qml:592
 msgid "Remove Credentials?"
 msgstr "Remover credenciais?"
 
-#: src/app/pages/SettingsPage.qml:590
+#: src/app/pages/SettingsPage.qml:593
 msgid ""
 "The Client ID and Client Secret will be deleted from the system keyring. "
 "Cached data stays until you clear it."
@@ -1553,20 +1555,20 @@ msgstr ""
 "O Client ID e o Client Secret serão apagados do chaveiro do sistema. Os "
 "dados em cache continuam até você limpá-los."
 
-#: src/app/pages/SettingsPage.qml:594
+#: src/app/pages/SettingsPage.qml:597
 msgid "OK"
 msgstr "OK"
 
-#: src/app/pages/SettingsPage.qml:603
+#: src/app/pages/SettingsPage.qml:606
 msgid "Export Pluggy Data"
 msgstr "Exportar dados da Pluggy"
 
-#: src/app/pages/SettingsPage.qml:606
+#: src/app/pages/SettingsPage.qml:609
 msgctxt "file type filter; keep (*.zip)"
 msgid "ZIP files (*.zip)"
 msgstr "Arquivos ZIP (*.zip)"
 
-#: src/app/pages/SettingsPage.qml:609
+#: src/app/pages/SettingsPage.qml:612
 msgid "Pluggy data exported."
 msgstr "Dados da Pluggy exportados."
 
@@ -1866,19 +1868,20 @@ msgstr ""
 "O Saldo registra seu saldo uma vez por dia; este gráfico se completa nos "
 "próximos dias."
 
-#: src/core/qml/BillsChart.qml:68 src/core/qml/BillsChart.qml:144
+#: src/core/qml/BillsChart.qml:50
+msgctxt "bill compared with the one before; %1 signed percentage"
+msgid "%1 vs. previous"
+msgstr "%1 vs. anterior"
+
+#: src/core/qml/BillsChart.qml:77 src/core/qml/BillsChart.qml:174
 msgid "Closed bills"
 msgstr "Faturas fechadas"
 
-#: src/core/qml/BillsChart.qml:72 src/core/qml/BillsChart.qml:144
-msgid "Open bill"
-msgstr "Fatura aberta"
-
-#: src/core/qml/BillsChart.qml:208
+#: src/core/qml/BillsChart.qml:242
 msgid "Open bill, due %1"
 msgstr "Fatura aberta, vence em %1"
 
-#: src/core/qml/BillsChart.qml:209
+#: src/core/qml/BillsChart.qml:243
 msgid "Bill due %1"
 msgstr "Fatura com vencimento em %1"
 
@@ -1886,11 +1889,11 @@ msgstr "Fatura com vencimento em %1"
 msgid "%1 used of %2"
 msgstr "%1 usado de %2"
 
-#: src/core/qml/CashflowChart.qml:189
+#: src/core/qml/CashflowChart.qml:197
 msgid "Income: %1"
 msgstr "Entradas: %1"
 
-#: src/core/qml/CashflowChart.qml:192
+#: src/core/qml/CashflowChart.qml:200
 msgid "Expenses: %1"
 msgstr "Saídas: %1"
 

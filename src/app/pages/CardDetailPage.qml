@@ -45,6 +45,13 @@ Kirigami.ScrollablePage {
     }
 
     readonly property bool wide: width > Kirigami.Units.gridUnit * 36
+    // The bill picked on the phone's chart (BillsChart.selectedIndex).
+    property int billChartRevision: 0
+    readonly property var selectedBill: {
+        page.billChartRevision; // get() is not a binding: re-read after each reload
+        const index = billsChart.selectedIndex;
+        return index >= 0 && index < billChart.count ? billChart.get(index) : null;
+    }
     readonly property bool hasLastBill: (card.lastBillTotal ?? 0) > 0 && (card.lastBillDueLabel ?? "").length > 0
 
     function amount(value) {
@@ -56,11 +63,6 @@ Kirigami.ScrollablePage {
             return "";
         }
         return (change >= 0 ? "+" : "−") + Money.percent(Math.abs(change));
-    }
-    // "+12% vs. previous"
-    function changeText(change) {
-        const signed = signedChange(change);
-        return signed.length > 0 ? i18nc("bill compared with the one before; %1 signed percentage", "%1 vs. previous", signed) : "";
     }
     // The transactions of one bill (TransactionsModel.bill: an id, "open" or "future").
     function openBill(bill, title) {
@@ -102,6 +104,79 @@ Kirigami.ScrollablePage {
         QQC2.Label {
             id: valueText
             font.features: { "tnum": 1 }
+        }
+    }
+
+    // One bill: what it is and when it was due on the left, its total and
+    // how it compares with the bill before on the right. `chevron`: a link
+    // into the bill (the bill picked on the phone's chart).
+    component BillRow: UI.ListRow {
+        id: billRow
+
+        property string title
+        property string subtitle
+        property real amount
+        property string currency: "BRL"
+        property var change: null
+        property bool chevron: false
+
+        Layout.fillWidth: true
+        // Text in line with the card's title: only the row's background (its
+        // pressed tint) reaches into the card's padding.
+        Layout.leftMargin: -leftPadding
+        Layout.rightMargin: -rightPadding
+
+        // Two lines of their own, so the due date only shares its line with
+        // the short change, not with the amount.
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.smallSpacing
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.largeSpacing
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: billRow.title
+                    elide: Text.ElideRight
+                }
+                MoneyLabel {
+                    value: billRow.amount
+                    currency: billRow.currency
+                }
+                Kirigami.Icon {
+                    id: chevronIcon
+                    visible: billRow.chevron
+                    source: "go-next-symbolic"
+                    implicitWidth: Kirigami.Units.iconSizes.small
+                    implicitHeight: Kirigami.Units.iconSizes.small
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.largeSpacing
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: billRow.subtitle
+                    elide: Text.ElideRight
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.7
+                }
+                // Against the bill before, just "+12%" (the wordy "vs. previous"
+                // left no room for the due date on phones). A bigger bill is
+                // more spending: red when it grew.
+                QQC2.Label {
+                    visible: text.length > 0
+                    text: page.signedChange(billRow.change)
+                    font: Kirigami.Theme.smallFont
+                    color: (billRow.change ?? 0) > 0.005 ? Kirigami.Theme.negativeTextColor
+                         : (billRow.change ?? 0) < -0.005 ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.disabledTextColor
+                }
+                // Keeps the change under the amount when the chevron is there.
+                Item {
+                    visible: billRow.chevron
+                    implicitWidth: chevronIcon.implicitWidth
+                }
+            }
         }
     }
 
@@ -270,13 +345,43 @@ Kirigami.ScrollablePage {
 
             // The last six closed bills and the open one; a bar opens its transactions.
             BillsChart {
+                id: billsChart
                 Layout.fillWidth: true
                 visible: billChart.closedCount > 0
+                selectable: UI.Platform.isPhone
+                // Five bars on phones, as thick as six were.
+                barShare: UI.Platform.isPhone ? 0.65 : 0
                 model: BillChartModel {
                     id: billChart
                     accountId: page.accountId
+                    // Phones: five bars (four closed bills and the open one);
+                    // seven left the bars thin and the sides too wide.
+                    months: UI.Platform.isPhone ? 4 : 6
+                    // Start on the newest bar (the open bill); keep the pick
+                    // when a sync reloads the same bills.
+                    onReloaded: {
+                        page.billChartRevision++;
+                        if (billsChart.selectedIndex < 0 || billsChart.selectedIndex >= count) {
+                            billsChart.selectedIndex = count - 1;
+                        }
+                    }
                 }
                 onBillClicked: bill => page.openBill(bill.billId, bill.isOpen ? i18nc("@title page of the open card bill", "Open Bill") : bill.title)
+            }
+
+            // Phones: the bill picked on the chart, and the way into it.
+            BillRow {
+                readonly property var bill: page.selectedBill
+
+                visible: billsChart.visible && billsChart.selectable && bill !== null
+                // Tinted like a pressed row: it belongs to the picked bar.
+                highlighted: true
+                title: bill ? (bill.isOpen ? i18n("Open bill") : bill.title) : ""
+                subtitle: bill ? i18nc("@label a bill's due date", "Due %1", bill.dueLabel) : ""
+                amount: bill ? bill.total : 0
+                change: bill ? bill.change : null
+                chevron: true
+                onClicked: page.openBill(bill.billId, bill.isOpen ? i18nc("@title page of the open card bill", "Open Bill") : bill.title)
             }
 
             Repeater {
@@ -284,49 +389,15 @@ Kirigami.ScrollablePage {
                     id: bills
                     accountId: page.accountId
                 }
-                delegate: UI.ListRow {
-                    id: billRow
+                delegate: BillRow {
                     required property var model
 
-                    Layout.fillWidth: true
-                    onClicked: page.openBill(billRow.model.billId, billRow.model.title)
-
-                    contentItem: ColumnLayout {
-                        spacing: Kirigami.Units.smallSpacing
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: Kirigami.Units.largeSpacing
-                            QQC2.Label {
-                                Layout.fillWidth: true
-                                text: billRow.model.monthLabel
-                                elide: Text.ElideRight
-                            }
-                            MoneyLabel {
-                                value: billRow.model.totalAmount
-                                currency: billRow.model.currency
-                            }
-                        }
-                        Item {
-                            Layout.fillWidth: true
-                            implicitHeight: Kirigami.Units.smallSpacing
-                            Rectangle {
-                                width: parent.width * (bills.maxValue > 0 ? billRow.model.totalAmount / bills.maxValue : 0)
-                                height: parent.height
-                                radius: height / 2
-                                color: Kirigami.Theme.highlightColor
-                                opacity: 0.6
-                            }
-                        }
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            text: [i18n("Closed %1 · due %2", billRow.model.closingLabel || "—", billRow.model.dueLabel || "—"),
-                                   page.changeText(billRow.model.change)].filter(part => part.length > 0).join(" · ")
-                            wrapMode: Text.Wrap
-                            font: Kirigami.Theme.smallFont
-                            opacity: 0.7
-                        }
-                    }
+                    title: model.monthLabel
+                    subtitle: i18nc("@label a bill's due date", "Due %1", model.dueLabel || "—")
+                    amount: model.totalAmount
+                    currency: model.currency
+                    change: model.change
+                    onClicked: page.openBill(model.billId, model.title)
                 }
             }
 
