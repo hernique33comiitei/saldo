@@ -141,7 +141,15 @@ app (not the widget) also targets Android.
   end at the pace so far, `endPaceProjection`, counting only what is dated up to today). Stat
   cards, limit, balance history and what is left after the next bills
   (`FinanceSummary.afterNextBills`) are not per month. Both keep the picked month when a sync
-  rebuilds the list.
+  rebuilds the list. Each category carries its change against the month before
+  (`CategorySpendModel` `change`, red when it grew, `ChangeLabel`); the current month is compared
+  with the month before *up to the same day* (against the whole month, every category read
+  "−70%" early in the month). A category (all expenses for "Other") or a cash-flow bar (mouse
+  only) opens that month's statement through `Main.openStatement()`: beside the overview on the
+  desktop (`DynamicColumns` only while it is open and the window has 45 grid units; another
+  click replaces it, Close pops it), over it on phones. A page opened already filtered needs one
+  NOTIFY signal per filter in its model: with a shared one, a binding that read one filter was
+  notified while reading the next, whose pending binding the read ran (a binding loop warning).
 - **Cache schema changes:** bump `SchemaVersion` *and* list the new column in `SentinelColumns`
   (`database.cpp`). `ensureSchema()` runs under `BEGIN IMMEDIATE` and rebuilds the cache when the
   version differs or a sentinel column is missing; a DB with a newer version is never touched.
@@ -318,7 +326,7 @@ from it (enforced, see Rule).
     the round pressed state from `UI.PhoneChrome` (in `Main.qml`), again after every page change:
     headers are built per page, their buttons late.
 - **App compositions** that know the data (`BalanceHero`, `StatCard`, `PhoneDrawerContent`,
-  `PhoneCardRow`, `BillRow`, `MonthInsights`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
+  `PhoneCardRow`, `BillRow`, `MonthInsights`, `ChangeLabel`, `SetupStep`, `NoDataMessage`, `SyncStatusLabel`) stay in `src/app/components/`,
   built from `UI.*`: the design system never imports the app's data.
 - **Catalog** (the Storybook): `pages/GalleryPage.qml`, `saldo --demo --page gallery` (phone:
   `tools/phone-test.sh run --demo --page gallery`). Every component in its states; the

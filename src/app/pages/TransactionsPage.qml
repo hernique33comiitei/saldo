@@ -14,13 +14,19 @@ RefreshablePage {
     // One bill of the card in accountId (TransactionsModel.bill): the month
     // filter is hidden then, a bill has its own dates.
     property string bill: ""
-    // Optional: only this category (TransactionsModel.category), e.g. from the
-    // overview's categories.
+    // Optional, when opened from the overview: the month ("yyyy-MM"), the kind
+    // (TransactionsModel.Kind) and the category (TransactionsModel.category).
+    property string month: ""
+    property int kind: TransactionsModel.All
     property string category: ""
+    // Open beside the overview (Main.openStatement): a Close action.
+    property bool beside: false
     // Phones: filters as chips, totals as tiles, rows with round icons.
     readonly property bool phone: Kirigami.Settings.isMobile
 
     title: i18n("Transactions")
+    // Beside the overview (Main.openStatement), a column of its own width.
+    Kirigami.ColumnView.fillWidth: false
 
     actions: [
         Kirigami.Action {
@@ -31,6 +37,13 @@ RefreshablePage {
             displayHint: page.phone ? Kirigami.DisplayHint.IconOnly : Kirigami.DisplayHint.NoPreference
             enabled: Credentials.configured && !SyncManager.running
             onTriggered: SyncManager.sync()
+        },
+        Kirigami.Action {
+            // In its own column only; covering the overview, Back does it.
+            visible: page.beside && applicationWindow().pageStack.columnView.columnResizeMode === Kirigami.ColumnView.DynamicColumns
+            text: i18nc("@action:button close the statement opened beside the overview", "Close")
+            icon.name: "window-close-symbolic"
+            onTriggered: applicationWindow().pageStack.pop()
         }
     ]
 
@@ -67,6 +80,8 @@ RefreshablePage {
                     // The list is rebuilt (newest first) whenever the summary
                     // reloads; stay on the month the list is filtered by.
                     onModelChanged: Qt.callLater(() => currentIndex = Math.max(0, indexOfValue(transactions.month)))
+                    // Opened on a month (the overview's).
+                    Component.onCompleted: currentIndex = Math.max(0, indexOfValue(transactions.month))
                 }
                 UI.Select {
                     id: categoryBox
@@ -89,6 +104,7 @@ RefreshablePage {
                     textRole: "text"
                     valueRole: "value"
                     onActivated: transactions.kind = currentValue
+                    Component.onCompleted: currentIndex = Math.max(0, indexOfValue(transactions.kind))
                 }
             }
 
@@ -414,6 +430,8 @@ RefreshablePage {
             id: transactions
             accountId: page.accountId
             bill: page.bill
+            month: page.month
+            kind: page.kind
             category: page.category
         }
 

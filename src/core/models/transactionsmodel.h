@@ -9,19 +9,19 @@ class SALDOCORE_EXPORT TransactionsModel : public RowListModel
     Q_OBJECT
     QML_ELEMENT
 
-    Q_PROPERTY(QString accountId READ accountId WRITE setAccountId NOTIFY filterChanged)
-    Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY filterChanged)
+    Q_PROPERTY(QString accountId READ accountId WRITE setAccountId NOTIFY accountIdChanged)
+    Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchTextChanged)
     // "yyyy-MM" or empty for all months
-    Q_PROPERTY(QString month READ month WRITE setMonth NOTIFY filterChanged)
-    Q_PROPERTY(Kind kind READ kind WRITE setKind NOTIFY filterChanged)
+    Q_PROPERTY(QString month READ month WRITE setMonth NOTIFY monthChanged)
+    Q_PROPERTY(Kind kind READ kind WRITE setKind NOTIFY kindChanged)
     // Pluggy's category (its English description, the transactions' `category`),
     // or empty for all.
-    Q_PROPERTY(QString category READ category WRITE setCategory NOTIFY filterChanged)
+    Q_PROPERTY(QString category READ category WRITE setCategory NOTIFY categoryChanged)
     // One bill of the card in accountId: a bill id, "open" (the open bill, as
     // computeCardBill() counts it) or "future" (its installments to come).
-    Q_PROPERTY(QString bill READ bill WRITE setBill NOTIFY filterChanged)
+    Q_PROPERTY(QString bill READ bill WRITE setBill NOTIFY billChanged)
     // When > 0, only that many rows (widget); otherwise pages of 100 + loadMore()
-    Q_PROPERTY(int limit READ limit WRITE setLimit NOTIFY filterChanged)
+    Q_PROPERTY(int limit READ limit WRITE setLimit NOTIFY limitChanged)
     Q_PROPERTY(bool canLoadMore READ canLoadMore NOTIFY summaryChanged)
     Q_PROPERTY(double totalIncome READ totalIncome NOTIFY summaryChanged)
     Q_PROPERTY(double totalExpense READ totalExpense NOTIFY summaryChanged)
@@ -70,7 +70,16 @@ public:
     Q_INVOKABLE void setInternal(const QString &transactionId, int value);
 
 Q_SIGNALS:
-    void filterChanged();
+    // One signal per filter, not a shared one: a binding that read one filter
+    // was notified while reading the next, whose pending binding the read ran
+    // (a page opened already filtered reported a binding loop).
+    void accountIdChanged();
+    void searchTextChanged();
+    void monthChanged();
+    void kindChanged();
+    void billChanged();
+    void limitChanged();
+    void categoryChanged();
 
 protected:
     QList<QVariantMap> fetchRows() override;

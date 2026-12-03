@@ -25,7 +25,6 @@ TransactionsModel::TransactionsModel(QObject *parent)
                     "internal", "internalReason", "internalManual", "matchAccount"},
                    parent)
 {
-    connect(this, &TransactionsModel::filterChanged, this, &TransactionsModel::scheduleReload);
 }
 
 QString TransactionsModel::accountId() const
@@ -37,7 +36,8 @@ void TransactionsModel::setAccountId(const QString &id)
 {
     if (m_accountId != id) {
         m_accountId = id;
-        Q_EMIT filterChanged();
+        Q_EMIT accountIdChanged();
+        scheduleReload();
     }
 }
 
@@ -50,7 +50,8 @@ void TransactionsModel::setSearchText(const QString &text)
 {
     if (m_searchText != text) {
         m_searchText = text;
-        Q_EMIT filterChanged();
+        Q_EMIT searchTextChanged();
+        scheduleReload();
     }
 }
 
@@ -63,7 +64,8 @@ void TransactionsModel::setMonth(const QString &month)
 {
     if (m_month != month) {
         m_month = month;
-        Q_EMIT filterChanged();
+        Q_EMIT monthChanged();
+        scheduleReload();
     }
 }
 
@@ -76,7 +78,8 @@ void TransactionsModel::setKind(Kind kind)
 {
     if (m_kind != kind) {
         m_kind = kind;
-        Q_EMIT filterChanged();
+        Q_EMIT kindChanged();
+        scheduleReload();
     }
 }
 
@@ -89,7 +92,8 @@ void TransactionsModel::setBill(const QString &bill)
 {
     if (m_bill != bill) {
         m_bill = bill;
-        Q_EMIT filterChanged();
+        Q_EMIT billChanged();
+        scheduleReload();
     }
 }
 
@@ -102,7 +106,8 @@ void TransactionsModel::setLimit(int limit)
 {
     if (m_limit != limit) {
         m_limit = limit;
-        Q_EMIT filterChanged();
+        Q_EMIT limitChanged();
+        scheduleReload();
     }
 }
 
@@ -115,7 +120,8 @@ void TransactionsModel::setCategory(const QString &category)
 {
     if (m_category != category) {
         m_category = category;
-        Q_EMIT filterChanged();
+        Q_EMIT categoryChanged();
+        scheduleReload();
     }
 }
 

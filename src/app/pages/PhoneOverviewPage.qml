@@ -45,6 +45,15 @@ RefreshablePage {
 
     header: SyncBanner {}
 
+    // The statement behind a category of the picked month (all its expenses
+    // for "Other", which has no category of its own).
+    function openCategory(category: string) {
+        const month = page.month.length > 0 ? page.month : (FinanceSummary.months[0]?.value ?? "");
+        applicationWindow().openStatement(category.length > 0
+            ? { month: month, category: category }
+            : { month: month, kind: TransactionsModel.Expense });
+    }
+
     ColumnLayout {
         spacing: Kirigami.Units.gridUnit
 
@@ -256,57 +265,75 @@ RefreshablePage {
                     id: spending
                     month: page.month
                 }
-                delegate: RowLayout {
-                    id: category
+                // A row per category: it opens the category's transactions
+                // of the month ("Other": all of its expenses).
+                delegate: UI.ListRow {
+                    id: categoryRow
                     required property int index
+                    required property string category
                     required property string name
                     required property real amount
                     required property real ratio
                     required property string iconName
+                    required property var change
                     readonly property color tint: categoryColors.colors[index] ?? Kirigami.Theme.highlightColor
 
                     Layout.fillWidth: true
-                    spacing: Kirigami.Units.largeSpacing
+                    variant: UI.ListRow.InCard
+                    onClicked: page.openCategory(categoryRow.category)
 
-                    UI.IconBadge {
-                        source: category.iconName
-                        tint: category.tint
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: Kirigami.Units.smallSpacing
-                        RowLayout {
+                    contentItem: RowLayout {
+                        spacing: Kirigami.Units.largeSpacing
+
+                        UI.IconBadge {
+                            source: categoryRow.iconName
+                            tint: categoryRow.tint
+                        }
+                        ColumnLayout {
                             Layout.fillWidth: true
                             spacing: Kirigami.Units.smallSpacing
-                            QQC2.Label {
+                            RowLayout {
                                 Layout.fillWidth: true
-                                text: category.name
-                                font.weight: Font.DemiBold
-                                elide: Text.ElideRight
+                                spacing: Kirigami.Units.smallSpacing
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    text: categoryRow.name
+                                    font.weight: Font.DemiBold
+                                    elide: Text.ElideRight
+                                }
+                                QQC2.Label {
+                                    text: Money.percent(categoryRow.ratio)
+                                    font.features: { "tnum": 1 }
+                                    opacity: 0.7
+                                }
+                                MoneyLabel {
+                                    value: categoryRow.amount
+                                }
                             }
-                            QQC2.Label {
-                                text: Money.percent(category.ratio)
-                                font.features: { "tnum": 1 }
-                                opacity: 0.7
-                            }
-                            MoneyLabel {
-                                value: category.amount
-                            }
-                        }
-                        // The category's share of the month's spending.
-                        Item {
-                            Layout.fillWidth: true
-                            implicitHeight: Kirigami.Units.smallSpacing * 1.5
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: height / 2
-                                color: UI.Tokens.tint(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, UI.Tokens.tintTrack)
-                            }
-                            Rectangle {
-                                width: Math.max(height, parent.width * category.ratio)
-                                height: parent.height
-                                radius: height / 2
-                                color: category.tint
+                            // The category's share of the month's spending, and
+                            // its change against the month before.
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Kirigami.Units.smallSpacing
+                                Item {
+                                    Layout.fillWidth: true
+                                    implicitHeight: Kirigami.Units.smallSpacing * 1.5
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: height / 2
+                                        color: UI.Tokens.tint(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, UI.Tokens.tintTrack)
+                                    }
+                                    Rectangle {
+                                        width: Math.max(height, parent.width * categoryRow.ratio)
+                                        height: parent.height
+                                        radius: height / 2
+                                        color: categoryRow.tint
+                                    }
+                                }
+                                ChangeLabel {
+                                    change: categoryRow.change
+                                    font: Kirigami.Theme.smallFont
+                                }
                             }
                         }
                     }

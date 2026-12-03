@@ -14,7 +14,18 @@ RefreshablePage {
     // page that depends on a month follows it.
     readonly property string month: monthBox.currentValue ?? ""
 
+    // The statement behind a category of the picked month (all its expenses
+    // for "Other", which has no category of its own) or behind a bar.
+    function openCategory(category: string) {
+        const month = page.month.length > 0 ? page.month : (FinanceSummary.months[0]?.value ?? "");
+        applicationWindow().openStatement(category.length > 0
+            ? { month: month, category: category }
+            : { month: month, kind: TransactionsModel.Expense });
+    }
+
     title: i18n("Overview")
+    // The statement it opens sits beside it, at Kirigami's column width.
+    Kirigami.ColumnView.fillWidth: true
 
     actions: [
         Kirigami.Action {
@@ -215,6 +226,52 @@ RefreshablePage {
                     id: spendingDonut
                     Layout.fillWidth: true
                     visible: spending.count > 0
+                    // Each category opens its transactions of the month.
+                    legendDelegate: UI.ListRow {
+                        id: legendRow
+                        required property int index
+                        required property string category
+                        required property string name
+                        required property real amount
+                        required property real ratio
+                        required property var change
+
+                        Layout.fillWidth: true
+                        variant: UI.ListRow.InCard
+                        onClicked: page.openCategory(legendRow.category)
+                        contentItem: RowLayout {
+                            spacing: Kirigami.Units.smallSpacing
+                            Rectangle {
+                                implicitWidth: Kirigami.Units.smallSpacing * 2
+                                implicitHeight: implicitWidth
+                                radius: width / 2
+                                color: spendingDonut.colorAt(legendRow.index)
+                            }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: legendRow.name
+                                elide: Text.ElideRight
+                            }
+                            QQC2.Label {
+                                text: Money.percent(legendRow.ratio)
+                                opacity: 0.7
+                                font.features: { "tnum": 1 }
+                            }
+                            // Against the month before; room kept, so the
+                            // amounts line up whether a row has one or not.
+                            ChangeLabel {
+                                Layout.minimumWidth: Kirigami.Units.gridUnit * 2.5
+                                horizontalAlignment: Text.AlignRight
+                                visible: true
+                                change: legendRow.change
+                            }
+                            MoneyLabel {
+                                Layout.minimumWidth: Kirigami.Units.gridUnit * 5
+                                horizontalAlignment: Text.AlignRight
+                                value: legendRow.amount
+                            }
+                        }
+                    }
                     model: CategorySpendModel {
                         id: spending
                         month: page.month
@@ -305,6 +362,12 @@ RefreshablePage {
                 CashflowChart {
                     Layout.fillWidth: true
                     showLegend: false
+                    // A bar opens that month's income or expenses.
+                    clickable: true
+                    onBarClicked: (month, income) => applicationWindow().openStatement({
+                        month: month,
+                        kind: income ? TransactionsModel.Income : TransactionsModel.Expense
+                    })
                     model: CashflowModel {
                         id: cashflow
                         months: 6

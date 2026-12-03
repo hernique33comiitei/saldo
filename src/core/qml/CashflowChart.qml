@@ -15,6 +15,10 @@ ColumnLayout {
 
     property var model
     property bool showLegend: true
+    // With a mouse, a click on a bar emits barClicked(month "yyyy-MM", income).
+    property bool clickable: false
+
+    signal barClicked(string month, bool income)
     property real chartHeight: Kirigami.Units.gridUnit * 8
     // Fewer value axis lines on short charts (the widget).
     readonly property bool tall: chartHeight >= Kirigami.Units.gridUnit * 7
@@ -176,6 +180,13 @@ ColumnLayout {
 
             anchors.fill: bars
             hoverEnabled: true
+            cursorShape: root.clickable && row !== null ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: mouse => {
+                if (root.clickable && row !== null) {
+                    // Income is the left bar of each pair.
+                    root.barClicked(row.month, mouse.x - index * columnWidth < columnWidth / 2);
+                }
+            }
 
             // Own lines instead of `text`, and an explicit content size: the
             // Breeze style (Android) sizes a tooltip by measuring its `text`,

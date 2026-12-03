@@ -6,14 +6,21 @@ import org.kde.kirigami as Kirigami
 import org.kde.quickcharts as Charts
 
 // Expenses by category: ring chart + legend. `model` is a CategorySpendModel.
+// `legendDelegate` replaces the legend's rows (the model's roles as required
+// properties; colorAt(index) is the slice's color).
 GridLayout {
     id: root
 
     property var model
+    property Component legendDelegate: defaultLegend
     // Narrower than this, the legend goes below the ring.
     readonly property real minimumHorizontalWidth: Kirigami.Units.gridUnit * 22
     property bool vertical: width < minimumHorizontalWidth
     property real chartSize: Kirigami.Units.gridUnit * 7
+
+    function colorAt(index: int): color {
+        return colors.colors[index] ?? Kirigami.Theme.highlightColor;
+    }
 
     columns: vertical ? 1 : 2
     columnSpacing: Kirigami.Units.largeSpacing * 2
@@ -68,37 +75,42 @@ GridLayout {
 
         Repeater {
             model: root.model
-            delegate: RowLayout {
-                id: legendRow
-                required property int index
-                required property string name
-                required property real amount
-                required property real ratio
+            delegate: root.legendDelegate
+        }
+    }
 
+    Component {
+        id: defaultLegend
+        RowLayout {
+            id: legendRow
+            required property int index
+            required property string name
+            required property real amount
+            required property real ratio
+
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
+
+            Rectangle {
+                implicitWidth: Kirigami.Units.smallSpacing * 2
+                implicitHeight: implicitWidth
+                radius: width / 2
+                color: root.colorAt(legendRow.index)
+            }
+            QQC2.Label {
                 Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
-
-                Rectangle {
-                    implicitWidth: Kirigami.Units.smallSpacing * 2
-                    implicitHeight: implicitWidth
-                    radius: width / 2
-                    color: colors.colors[legendRow.index] ?? Kirigami.Theme.highlightColor
-                }
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: legendRow.name
-                    elide: Text.ElideRight
-                }
-                QQC2.Label {
-                    text: Money.percent(legendRow.ratio)
-                    opacity: 0.7
-                    font.features: { "tnum": 1 }
-                }
-                MoneyLabel {
-                    Layout.minimumWidth: Kirigami.Units.gridUnit * 5
-                    horizontalAlignment: Text.AlignRight
-                    value: legendRow.amount
-                }
+                text: legendRow.name
+                elide: Text.ElideRight
+            }
+            QQC2.Label {
+                text: Money.percent(legendRow.ratio)
+                opacity: 0.7
+                font.features: { "tnum": 1 }
+            }
+            MoneyLabel {
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 5
+                horizontalAlignment: Text.AlignRight
+                value: legendRow.amount
             }
         }
     }

@@ -66,7 +66,12 @@ Kirigami.ApplicationWindow {
     // by the safe areas.
     flags: Qt.platform.os === "android" ? Qt.Window | Qt.ExpandedClientAreaHint : Qt.Window
 
-    pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
+    // One page at a time, but for the statement the overview opens: two
+    // columns while it is open beside it (desktop), when the overview keeps
+    // room for its cards (on narrower windows it covers the overview).
+    property bool statementBeside: false
+    pageStack.columnView.columnResizeMode: statementBeside && pageStack.width >= Kirigami.Units.gridUnit * 45
+                                           ? Kirigami.ColumnView.DynamicColumns : Kirigami.ColumnView.SingleColumn
     // Page actions in the header on phones too (Kirigami's mobile default is
     // a toolbar of their own at the bottom, stacked on the tabs).
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
@@ -104,6 +109,23 @@ Kirigami.ApplicationWindow {
 
     // Short messages from any page: applicationWindow().toast.show(…).
     property alias toast: appToast
+
+    // A month's statement, filtered (the overview's categories and bars):
+    // beside the overview on the desktop, over it on phones. Another one
+    // replaces it. `properties`: TransactionsPage's month, kind and category.
+    function openStatement(properties: var) {
+        pageStack.pop(pageStack.get(0));
+        statementBeside = !tabs;
+        pageStack.push(transactionsPage, Object.assign({ beside: !tabs }, properties));
+    }
+    Connections {
+        target: pageStack
+        function onDepthChanged() {
+            if (pageStack.depth < 2) {
+                statementBeside = false;
+            }
+        }
+    }
     UI.Toast {
         id: appToast
         window: root

@@ -4,7 +4,9 @@
 #include "rowlistmodel.h"
 
 // Expenses of one month grouped by category (largest first, the tail folded
-// into "Other"). Movements between own accounts are left out.
+// into "Other", whose `category` is empty), each with what it spent the month
+// before (for the current month, up to the same day) and the change (null
+// when it spent nothing then). Movements between own accounts are left out.
 class SALDOCORE_EXPORT CategorySpendModel : public RowListModel
 {
     Q_OBJECT

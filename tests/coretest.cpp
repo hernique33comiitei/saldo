@@ -957,9 +957,83 @@ private Q_SLOTS:
         QCOMPARE(CashflowModel::paceProjection(1000, QDate(2026, 12, 6)), 0.0);
         QCOMPARE(CashflowModel::paceProjection(1000, QDate(2027, 2, 7)), 1000.0 / 7 * 28);
 
+        // Each category against the month before: Groceries went from 150
+        // to 500; Rent spent nothing before (no change to show).
+        CategorySpendModel spending;
+        spending.reload();
+        QCOMPARE(spending.count(), 2);
+        QCOMPARE(spending.get(0).value(u"category"_s).toString(), u"Rent"_s);
+        QVERIFY(spending.get(0).value(u"change"_s).isNull());
+        QCOMPARE(spending.get(1).value(u"category"_s).toString(), u"Groceries"_s);
+        QCOMPARE(spending.get(1).value(u"previousAmount"_s).toDouble(), 150.0);
+        QCOMPARE(spending.get(1).value(u"change"_s).toDouble(), (500.0 - 150) / 150);
+        // Folded into "Other" (no category of its own): the sums of both months.
+        spending.setMaximumCategories(1);
+        spending.reload();
+        QCOMPARE(spending.count(), 1);
+        QVERIFY(spending.get(0).value(u"category"_s).toString().isEmpty());
+        QCOMPARE(spending.get(0).value(u"change"_s).toDouble(), (2000.0 - 150) / 150);
+
         FinanceSummary::instance()->reload();
         QCOMPARE(FinanceSummary::instance()->afterNextBills(),
                  FinanceSummary::instance()->totalCash() - FinanceSummary::instance()->nextBills());
+    }
+
+    // The current month so far is compared with the month before up to the
+    // same day, a past month with the whole month before.
+    void categoryChangeSamePeriod()
+    {
+        QVERIFY(Database::clearAll());
+        const QDate today = QDate::currentDate();
+        const QDate before = QDate(today.year(), today.month(), 1).addMonths(-1);
+        const QDate sameDay = before.addDays(std::min(today.day(), before.daysInMonth()) - 1);
+        const QDate lastDay = QDate(before.year(), before.month(), before.daysInMonth());
+        AccountRecord bank;
+        bank.id = u"bank-c"_s;
+        bank.itemId = u"item-cc"_s;
+        bank.type = u"BANK"_s;
+        QVERIFY(Database::replaceAccounts(bank.itemId, {bank}));
+        auto tx = [&](const QString &id, const QDate &date, double amount) {
+            TransactionRecord t;
+            t.id = id;
+            t.accountId = bank.id;
+            t.date = date;
+            t.sourceDate = date;
+            t.category = u"Groceries"_s;
+            t.normalizedAmount = amount;
+            t.status = u"POSTED"_s;
+            return t;
+        };
+        QVERIFY(Database::replaceTransactions(bank.id,
+                                              QDate(),
+                                              {tx(u"c-now"_s, today, -300), tx(u"c-same"_s, sameDay, -100), tx(u"c-late"_s, lastDay, -500)}));
+        // A card purchase and its partial refund: the refund lowers the
+        // category's spending.
+        AccountRecord card;
+        card.id = u"card-c"_s;
+        card.itemId = u"item-cc"_s;
+        card.type = u"CREDIT"_s;
+        QVERIFY(Database::replaceAccounts(card.itemId, {bank, card}));
+        TransactionRecord purchase = tx(u"c-buy"_s, today, -200);
+        purchase.accountId = card.id;
+        TransactionRecord refund = tx(u"c-refund"_s, today, 50);
+        refund.accountId = card.id;
+        QVERIFY(Database::replaceTransactions(card.id, QDate(), {purchase, refund}));
+
+        CategorySpendModel spending;
+        spending.reload();
+        QCOMPARE(spending.get(0).value(u"amount"_s).toDouble(), 300.0 + 200 - 50);
+        // The row on the last day falls after today's day unless today is the
+        // month's last day (or the month before is shorter).
+        const double before_ = lastDay > sameDay ? 100.0 : 600.0;
+        QCOMPARE(spending.get(0).value(u"previousAmount"_s).toDouble(), before_);
+        QCOMPARE(spending.get(0).value(u"change"_s).toDouble(), (450.0 - before_) / before_);
+
+        // The month before against the one before it: whole months.
+        spending.setMonth(before.toString(u"yyyy-MM"_s));
+        spending.reload();
+        QCOMPARE(spending.get(0).value(u"amount"_s).toDouble(), 600.0);
+        QVERIFY(spending.get(0).value(u"change"_s).isNull());
     }
 
     void billHistory()
