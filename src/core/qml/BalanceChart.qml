@@ -34,9 +34,17 @@ Item {
         opacity: 0.7
     }
 
+    // The axis labels' own font, from a label: Kirigami.Theme on a
+    // TextMetrics (not an item) gave Android's default font, narrower
+    // than the labels', and the values spilled into the card's padding.
+    QQC2.Label {
+        id: axisFont
+        visible: false
+        font: Kirigami.Theme.smallFont
+    }
     TextMetrics {
         id: widestValue
-        font: Kirigami.Theme.smallFont
+        font: axisFont.font
         text: {
             const top = root.axisText(root.axis.to);
             const bottom = root.axisText(root.axis.from);

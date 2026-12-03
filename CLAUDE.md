@@ -89,7 +89,11 @@ app (not the widget) also targets Android.
   bill N − K months after the open one.
 - **Card page:** `BillChartModel` (the last 6 closed bills, oldest first, then the open one; each
   bar in `closed` or `open`, stacked, so the open one gets its own color) drawn by `BillsChart`;
-  a bar or a bill row opens that bill's transactions. "vs. previous" compares closed bills only (the
+  a bar or a bill row opens that bill's transactions. Phones: 4 closed + the open one, bars at
+  `barShare` 0.65 of their column (centered; fewer bars would grow wide), and a tap selects a bar
+  (`selectable`) whose bill shows in a tinted row under the chart, the way into it (a tooltip under
+  the finger covered the card). Bill rows: month + amount, then due date + a colored "+12%" (red =
+  grew), text in line with the card title (`Layout` margins of minus the row's padding). "vs. previous" compares closed bills only (the
   open one grows until it closes). Bill page titles come from `MoneyFormat::billTitle()` (month
   name inside a sentence: lowercase in Portuguese). `--page card` opens the first card (tests,
   screenshots; not in `--help`).
@@ -108,7 +112,10 @@ app (not the widget) also targets Android.
   width: in the balance chart the first/last days sit half a date label (plus `largeSpacing`)
   from the edges and the line continues flat from there to the edges. The continuation's line is
   antialiased (same sub-pixel height as `LineChart`), its fill is not, and x positions are whole
-  pixels; otherwise a step or a darker column shows at the junction.
+  pixels; otherwise a step or a darker column shows at the junction. The value axis is as wide as
+  a `TextMetrics` of its widest label whose font comes from a hidden `QQC2.Label`: with
+  `Kirigami.Theme.smallFont` on the `TextMetrics` itself (not an item) it measured narrower than
+  the labels on Android (they spilled into the card's padding) and wider on the desktop (indented).
 - **Color theme** (Settings → Appearance → Theme, `Config.theme`: "", "light", "dark";
   `src/app/colorscheme.cpp`, every platform, the app only; `--theme` overrides it for one run):
   Light/Dark activate Breeze Light/Dark with `KColorSchemeManager` (the KColorScheme library
