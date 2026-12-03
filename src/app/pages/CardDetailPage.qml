@@ -65,12 +65,17 @@ Kirigami.ScrollablePage {
         });
     }
 
-    // The last bill's due date, and how far it is while it is still to pay.
+    // The last bill's due date, and how far it is (or how long ago it was)
+    // while no payment is found for it.
     readonly property string lastDueText: {
         const label = card.lastBillDueLabel ?? "";
         const days = card.lastBillDueIn;
-        if (days === undefined || days === null || days < 0 || (card.lastBillPaid ?? false)) {
+        if (days === undefined || days === null || (card.lastBillPaid ?? false)) {
             return label;
+        }
+        if (days < 0) {
+            return i18ncp("@label bill due date; %2 date, %1 days before today", "%2 · was due %1 day ago", "%2 · was due %1 days ago",
+                          -days, label);
         }
         if (days === 0) {
             return i18nc("@label bill due date; %1 date", "%1 · today", label);
