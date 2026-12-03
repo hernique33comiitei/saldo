@@ -301,6 +301,8 @@ from it (enforced, see Rule).
     its round − / + (replacing them left the old ones computing on a null parent), and asks for a
     width that leaves the value room.
   - `Banner` keeps its icon centered on wrapped text (Kirigami pins it to the top).
+  - `Menu` keeps the safe area's margins (the window is drawn behind the system bars): the
+    statement's long category menu ended under the navigation buttons.
   - `BillsChart`'s hover `MouseArea` keeps `hoverEnabled` off on phones: with it, a finger
     that scrolled the page onto the chart left the tooltip up after it lifted.
   - Buttons Kirigami draws itself (page headers' actions, back and overflow, the drawer's ☰) get
