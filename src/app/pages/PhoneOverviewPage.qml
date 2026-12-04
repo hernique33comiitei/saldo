@@ -156,10 +156,12 @@ RefreshablePage {
                             fontSizeMode: Text.HorizontalFit
                             minimumPointSize: Kirigami.Theme.defaultFont.pointSize * 0.8
                         }
+                        // Wrapped, not cut: with Android's fonts a half-width
+                        // tile cut "4 investimentos" and "vence 10/12/2026".
                         QQC2.Label {
                             Layout.fillWidth: true
                             text: tile.modelData.caption
-                            elide: Text.ElideRight
+                            wrapMode: Text.Wrap
                             font: Kirigami.Theme.smallFont
                             opacity: 0.7
                         }
@@ -276,25 +278,35 @@ RefreshablePage {
                 Layout.preferredHeight: UI.Tokens.barThickness
                 ratio: FinanceSummary.cardUsedRatio
             }
-            RowLayout {
+            // The share and the total side by side when both fit, one under
+            // the other otherwise: at 360 dp the share came out as "49% u…".
+            GridLayout {
+                id: limitFooter
                 Layout.fillWidth: true
-                spacing: Kirigami.Units.largeSpacing
+                columns: width >= usedShare.implicitWidth + limitTotal.implicitWidth + columnSpacing ? 2 : 1
+                columnSpacing: Kirigami.Units.largeSpacing
+                rowSpacing: 0
                 QQC2.Label {
+                    id: usedShare
                     Layout.fillWidth: true
                     text: i18n("%1% used", Math.round(FinanceSummary.cardUsedRatio * 100))
-                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
                     font: Kirigami.Theme.smallFont
                     opacity: 0.8
                 }
-                QQC2.Label {
-                    text: i18n("Total limit")
-                    font: Kirigami.Theme.smallFont
-                    opacity: 0.8
-                }
-                MoneyLabel {
-                    value: FinanceSummary.cardLimit
-                    font: Kirigami.Theme.smallFont
-                    opacity: 0.8
+                RowLayout {
+                    id: limitTotal
+                    spacing: Kirigami.Units.largeSpacing
+                    QQC2.Label {
+                        text: i18n("Total limit")
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.8
+                    }
+                    MoneyLabel {
+                        value: FinanceSummary.cardLimit
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.8
+                    }
                 }
             }
         }
