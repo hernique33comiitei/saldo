@@ -274,13 +274,26 @@ RefreshablePage {
                 visible: !page.phone && list.count > 0
                 font: Kirigami.Theme.smallFont
                 opacity: 0.8
-                // Narrow windows: the net on a line of its own, not cut off.
                 wrapMode: Text.Wrap
-                text: i18np("%1 transaction · Income %2 · Expenses %3 · Net %4", "%1 transactions · Income %2 · Expenses %3 · Net %4",
-                            transactions.totalCount,
-                            Config.privacyMode ? Money.masked : Money.format(transactions.totalIncome),
-                            Config.privacyMode ? Money.masked : Money.format(transactions.totalExpense),
-                            Config.privacyMode ? Money.masked : Money.formatSigned(transactions.net))
+                // Narrow (the filters one under the other, as beside the
+                // overview): one number per line; as one sentence it wrapped
+                // anywhere, "Net" at the end of a line and its amount below.
+                text: {
+                    const income = Config.privacyMode ? Money.masked : Money.format(transactions.totalIncome);
+                    const expense = Config.privacyMode ? Money.masked : Money.format(transactions.totalExpense);
+                    const net = Config.privacyMode ? Money.masked : Money.formatSigned(transactions.net);
+                    if (!filters.stacked) {
+                        return i18np("%1 transaction · Income %2 · Expenses %3 · Net %4", "%1 transactions · Income %2 · Expenses %3 · Net %4",
+                                     transactions.totalCount, income, expense, net);
+                    }
+                    return [
+                        i18ncp("@info how many transactions the filters match, on a line of its own", "%1 transaction", "%1 transactions",
+                               transactions.totalCount),
+                        i18nc("@info income of the filtered transactions, on a line of its own", "Income %1", income),
+                        i18nc("@info expenses of the filtered transactions, on a line of its own", "Expenses %1", expense),
+                        i18nc("@info income minus expenses of the filtered transactions, on a line of its own", "Net %1", net)
+                    ].join("\n");
+                }
             }
         }
         background: Rectangle {
