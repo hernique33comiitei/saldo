@@ -61,10 +61,15 @@ const char *const SchemaStatements[] = {
     "CREATE TABLE IF NOT EXISTS transaction_overrides (id TEXT PRIMARY KEY, internal INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS balance_snapshots ("
     " day TEXT NOT NULL, account_id TEXT NOT NULL, balance REAL, PRIMARY KEY (day, account_id))",
+    // Recurrences (Recurring::Recurrence::key) the user said are not one.
+    // A new user-data table needs no SchemaVersion bump: this runs on every
+    // start and a rebuild never drops it.
+    "CREATE TABLE IF NOT EXISTS recurring_overrides (key TEXT PRIMARY KEY, recurring INTEGER NOT NULL)",
 };
 
 // Cache tables: dropped on schema changes and cleared by clearAll(). The user's
-// own data (transaction_overrides, balance_snapshots) is never in this list.
+// own data (transaction_overrides, balance_snapshots, recurring_overrides) is
+// never in this list.
 const char *const Tables[] = {"items", "accounts", "transactions", "bills", "investments", "categories", "meta"};
 
 QString connectionName()
@@ -878,6 +883,30 @@ bool Database::setInternalOverride(const QString &transactionId, int value)
         query.addBindValue(value ? 1 : 0);
     }
     return exec(query) && detectInternalTransfers();
+}
+
+QStringList Database::notRecurringKeys()
+{
+    QSqlQuery query(connection());
+    QStringList keys;
+    if (query.exec(u"SELECT key FROM recurring_overrides WHERE recurring = 0"_s)) {
+        while (query.next()) {
+            keys.append(query.value(0).toString());
+        }
+    }
+    return keys;
+}
+
+bool Database::setNotRecurring(const QString &key, bool notRecurring)
+{
+    QSqlQuery query(connection());
+    if (notRecurring) {
+        query.prepare(u"INSERT OR REPLACE INTO recurring_overrides (key, recurring) VALUES (?, 0)"_s);
+    } else {
+        query.prepare(u"DELETE FROM recurring_overrides WHERE key = ?"_s);
+    }
+    query.addBindValue(key);
+    return exec(query);
 }
 
 bool Database::recordBalanceSnapshot(const QDate &day)

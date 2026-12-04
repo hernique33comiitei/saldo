@@ -168,6 +168,62 @@ RefreshablePage {
             }
         }
 
+        // Recurring charges (the Planning section: no tab of its own), with
+        // the latest price increase.
+        RecurringModel {
+            id: recurring
+        }
+        UI.Card {
+            Layout.fillWidth: true
+            visible: FinanceSummary.hasData && recurring.expenseCount > 0
+            title: i18n("Recurring")
+            headerActions: [
+                Kirigami.Action {
+                    text: i18nc("@action:button open the recurring charges page", "See All")
+                    icon.name: "go-next-symbolic"
+                    onTriggered: applicationWindow().showPage("recurring")
+                }
+            ]
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.largeSpacing
+                UI.IconBadge {
+                    source: "media-playlist-repeat"
+                    tint: Kirigami.Theme.neutralTextColor
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+                    MoneyLabel {
+                        Layout.fillWidth: true
+                        value: recurring.monthlyExpenses
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * UI.Tokens.fontMoneyMedium
+                        font.weight: Font.Bold
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPointSize: Kirigami.Theme.defaultFont.pointSize * 0.8
+                    }
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        text: i18np("per month · %1 subscription or bill", "per month · %1 subscriptions and bills", recurring.expenseCount)
+                        wrapMode: Text.Wrap
+                        font: Kirigami.Theme.smallFont
+                        opacity: 0.7
+                    }
+                }
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: recurring.increases.length > 0
+                text: recurring.increases.length > 0
+                      ? i18nc("@info a recurring charge's price went up: name, change", "%1 went up %2", recurring.increases[0].name,
+                              Money.signedPercent(recurring.increases[0].change))
+                      : ""
+                wrapMode: Text.Wrap
+                color: Kirigami.Theme.neutralTextColor
+            }
+        }
+
         // Credit limit as a bar: used and available above it, the share and
         // the total below.
         UI.Card {

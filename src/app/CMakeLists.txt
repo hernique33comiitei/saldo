@@ -15,6 +15,7 @@ set(SALDO_APP_QML_FILES
     pages/AboutPage.qml
     pages/PhoneOverviewPage.qml
     pages/GalleryPage.qml
+    pages/RecurringPage.qml
     components/StatCard.qml
     components/RefreshablePage.qml
     components/SyncBanner.qml
@@ -31,6 +32,7 @@ set(SALDO_APP_QML_FILES
     components/MonthInsights.qml
     components/ChangeLabel.qml
     components/PrivacyAction.qml
+    components/RecurringDialog.qml
 )
 # Serve every QML file from the module root so they see each other.
 foreach(_file ${SALDO_APP_QML_FILES})
@@ -79,7 +81,7 @@ if(ANDROID)
         dialog-ok-apply document-edit document-export document-save edit-clear-history edit-delete edit-paste edit-find edit-undo
         emblem-ok-symbolic error-symbolic exchange-positions firewall-applet-shields_up-symbolic food globe go-down-symbolic go-home-symbolic go-up-symbolic
         go-next-symbolic help-about help-contents help-donate input-gamepad-symbolic internet-services-symbolic list-add list-remove love mail-sent
-        network-connect open-link-symbolic phone-symbolic tag-symbolic taxes-finances tools-report-bug video-symbolic view-bank
+        media-playlist-repeat network-connect open-link-symbolic phone-symbolic tag-symbolic taxes-finances tools-report-bug video-symbolic view-bank
         view-financial-account-checking view-financial-account-credit-card
         view-financial-account-credit-card-symbolic view-financial-account-investment
         view-financial-account-savings

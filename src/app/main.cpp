@@ -162,7 +162,7 @@ int main(int argc, char *argv[])
     about.setupCommandLine(&parser);
     const QCommandLineOption demoOption(u"demo"_s, i18n("Show fake demo data instead of your Meu Pluggy accounts."));
     const QCommandLineOption pageOption(u"page"_s,
-                                        i18n("Page to open: overview, accounts, cards, transactions, investments, settings, setup or about."),
+                                        i18n("Page to open: overview, accounts, cards, transactions, investments, recurring, settings, setup or about."),
                                         i18nc("command line value name", "page"));
     parser.addOption(demoOption);
     parser.addOption(pageOption);

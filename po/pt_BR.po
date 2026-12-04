@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: saldo 0.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/hernique33comiitei/saldo/issues\n"
-"POT-Creation-Date: 2026-12-03 12:37-0300\n"
+"POT-Creation-Date: 2026-12-04 00:19-0300\n"
 "PO-Revision-Date: 2026-11-21 12:00-0300\n"
 "Last-Translator: Henrique Oliveira <henriik.dev@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -45,10 +45,10 @@ msgstr ""
 #: src/app/main.cpp:165
 msgid ""
 "Page to open: overview, accounts, cards, transactions, investments, "
-"settings, setup or about."
+"recurring, settings, setup or about."
 msgstr ""
 "Página a abrir: overview, accounts, cards, transactions, investments, "
-"settings, setup ou about."
+"recurring, settings, setup ou about."
 
 #: src/app/main.cpp:166
 msgctxt "command line value name"
@@ -213,6 +213,56 @@ msgstr "Desatualizada"
 #: src/core/models/itemsmodel.cpp:34
 msgid "Waiting for user action"
 msgstr "Aguardando ação do usuário"
+
+#: src/core/models/recurringmodel.cpp:25
+msgctxt "@item how often a charge repeats"
+msgid "Weekly"
+msgstr "Semanal"
+
+#: src/core/models/recurringmodel.cpp:27
+msgctxt "@item how often a charge repeats"
+msgid "Every two weeks"
+msgstr "Quinzenal"
+
+#: src/core/models/recurringmodel.cpp:29
+msgctxt "@item how often a charge repeats"
+msgid "Monthly"
+msgstr "Mensal"
+
+#: src/core/models/recurringmodel.cpp:31
+msgctxt "@item how often a charge repeats"
+msgid "Every three months"
+msgstr "Trimestral"
+
+#: src/core/models/recurringmodel.cpp:33
+msgctxt "@item how often a charge repeats"
+msgid "Every six months"
+msgstr "Semestral"
+
+#: src/core/models/recurringmodel.cpp:35
+msgctxt "@item how often a charge repeats"
+msgid "Yearly"
+msgstr "Anual"
+
+#: src/core/models/recurringmodel.cpp:65
+msgctxt "@title:group recurring charges"
+msgid "Expenses"
+msgstr "Saídas"
+
+#: src/core/models/recurringmodel.cpp:67
+msgctxt "@title:group recurring payments received"
+msgid "Income"
+msgstr "Entradas"
+
+#: src/core/models/recurringmodel.cpp:69
+msgctxt "@title:group recurring charges that stopped"
+msgid "Stopped"
+msgstr "Pararam"
+
+#: src/core/models/recurringmodel.cpp:71
+msgctxt "@title:group recurrences the user dismissed"
+msgid "Not recurring"
+msgstr "Não recorrentes"
 
 #: src/core/models/transactionsmodel.cpp:230
 msgid ""
@@ -657,7 +707,7 @@ msgstr[1] "%1 conexões"
 #: plasmoid/package/contents/ui/main.qml:60 src/app/pages/AccountsPage.qml:19
 #: src/app/pages/CardsPage.qml:21 src/app/pages/InvestmentsPage.qml:19
 #: src/app/pages/OverviewPage.qml:32 src/app/pages/PhoneOverviewPage.qml:32
-#: src/app/pages/TransactionsPage.qml:35
+#: src/app/pages/RecurringPage.qml:22 src/app/pages/TransactionsPage.qml:35
 msgid "Refresh"
 msgstr "Atualizar"
 
@@ -683,13 +733,13 @@ msgid "Summary"
 msgstr "Resumo"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:144
-#: src/app/pages/OverviewPage.qml:140 src/app/pages/PhoneOverviewPage.qml:179
+#: src/app/pages/OverviewPage.qml:140 src/app/pages/PhoneOverviewPage.qml:235
 msgid "Cards"
 msgstr "Cartões"
 
-#: plasmoid/package/contents/ui/FullRepresentation.qml:147 src/app/Main.qml:226
-#: src/app/pages/CardDetailPage.qml:119 src/app/pages/CardDetailPage.qml:251
-#: src/app/pages/CardDetailPage.qml:341 src/app/pages/TransactionsPage.qml:29
+#: plasmoid/package/contents/ui/FullRepresentation.qml:147 src/app/Main.qml:227
+#: src/app/pages/CardDetailPage.qml:119 src/app/pages/CardDetailPage.qml:252
+#: src/app/pages/CardDetailPage.qml:342 src/app/pages/TransactionsPage.qml:29
 msgid "Transactions"
 msgstr "Transações"
 
@@ -748,22 +798,22 @@ msgid "Next bills"
 msgstr "Próxima fatura"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:274
-#: src/app/pages/OverviewPage.qml:136 src/app/pages/PhoneOverviewPage.qml:176
+#: src/app/pages/OverviewPage.qml:136 src/app/pages/PhoneOverviewPage.qml:232
 msgid "Credit limit"
 msgstr "Limite de crédito"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:294
-#: src/app/pages/OverviewPage.qml:182 src/app/pages/PhoneOverviewPage.qml:234
+#: src/app/pages/OverviewPage.qml:182 src/app/pages/PhoneOverviewPage.qml:290
 msgid "Total limit"
 msgstr "Limite total"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:300
-#: src/app/pages/OverviewPage.qml:191 src/app/pages/PhoneOverviewPage.qml:190
+#: src/app/pages/OverviewPage.qml:191 src/app/pages/PhoneOverviewPage.qml:246
 msgid "Used"
 msgstr "Usado"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:305
-#: src/app/pages/OverviewPage.qml:198 src/app/pages/PhoneOverviewPage.qml:191
+#: src/app/pages/OverviewPage.qml:198 src/app/pages/PhoneOverviewPage.qml:247
 msgid "Available"
 msgstr "Disponível"
 
@@ -859,20 +909,20 @@ msgstr ""
 msgid "Set Up Meu Pluggy"
 msgstr "Configurar o Meu Pluggy"
 
-#: src/app/components/PhoneCardRow.qml:81 src/app/pages/CardsPage.qml:53
+#: src/app/components/PhoneCardRow.qml:86 src/app/pages/CardsPage.qml:53
 msgid "%1 used (%2)"
 msgstr "%1 usado (%2)"
 
-#: src/app/components/PhoneCardRow.qml:87 src/app/pages/CardsPage.qml:59
-#: src/core/qml/CardContent.qml:76
+#: src/app/components/PhoneCardRow.qml:93 src/app/pages/CardsPage.qml:59
+#: src/core/qml/CardContent.qml:84
 msgid "%1 available"
 msgstr "%1 disponível"
 
-#: src/app/components/PhoneCardRow.qml:97 src/core/qml/CardContent.qml:85
+#: src/app/components/PhoneCardRow.qml:103 src/core/qml/CardContent.qml:93
 msgid "Not counted in the overall limit"
 msgstr "Fora do limite geral"
 
-#: src/app/components/PhoneCardRow.qml:98 src/core/qml/CardContent.qml:86
+#: src/app/components/PhoneCardRow.qml:104 src/core/qml/CardContent.qml:94
 msgid "Shares the limit of another card; counted once"
 msgstr "Divide o limite com outro cartão; contado uma vez"
 
@@ -905,21 +955,81 @@ msgid_plural "%1 investments"
 msgstr[0] "%1 investimento"
 msgstr[1] "%1 investimentos"
 
-#: src/app/components/PhoneDrawerContent.qml:99 src/app/Main.qml:195
+#: src/app/components/PhoneDrawerContent.qml:103
+msgctxt "@title:group section of the menu"
+msgid "Planning"
+msgstr "Planejamento"
+
+#: src/app/components/PhoneDrawerContent.qml:109 src/app/Main.qml:251
+#: src/app/pages/PhoneOverviewPage.qml:179 src/app/pages/RecurringPage.qml:18
+msgid "Recurring"
+msgstr "Recorrentes"
+
+#: src/app/components/PhoneDrawerContent.qml:122 src/app/Main.qml:196
 #: src/app/pages/SetupPage.qml:84
 msgid "Connect Meu Pluggy"
 msgstr "Conectar o Meu Pluggy"
 
-#: src/app/components/PhoneDrawerContent.qml:105
-#: src/app/components/SyncBanner.qml:30 src/app/Main.qml:246
+#: src/app/components/PhoneDrawerContent.qml:128
+#: src/app/components/SyncBanner.qml:30 src/app/Main.qml:264
 #: src/app/pages/SettingsPage.qml:90
 msgid "Settings"
 msgstr "Configurações"
 
-#: src/app/components/PhoneDrawerContent.qml:111 src/app/Main.qml:254
+#: src/app/components/PhoneDrawerContent.qml:134 src/app/Main.qml:272
 #: src/app/pages/AboutPage.qml:111
 msgid "About Saldo"
 msgstr "Sobre o Saldo"
+
+#: src/app/components/RecurringDialog.qml:31
+#: src/app/components/TransactionDialog.qml:28
+msgid "Close"
+msgstr "Fechar"
+
+#: src/app/components/RecurringDialog.qml:50
+msgid "How often:"
+msgstr "Frequência:"
+
+#: src/app/components/RecurringDialog.qml:55
+msgid "Expected on:"
+msgstr "Esperada em:"
+
+#: src/app/components/RecurringDialog.qml:55
+msgid "Next on:"
+msgstr "Próxima em:"
+
+#: src/app/components/RecurringDialog.qml:59
+msgid "Last on:"
+msgstr "Última em:"
+
+#: src/app/components/RecurringDialog.qml:64
+msgid "Per month:"
+msgstr "Por mês:"
+
+#: src/app/components/RecurringDialog.qml:75
+msgid "Latest charges"
+msgstr "Últimas cobranças"
+
+#: src/app/components/RecurringDialog.qml:103
+msgid ""
+"You said this is not recurring: it is left out of the list and its totals."
+msgstr "Você disse que isto não é recorrente: fica fora da lista e dos totais."
+
+#: src/app/components/RecurringDialog.qml:104
+msgid ""
+"Found because it came at a steady rhythm. If it is not a recurring charge, "
+"leave it out."
+msgstr ""
+"Encontrada porque veio num ritmo constante. Se não for uma cobrança "
+"recorrente, tire da lista."
+
+#: src/app/components/RecurringDialog.qml:110
+msgid "Recurring After All"
+msgstr "É recorrente"
+
+#: src/app/components/RecurringDialog.qml:110
+msgid "Not Recurring"
+msgstr "Não é recorrente"
 
 #: src/app/components/RenameConnectionDialog.qml:26
 msgid "Name This Connection"
@@ -968,10 +1078,6 @@ msgstr "próxima atualização em breve"
 #: src/app/components/SyncStatusLabel.qml:28
 msgid "last checked %1"
 msgstr "última verificação %1"
-
-#: src/app/components/TransactionDialog.qml:28
-msgid "Close"
-msgstr "Fechar"
 
 #: src/app/components/TransactionDialog.qml:49
 msgid "Date:"
@@ -1024,46 +1130,51 @@ msgstr "Conta como entrada ou saída."
 msgid "Use Automatic Detection"
 msgstr "Usar detecção automática"
 
-#: src/app/Main.qml:202 src/app/pages/OverviewPage.qml:26
+#: src/app/Main.qml:203 src/app/pages/OverviewPage.qml:26
 #: src/app/pages/PhoneOverviewPage.qml:28
 msgid "Overview"
 msgstr "Visão geral"
 
-#: src/app/Main.qml:210 src/app/pages/AccountsPage.qml:15
+#: src/app/Main.qml:211 src/app/pages/AccountsPage.qml:15
 msgid "Accounts"
 msgstr "Contas"
 
-#: src/app/Main.qml:218 src/app/pages/CardsPage.qml:17
+#: src/app/Main.qml:219 src/app/pages/CardsPage.qml:17
 msgid "Credit Cards"
 msgstr "Cartões de crédito"
 
-#: src/app/Main.qml:234 src/app/pages/InvestmentsPage.qml:15
+#: src/app/Main.qml:235 src/app/pages/InvestmentsPage.qml:15
 msgid "Investments"
 msgstr "Investimentos"
 
-#: src/app/Main.qml:273
+#: src/app/Main.qml:245
+msgctxt "@title:group section of the sidebar"
+msgid "Planning"
+msgstr "Planejamento"
+
+#: src/app/Main.qml:291
 msgctxt "@title:tab short label, about 8 characters fit on phones"
 msgid "Overview"
 msgstr "Resumo"
 
-#: src/app/Main.qml:279
+#: src/app/Main.qml:297
 msgctxt "@title:tab short label, about 8 characters fit on phones"
 msgid "Accounts"
 msgstr "Contas"
 
-#: src/app/Main.qml:285
+#: src/app/Main.qml:303
 msgctxt "@title:tab short label, about 8 characters fit on phones"
 msgid "Cards"
 msgstr "Cartões"
 
-#: src/app/Main.qml:291
+#: src/app/Main.qml:309
 msgctxt ""
 "@title:tab short label for the transactions list, about 8 characters fit on "
 "phones"
 msgid "Activity"
 msgstr "Extrato"
 
-#: src/app/Main.qml:297
+#: src/app/Main.qml:315
 msgctxt ""
 "@title:tab short label for the investments page, about 8 characters fit on "
 "phones"
@@ -1152,106 +1263,106 @@ msgstr "Cartão de crédito"
 msgid "“Used” is everything not paid yet, future installments included."
 msgstr "“Usado” é tudo o que ainda não foi pago, parcelas futuras incluídas."
 
-#: src/app/pages/CardDetailPage.qml:161
+#: src/app/pages/CardDetailPage.qml:162
 msgid "Count this card in the overall limit"
 msgstr "Contar este cartão no limite geral"
 
-#: src/app/pages/CardDetailPage.qml:178
+#: src/app/pages/CardDetailPage.qml:179
 msgid "Current bill (open)"
 msgstr "Fatura atual (aberta)"
 
-#: src/app/pages/CardDetailPage.qml:189
+#: src/app/pages/CardDetailPage.qml:190
 msgid "This institution does not tell which purchases are on the open bill."
 msgstr "Esta instituição não informa quais compras estão na fatura aberta."
 
-#: src/app/pages/CardDetailPage.qml:194
+#: src/app/pages/CardDetailPage.qml:195
 msgid "Closes around"
 msgstr "Fecha por volta de"
 
-#: src/app/pages/CardDetailPage.qml:198
+#: src/app/pages/CardDetailPage.qml:199
 msgid "Due around"
 msgstr "Vence por volta de"
 
-#: src/app/pages/CardDetailPage.qml:204
+#: src/app/pages/CardDetailPage.qml:205
 msgctxt "@label installments of past purchases still to be billed"
 msgid "Future installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:214
+#: src/app/pages/CardDetailPage.qml:215
 msgid "Last closed bill"
 msgstr "Última fatura fechada"
 
-#: src/app/pages/CardDetailPage.qml:220
+#: src/app/pages/CardDetailPage.qml:221
 msgid "Due on"
 msgstr "Vence em"
 
-#: src/app/pages/CardDetailPage.qml:225
+#: src/app/pages/CardDetailPage.qml:226
 msgid "Compared with the bill before"
 msgstr "Comparada com a anterior"
 
-#: src/app/pages/CardDetailPage.qml:230
+#: src/app/pages/CardDetailPage.qml:231
 msgid "Minimum payment"
 msgstr "Pagamento mínimo"
 
-#: src/app/pages/CardDetailPage.qml:234
+#: src/app/pages/CardDetailPage.qml:235
 msgid "Status"
 msgstr "Situação"
 
-#: src/app/pages/CardDetailPage.qml:235
+#: src/app/pages/CardDetailPage.qml:236
 msgid "Paid"
 msgstr "Paga"
 
-#: src/app/pages/CardDetailPage.qml:236
+#: src/app/pages/CardDetailPage.qml:237
 msgid "No payment found yet"
 msgstr "Nenhum pagamento encontrado ainda"
 
-#: src/app/pages/CardDetailPage.qml:237
+#: src/app/pages/CardDetailPage.qml:238
 msgid "%1 still to pay"
 msgstr "Faltam %1"
 
-#: src/app/pages/CardDetailPage.qml:248
+#: src/app/pages/CardDetailPage.qml:249
 msgctxt "@title:group installments of past purchases still to be billed"
 msgid "Future installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:253
+#: src/app/pages/CardDetailPage.qml:254
 msgctxt "@title page of installments still to be billed"
 msgid "Future Installments"
 msgstr "Parcelas futuras"
 
-#: src/app/pages/CardDetailPage.qml:261
+#: src/app/pages/CardDetailPage.qml:262
 msgctxt "@label a later bill: its month, how many installments it has"
 msgid "%2 · %1 installment"
 msgid_plural "%2 · %1 installments"
 msgstr[0] "%2 · %1 parcela"
 msgstr[1] "%2 · %1 parcelas"
 
-#: src/app/pages/CardDetailPage.qml:270
+#: src/app/pages/CardDetailPage.qml:271
 msgid "Bills"
 msgstr "Faturas"
 
-#: src/app/pages/CardDetailPage.qml:280
+#: src/app/pages/CardDetailPage.qml:281
 msgctxt "@label the open bill; %1 bill title"
 msgid "%1 (open)"
 msgstr "%1 (aberta)"
 
-#: src/app/pages/CardDetailPage.qml:283
+#: src/app/pages/CardDetailPage.qml:284
 msgctxt "@info the open bill; %1 date"
 msgid "Closes around %1"
 msgstr "Fecha por volta de %1"
 
-#: src/app/pages/CardDetailPage.qml:284 src/app/pages/CardDetailPage.qml:321
+#: src/app/pages/CardDetailPage.qml:285 src/app/pages/CardDetailPage.qml:322
 msgctxt "@label a bill's due date"
 msgid "Due %1"
 msgstr "Vencimento em %1"
 
-#: src/app/pages/CardDetailPage.qml:285 src/app/pages/CardDetailPage.qml:310
-#: src/app/pages/CardDetailPage.qml:343
+#: src/app/pages/CardDetailPage.qml:286 src/app/pages/CardDetailPage.qml:311
+#: src/app/pages/CardDetailPage.qml:344
 msgctxt "@title page of the open card bill"
 msgid "Open Bill"
 msgstr "Fatura aberta"
 
-#: src/app/pages/CardDetailPage.qml:332
+#: src/app/pages/CardDetailPage.qml:333
 msgid "This institution does not share past bills through Pluggy."
 msgstr "Esta instituição não compartilha faturas anteriores pela Pluggy."
 
@@ -1304,31 +1415,102 @@ msgstr[1] "%1 contas · %2 depois da próxima fatura"
 msgid "due %1"
 msgstr "vence %1"
 
-#: src/app/pages/OverviewPage.qml:218 src/app/pages/PhoneOverviewPage.qml:250
+#: src/app/pages/OverviewPage.qml:218 src/app/pages/PhoneOverviewPage.qml:306
 msgid "Spending by category"
 msgstr "Gastos por categoria"
 
-#: src/app/pages/OverviewPage.qml:279 src/app/pages/PhoneOverviewPage.qml:341
+#: src/app/pages/OverviewPage.qml:279 src/app/pages/PhoneOverviewPage.qml:397
 msgid "No expenses in this month."
 msgstr "Nenhum gasto neste mês."
 
-#: src/app/pages/OverviewPage.qml:297 src/app/pages/PhoneOverviewPage.qml:351
+#: src/app/pages/OverviewPage.qml:297 src/app/pages/PhoneOverviewPage.qml:407
 #: src/app/pages/TransactionsPage.qml:106
 msgid "Income and expenses"
 msgstr "Entradas e saídas"
 
-#: src/app/pages/OverviewPage.qml:378 src/app/pages/PhoneOverviewPage.qml:366
+#: src/app/pages/OverviewPage.qml:378 src/app/pages/PhoneOverviewPage.qml:422
 msgid "Balance in accounts, last 90 days"
 msgstr "Saldo em contas, últimos 90 dias"
 
-#: src/app/pages/OverviewPage.qml:392 src/app/pages/PhoneOverviewPage.qml:379
+#: src/app/pages/OverviewPage.qml:392 src/app/pages/PhoneOverviewPage.qml:435
 msgid "Saldo records the balance once a day; the history starts on %1."
 msgstr "O Saldo registra o saldo uma vez por dia; o histórico começa em %1."
 
-#: src/app/pages/PhoneOverviewPage.qml:228 src/core/qml/LimitBar.qml:19
+#: src/app/pages/PhoneOverviewPage.qml:182
+msgctxt "@action:button open the recurring charges page"
+msgid "See All"
+msgstr "Ver todas"
+
+#: src/app/pages/PhoneOverviewPage.qml:208
+msgid "per month · %1 subscription or bill"
+msgid_plural "per month · %1 subscriptions and bills"
+msgstr[0] "por mês · %1 assinatura ou conta"
+msgstr[1] "por mês · %1 assinaturas e contas"
+
+#: src/app/pages/PhoneOverviewPage.qml:219
+msgctxt "@info a recurring charge's price went up: name, change"
+msgid "%1 went up %2"
+msgstr "%1 subiu %2"
+
+#: src/app/pages/PhoneOverviewPage.qml:284 src/core/qml/LimitBar.qml:19
 #, javascript-format
 msgid "%1% used"
 msgstr "%1% usado"
+
+#: src/app/pages/RecurringPage.qml:31
+msgid "Show Not Recurring"
+msgstr "Mostrar não recorrentes"
+
+#: src/app/pages/RecurringPage.qml:53
+msgid "Expenses per month"
+msgstr "Saídas por mês"
+
+#: src/app/pages/RecurringPage.qml:59
+msgid "Per year"
+msgstr "Por ano"
+
+#: src/app/pages/RecurringPage.qml:65
+msgid "Income per month"
+msgstr "Entradas por mês"
+
+#: src/app/pages/RecurringPage.qml:82
+msgctxt ""
+"@info a recurring charge's price went up: name, old amount, new amount, "
+"change"
+msgid "%1 went up from %2 to %3 (%4)"
+msgstr "%1: de %2 para %3 (%4)"
+
+#: src/app/pages/RecurringPage.qml:134
+msgctxt "@info rhythm · date"
+msgid "%1 · last %2"
+msgstr "%1 · última %2"
+
+#: src/app/pages/RecurringPage.qml:136
+msgctxt "@info rhythm · date"
+msgid "%1 · expected %2"
+msgstr "%1 · esperada %2"
+
+#: src/app/pages/RecurringPage.qml:137
+msgctxt "@info rhythm · date"
+msgid "%1 · next %2"
+msgstr "%1 · próxima %2"
+
+#: src/app/pages/RecurringPage.qml:159
+msgctxt "@info a recurring charge did not come when expected"
+msgid "Late"
+msgstr "Atrasada"
+
+#: src/app/pages/RecurringPage.qml:171
+msgid "No recurring charges found"
+msgstr "Nenhuma cobrança recorrente encontrada"
+
+#: src/app/pages/RecurringPage.qml:172
+msgid ""
+"Subscriptions, bills and income that repeat appear here after they have come "
+"a few times."
+msgstr ""
+"Assinaturas, contas e entradas que se repetem aparecem aqui depois de virem "
+"algumas vezes."
 
 #: src/app/pages/SettingsPage.qml:94
 msgid "Setup Guide"
@@ -1958,7 +2140,7 @@ msgstr "Fatura aberta, vence em %1"
 msgid "Bill due %1"
 msgstr "Fatura com vencimento em %1"
 
-#: src/core/qml/CardContent.qml:70
+#: src/core/qml/CardContent.qml:77
 msgid "%1 used of %2"
 msgstr "%1 usado de %2"
 

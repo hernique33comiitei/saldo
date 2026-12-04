@@ -10,12 +10,14 @@
 #include "paths.h"
 #include "pluggyexport.h"
 #include "pluggyparser.h"
+#include "recurring.h"
 #include "accountsmodel.h"
 #include "balancehistorymodel.h"
 #include "billchartmodel.h"
 #include "billsmodel.h"
 #include "cashflowmodel.h"
 #include "categoryspendmodel.h"
+#include "recurringmodel.h"
 #include "transactionsmodel.h"
 
 #include <KLocalizedString>
@@ -29,6 +31,8 @@
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QTest>
+
+#include <optional>
 
 using namespace Qt::StringLiterals;
 
@@ -69,6 +73,37 @@ private:
     static QByteArray compactJson(const QJsonObject &object)
     {
         return QJsonDocument(object).toJson(QJsonDocument::Compact);
+    }
+
+    // One group of charges: (date, amount) pairs.
+    static Recurring::Group group(const QString &key, const QList<std::pair<QDate, double>> &charges)
+    {
+        Recurring::Group g{key, {}};
+        int n = 0;
+        for (const auto &[date, amount] : charges) {
+            g.charges.append({u"%1-%2"_s.arg(key).arg(++n), date, amount, key, u"Video streaming"_s});
+        }
+        return g;
+    }
+
+    // `count` charges of `amount`, `days` apart (or calendar months apart when
+    // `days` is 0), the last one on `last`.
+    static QList<std::pair<QDate, double>> every(int days, int count, const QDate &last, double amount)
+    {
+        QList<std::pair<QDate, double>> list;
+        for (int i = count - 1; i >= 0; --i) {
+            list.append({days > 0 ? last.addDays(-days * i) : last.addMonths(-i), amount});
+        }
+        return list;
+    }
+
+    static std::optional<Recurring::Recurrence> detectOne(const Recurring::Group &g, const QDate &today)
+    {
+        const QList<Recurring::Recurrence> found = Recurring::detect({g}, today);
+        if (found.size() != 1) {
+            return std::nullopt;
+        }
+        return found.first();
     }
 
     QTemporaryDir m_dir;
@@ -1298,6 +1333,248 @@ private Q_SLOTS:
                               u"items.csv"_s, u"transactions.csv"_s}));
         QCOMPARE(folder->file(u"transactions.csv"_s)->data(), csv);
         QVERIFY(folder->file(u"README.txt"_s)->data().contains("transactions.csv"));
+    }
+
+    void recurringRhythms()
+    {
+        using Recurring::Rhythm;
+        const QDate today(2026, 12, 3);
+        const QDate last = today.addDays(-2);
+        const struct {
+            int days;
+            int count;
+            Rhythm rhythm;
+        } cases[] = {
+            {7, 4, Rhythm::Weekly},
+            {14, 3, Rhythm::Biweekly},
+            {0, 3, Rhythm::Monthly},
+            {91, 2, Rhythm::Quarterly},
+            {182, 2, Rhythm::Semiannual},
+            {365, 2, Rhythm::Annual},
+        };
+        for (const auto &c : cases) {
+            const auto r = detectOne(group(u"out|desc:x"_s, every(c.days, c.count, last, -50)), today);
+            QVERIFY2(r, qPrintable(u"gap %1"_s.arg(c.days)));
+            QCOMPARE(r->rhythm, c.rhythm);
+            QCOMPARE(r->status, Recurring::Status::Active);
+            QVERIFY(!r->income);
+            // Calendar months are 30 or 31 days apart: nearly 1.
+            QVERIFY2(r->confidence > 0.9, qPrintable(QString::number(r->confidence)));
+        }
+        // Below each rhythm's minimum number of charges: nothing.
+        QVERIFY(!detectOne(group(u"k"_s, every(7, 3, last, -50)), today));
+        QVERIFY(!detectOne(group(u"k"_s, every(14, 2, last, -50)), today));
+        QVERIFY(!detectOne(group(u"k"_s, every(0, 2, last, -50)), today));
+        // A gap that fits no rhythm (every 50 days): nothing.
+        QVERIFY(!detectOne(group(u"k"_s, every(50, 5, last, -50)), today));
+
+        // Income is recurring too, and the monthly amount follows the rhythm.
+        const auto salary = detectOne(group(u"in|desc:salario"_s, every(0, 4, last, 5000)), today);
+        QVERIFY(salary && salary->income);
+        QCOMPARE(Recurring::monthlyAmount(120, Rhythm::Annual), 10.0);
+        QCOMPARE(Recurring::monthlyAmount(30, Rhythm::Quarterly), 10.0);
+        QCOMPARE(Recurring::monthlyAmount(12, Rhythm::Weekly), 52.0);
+    }
+
+    void recurringConfidence()
+    {
+        const QDate today(2026, 12, 3);
+        // Monthly on the dot, the amount varying (an electricity bill): the
+        // dates carry it.
+        const auto bill = detectOne(group(u"k"_s,
+                                          {{QDate(2026, 8, 10), -160},
+                                           {QDate(2026, 9, 10), -290},
+                                           {QDate(2026, 10, 10), -210},
+                                           {QDate(2026, 11, 10), -180}}),
+                                    today);
+        QVERIFY(bill);
+        QVERIFY2(bill->confidence > 0.8 && bill->confidence < 1, qPrintable(QString::number(bill->confidence)));
+        // Once a month on any day, any amount (a bookstore): below 0.40.
+        QVERIFY(!detectOne(group(u"k"_s,
+                                 {{QDate(2026, 7, 4), -45},
+                                  {QDate(2026, 8, 19), -120},
+                                  {QDate(2026, 9, 8), -80},
+                                  {QDate(2026, 10, 21), -150},
+                                  {QDate(2026, 11, 9), -60}}),
+                           today));
+        // About monthly on average, but scattered dates and amounts: below 0.40.
+        QVERIFY(!detectOne(group(u"k"_s,
+                                 {{QDate(2026, 7, 1), -20},
+                                  {QDate(2026, 7, 4), -400},
+                                  {QDate(2026, 8, 28), -35},
+                                  {QDate(2026, 9, 2), -250},
+                                  {QDate(2026, 11, 1), -90}}),
+                           today));
+    }
+
+    void recurringSalaryInTwoParts()
+    {
+        // Paid on the 5th and the 20th (a weekend moving some days): two
+        // monthly ones, not one every two weeks.
+        const QDate today(2026, 12, 3);
+        QList<std::pair<QDate, double>> charges;
+        for (int m = 6; m <= 11; ++m) {
+            charges.append({QDate(2026, m, m == 9 ? 4 : 5), 4000});
+            charges.append({QDate(2026, m, m == 7 ? 21 : 20), 3000});
+        }
+        QList<Recurring::Recurrence> found = Recurring::detect({group(u"in|desc:salario"_s, charges)}, today);
+        QCOMPARE(found.size(), 2);
+        std::sort(found.begin(), found.end(), [](const auto &a, const auto &b) {
+            return a.key < b.key;
+        });
+        QCOMPARE(found.at(0).key, u"in|desc:salario#1"_s);
+        QCOMPARE(found.at(0).rhythm, Recurring::Rhythm::Monthly);
+        QCOMPARE(found.at(0).amount, 4000.0);
+        QCOMPARE(found.at(0).next, QDate(2026, 12, 5));
+        QCOMPARE(found.at(1).key, u"in|desc:salario#2"_s);
+        QCOMPARE(found.at(1).amount, 3000.0);
+        QCOMPARE(found.at(1).next, QDate(2026, 12, 20));
+
+        // Every two weeks drifts across the month: one, biweekly.
+        const auto biweekly = detectOne(group(u"k"_s, every(14, 12, today.addDays(-3), 300)), today);
+        QVERIFY(biweekly);
+        QCOMPARE(biweekly->rhythm, Recurring::Rhythm::Biweekly);
+    }
+
+    void recurringNextDate()
+    {
+        using Recurring::Rhythm;
+        // Calendar months keeping the day: the 31st comes back after February.
+        QCOMPARE(Recurring::nextDate(QDate(2027, 1, 31), 31, Rhythm::Monthly), QDate(2027, 2, 28));
+        QCOMPARE(Recurring::nextDate(QDate(2027, 2, 28), 31, Rhythm::Monthly), QDate(2027, 3, 31));
+        QCOMPARE(Recurring::nextDate(QDate(2026, 11, 30), 31, Rhythm::Quarterly), QDate(2027, 2, 28));
+        QCOMPARE(Recurring::nextDate(QDate(2026, 3, 15), 15, Rhythm::Annual), QDate(2027, 3, 15));
+        QCOMPARE(Recurring::nextDate(QDate(2026, 12, 1), 1, Rhythm::Weekly), QDate(2026, 12, 8));
+        // The usual day wins over a late charge.
+        const auto r = detectOne(group(u"k"_s,
+                                       {{QDate(2026, 8, 31), -10},
+                                        {QDate(2026, 9, 30), -10},
+                                        {QDate(2026, 10, 31), -10},
+                                        {QDate(2026, 12, 1), -10}}),
+                                 QDate(2026, 12, 3));
+        QVERIFY(r);
+        QCOMPARE(r->next, QDate(2026, 12, 31));
+        // Two days as common: the more recent one.
+        const auto tie = detectOne(group(u"k"_s,
+                                         {{QDate(2026, 7, 5), -10},
+                                          {QDate(2026, 8, 5), -10},
+                                          {QDate(2026, 9, 6), -10},
+                                          {QDate(2026, 10, 6), -10},
+                                          {QDate(2026, 11, 7), -10}}),
+                                   QDate(2026, 12, 3));
+        QVERIFY(tie);
+        QCOMPARE(tie->next, QDate(2026, 12, 6));
+    }
+
+    void recurringStatus()
+    {
+        const QDate today(2026, 12, 3);
+        auto status = [&](int daysSinceLast) {
+            return detectOne(group(u"k"_s, every(0, 4, today.addDays(-daysSinceLast), -10)), today)->status;
+        };
+        QCOMPARE(status(10), Recurring::Status::Active);
+        QCOMPARE(status(45), Recurring::Status::Active);
+        QCOMPARE(status(50), Recurring::Status::Late);
+        QCOMPARE(status(66), Recurring::Status::Late);
+        QCOMPARE(status(70), Recurring::Status::Stopped);
+    }
+
+    void recurringPriceIncrease()
+    {
+        const QDate today(2026, 12, 3);
+        auto previous = [&](const QList<double> &amounts) {
+            QList<std::pair<QDate, double>> charges;
+            for (int i = 0; i < amounts.size(); ++i) {
+                charges.append({QDate(2026, 12, 1).addMonths(i - int(amounts.size()) + 1), amounts.at(i)});
+            }
+            return detectOne(group(u"k"_s, charges), today)->previousAmount;
+        };
+        // Two equal charges, then a higher one: from 39,90 to 44,90.
+        QCOMPARE(previous({-39.90, -39.90, -39.90, -44.90}), -39.90);
+        QCOMPARE(previous({-39.90, -39.90, -44.90, -44.90}), -39.90);
+        // An old increase, a decrease, a varying bill, a single earlier charge: none.
+        QCOMPARE(previous({-39.90, -39.90, -44.90, -44.90, -44.90}), 0.0);
+        QCOMPARE(previous({-44.90, -44.90, -39.90}), 0.0);
+        QCOMPARE(previous({-160, -175, -190, -210}), 0.0);
+        QCOMPARE(previous({-30, -39.90, -44.90}), 0.0);
+    }
+
+    void recurringGrouping()
+    {
+        QCOMPARE(Recurring::normalizedDescription(u"NETFLIX.COM 12/03"_s), u"netflix com"_s);
+        QCOMPARE(Recurring::normalizedDescription(u"Netflix.com  15/04"_s), u"netflix com"_s);
+        QCOMPARE(Recurring::normalizedDescription(u"Energia Elétrica"_s), u"energia eletrica"_s);
+        // The document wins over the description; in and out are apart.
+        QCOMPARE(Recurring::groupKey(u"12.345.678/0001-90"_s, u"Academia"_s, false), u"out|doc:12345678000190"_s);
+        QCOMPARE(Recurring::groupKey(QString(), u"Academia"_s, true), u"in|desc:academia"_s);
+        QVERIFY(Recurring::groupKey(QString(), u"123"_s, false).isEmpty());
+    }
+
+    // From the cache: installments never become a recurrence, and what the
+    // user marks "not recurring" stays so after the cache is cleared.
+    void recurringFromDatabase()
+    {
+        QVERIFY(Database::clearAll());
+        const QDate today = QDate::currentDate();
+        AccountRecord card;
+        card.id = u"card-r"_s;
+        card.itemId = u"item-r"_s;
+        card.type = u"CREDIT"_s;
+        QVERIFY(Database::replaceAccounts(card.itemId, {card}));
+        QList<TransactionRecord> list;
+        auto tx = [&](const QString &id, const QDate &date, const QString &description, double amount) {
+            TransactionRecord t;
+            t.id = id;
+            t.accountId = card.id;
+            t.date = date;
+            t.sourceDate = date;
+            t.description = description;
+            t.category = u"Video streaming"_s;
+            t.normalizedAmount = amount;
+            t.status = u"POSTED"_s;
+            return t;
+        };
+        for (int i = 0; i < 5; ++i) {
+            const QDate day = today.addMonths(-i).addDays(-1);
+            list.append(tx(u"r-stream-%1"_s.arg(i), day, u"STREAMING %1/%2"_s.arg(day.day()).arg(day.month()), i < 2 ? -44.90 : -39.90));
+            TransactionRecord installment = tx(u"r-inst-%1"_s.arg(i), day, u"Loja Tech"_s, -549.90);
+            installment.installmentNumber = 5 - i;
+            installment.totalInstallments = 10;
+            list.append(installment);
+            // A refund into the card every month is no recurring income.
+            list.append(tx(u"r-refund-%1"_s.arg(i), day, u"Estorno"_s, 10));
+        }
+        QVERIFY(Database::replaceTransactions(card.id, QDate(), list));
+
+        const QList<Recurring::Recurrence> found = Recurring::fromDatabase(today);
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(found.first().key, u"out|desc:streaming"_s);
+        QCOMPARE(found.first().previousAmount, -39.90);
+
+        RecurringModel model;
+        model.reload();
+        QCOMPARE(model.count(), 1);
+        QCOMPARE(model.expenseCount(), 1);
+        QCOMPARE(model.monthlyExpenses(), 44.90);
+        QCOMPARE(model.increases().size(), 1);
+        QCOMPARE(model.increases().first().toMap().value(u"previousAmount"_s).toDouble(), 39.90);
+
+        model.setRecurring(u"out|desc:streaming"_s, false);
+        QVERIFY(Database::clearAll());
+        QVERIFY(Database::replaceAccounts(card.itemId, {card}));
+        QVERIFY(Database::replaceTransactions(card.id, QDate(), list));
+        QCOMPARE(Database::notRecurringKeys(), QStringList{u"out|desc:streaming"_s});
+        model.reload();
+        QCOMPARE(model.count(), 0);
+        QCOMPARE(model.hiddenCount(), 1);
+        QCOMPARE(model.monthlyExpenses(), 0.0);
+        model.setShowHidden(true);
+        model.reload();
+        QCOMPARE(model.count(), 1);
+        QVERIFY(model.get(0).value(u"hidden"_s).toBool());
+
+        model.setRecurring(u"out|desc:streaming"_s, true);
+        QVERIFY(Database::notRecurringKeys().isEmpty());
     }
 
     void removeItems()

@@ -54,6 +54,10 @@ public:
     // value: 1 = between my accounts, 0 = counts as income/expense,
     // -1 = back to automatic detection. Re-runs the detection.
     static bool setInternalOverride(const QString &transactionId, int value);
+    // Recurrences (their keys) the user marked as not recurring; user data,
+    // kept when the cache is cleared or rebuilt.
+    static QStringList notRecurringKeys();
+    static bool setNotRecurring(const QString &key, bool notRecurring);
     // Stores today's balance of every bank account (history for the chart:
     // reconstructing it from transactions is unreliable).
     static bool recordBalanceSnapshot(const QDate &day);

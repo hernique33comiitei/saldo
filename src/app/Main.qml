@@ -41,6 +41,7 @@ Kirigami.ApplicationWindow {
             "settings": settingsPage,
             "setup": setupPage,
             "about": aboutPage,
+            "recurring": recurringPage,
             // The design system's catalog: --page gallery only, no menu entry.
             "gallery": galleryPage,
             // The first card's page (tests, screenshots): --page card only.
@@ -238,6 +239,23 @@ Kirigami.ApplicationWindow {
                 shortcut: "Ctrl+5"
                 onTriggered: root.showPage("investments")
             },
+            // Planning: what is coming (recurring charges; later forecast,
+            // budgets, goals), a section of its own.
+            Kirigami.Action {
+                text: i18nc("@title:group section of the sidebar", "Planning")
+                icon.name: "view-calendar-upcoming-events"
+                visible: !root.tabs
+                expandible: true
+                children: [
+                    Kirigami.Action {
+                        text: i18n("Recurring")
+                        icon.name: "media-playlist-repeat"
+                        checked: root.currentPage === "recurring"
+                        shortcut: "Ctrl+6"
+                        onTriggered: root.showPage("recurring")
+                    }
+                ]
+            },
             Kirigami.Action {
                 separator: true
                 visible: !root.tabs
@@ -357,5 +375,9 @@ Kirigami.ApplicationWindow {
     Component {
         id: aboutPage
         AboutPage {}
+    }
+    Component {
+        id: recurringPage
+        RecurringPage {}
     }
 }

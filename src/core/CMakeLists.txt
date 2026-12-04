@@ -56,6 +56,7 @@ qt_add_qml_module(saldocore
         syncmanager.h syncmanager.cpp
         cardtotals.h cardtotals.cpp
         cardbills.h cardbills.cpp
+        recurring.h recurring.cpp
         banks.h banks.cpp
         pluggyexport.h pluggyexport.cpp
         financesummary.h financesummary.cpp
@@ -64,6 +65,7 @@ qt_add_qml_module(saldocore
         models/accountsmodel.h models/accountsmodel.cpp
         models/transactionsmodel.h models/transactionsmodel.cpp
         models/categoryspendmodel.h models/categoryspendmodel.cpp
+        models/recurringmodel.h models/recurringmodel.cpp
         models/cashflowmodel.h models/cashflowmodel.cpp
         models/balancehistorymodel.h models/balancehistorymodel.cpp
         models/billsmodel.h models/billsmodel.cpp

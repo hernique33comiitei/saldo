@@ -69,6 +69,21 @@ app (not the widget) also targets Android.
   `incomeSql()` and `expenseSql()` (aliases `t`/`a`): income only from bank accounts, money into
   a card that isn't a payment is a refund and lowers expenses. Verified against real data: without
   these rules income and expenses came out inflated by the internal movements.
+- **Recurring charges** (Planning → Recurring: `recurring.cpp`, `RecurringModel`,
+  `pages/RecurringPage.qml`; on the desktop Planning is an `expandible` sidebar action whose
+  pages are its children): found in the counted transactions of the last 400 days (an annual
+  charge needs a year and a bit), installments and money into a card left out, grouped by the
+  counterparty's CPF/CNPJ or else the description without accents, digits or punctuation, and by
+  direction. The rhythm comes from the mean gap (weekly 5.5–8.5 days … annual 345–385) with a
+  minimum of charges; confidence = 0.65 × date regularity + 0.35 × amount regularity, at least
+  0.40. Date regularity is measured against a fifth of the gap: with the coefficient of
+  variation, purchases on any day of each month (a bookstore, a cinema) scored 0.7 and came out
+  monthly. A salary in two parts splits by day of month into two monthly ones (keys `#1`/`#2`,
+  the earlier usual day first); the next date keeps the usual day, counted from the month the
+  last charge was due in (a charge of the 31st paid on the 1st was late). A price increase is
+  two equal charges and then a higher one, shown while the new price has come at most twice.
+  "Not recurring" is user data (`recurring_overrides`, by key). The demo's cinema happens to
+  fall about a month apart on the desktop, so the demo marks it not recurring.
 - **Card bill ≠ limit used.** A card account's `balance` is the whole debt (future installments
   included) and its `creditData` close/due dates are those of the **last closed** bill. The open
   bill is not a `/bills` object yet: it is the card transactions with no `billId` (all PENDING),
@@ -151,7 +166,8 @@ app (not the widget) also targets Android.
   NOTIFY signal per filter in its model: with a shared one, a binding that read one filter was
   notified while reading the next, whose pending binding the read ran (a binding loop warning).
 - **Cache schema changes:** bump `SchemaVersion` *and* list the new column in `SentinelColumns`
-  (`database.cpp`). `ensureSchema()` runs under `BEGIN IMMEDIATE` and rebuilds the cache when the
+  (`database.cpp`). A new user-data table (never in `Tables`, like `recurring_overrides`) needs
+  no bump: `CREATE TABLE IF NOT EXISTS` runs on every start and a rebuild never drops it. `ensureSchema()` runs under `BEGIN IMMEDIATE` and rebuilds the cache when the
   version differs or a sentinel column is missing; a DB with a newer version is never touched.
   Why: on the 2026-11-22 upgrade an old plasmashell recreated v1 tables while the app stamped
   version 2, every transaction insert failed, and the app showed zero income/expenses. Failed
@@ -209,8 +225,9 @@ app (not the widget) also targets Android.
   shrank and pushed the row past the window; preferred 0 keeps a long text from widening the page.
 - **Phones** (`Kirigami.Settings.isMobile`: Android; the desktop never changes with these): the
   five sections are tabs at the bottom (`UI.TabBar` in `Main.qml`, labels of about 8
-  characters, `@title:tab` contexts: "Resumo", "Extrato", "Investir"), and the drawer keeps only
-  the setup guide, Settings and About. The tab bar is the window's footer on phones only: on the
+  characters, `@title:tab` contexts: "Resumo", "Extrato", "Investir"), and the drawer keeps
+  the Planning pages (Recurring), the setup guide, Settings and About; the overview links to
+  Recurring (no tab is left for it). The tab bar is the window's footer on phones only: on the
   desktop there is no footer at all, because Kirigami shortens the sidebar drawer by the footer's
   height even when the footer is hidden (it ended 120 px above the bottom). Page actions stay in the header
   (`pageStack.globalToolBar.style: ToolBar`; Kirigami's mobile default stacks a toolbar of
@@ -451,8 +468,11 @@ i18n: translate the new sync error messages
   builds what the blueprint (`craft/saldo/saldo.py`) lists.
 - Dev build + tests:
   `cmake -B build -G Ninja -DBUILD_TESTING=ON && cmake --build build && QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure`
-- Demo data (no account needed): `build/bin/saldo --demo [--page overview|accounts|cards|transactions|investments|settings|setup|about]`.
+- Demo data (no account needed): `build/bin/saldo --demo [--page overview|accounts|cards|transactions|investments|recurring|settings|setup|about]`.
   The demo uses its own files (`demo.sqlite`, `saldo-demorc`) and never touches the keyring.
+  Its random draws follow GCC's order for the arguments of one call (right to left); Clang, on
+  Android, goes left to right, so the demo's random purchases differ there. New draws go in
+  statements of their own.
 - Smoke test: `QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 5 build/bin/saldo --demo`
   must print no QML warnings. The only expected line is Kirigami's own
   "Created graphical object was not placed in the graphics scene" (from `PageRow.qml`).
@@ -528,7 +548,8 @@ i18n: translate the new sync error messages
   `Database` (SQLite cache, per-thread connections, change stamp), `SyncManager` (sync flow,
   timer, lock), `Credentials` + `SecretStore` (keyring), `Config` (QSettings, file-watched),
   `FinanceSummary` + `CardTotals` + `computeCardBill` (`cardbills.cpp`) (headline numbers, card
-  bills), `Money` (formatting), `Categories`, `Paths` (every file location), `Launcher`
+  bills), `Recurring` (`recurring.cpp`: recurring charges), `Money` (formatting), `Categories`,
+  `Paths` (every file location), `Launcher`
   (widget → app), `DemoData`, `logging` (category `saldo`), `models/` (`QAbstractListModel`s on
   `RowListModel`).
   `src/core/qml/` — components shared with the widget (`MoneyLabel`, `LimitBar`, charts, rows) and

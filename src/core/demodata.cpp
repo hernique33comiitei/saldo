@@ -3,6 +3,7 @@
 
 #include "database.h"
 #include "pluggyparser.h"
+#include "recurring.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -163,6 +164,7 @@ struct Spend {
     double min;
     double max;
     int perMonth;
+    int day = 0; // a subscription, charged on this day of every month
 };
 
 double money(QRandomGenerator &random, double min, double max)
@@ -296,11 +298,14 @@ bool DemoData::populate()
         {u"Cinema Shopping"_s, u"Entertainment"_s, 40, 120, 1},
     };
     const QList<Spend> goldSpend = {
-        {u"Streaming de Vídeo"_s, u"Video streaming"_s, 39.90, 39.90, 1},
-        {u"Streaming de Música"_s, u"Music streaming"_s, 21.90, 21.90, 1},
-        {u"Academia Movimento"_s, u"Gyms and fitness centers"_s, 119.90, 119.90, 1},
+        {u"Streaming de Vídeo"_s, u"Video streaming"_s, 39.90, 39.90, 1, 7},
+        {u"Streaming de Música"_s, u"Music streaming"_s, 21.90, 21.90, 1, 12},
+        {u"Academia Movimento"_s, u"Gyms and fitness centers"_s, 119.90, 119.90, 1, 3},
         {u"Livraria Página"_s, u"Bookstore"_s, 45, 180, 1},
     };
+    // The video streaming got dearer last month: the recurring page's price
+    // increase ("from R$ 39,90 to R$ 44,90").
+    const QDate dearerFrom = QDate(today.year(), today.month(), 1).addMonths(-1);
 
     // Card spending starts after each card's first closing in the period, so
     // its oldest bill covers a whole cycle: one made of the period's first
@@ -344,8 +349,17 @@ bool DemoData::populate()
             }
         }
         for (const Spend &spend : goldSpend) {
+            // The random draws happen for subscriptions too, so the rest of
+            // the demo stays the same, in the order GCC made them when they
+            // were arguments of one call (right to left; Clang, on Android,
+            // goes left to right, so the demo differs there).
+            double amount = money(random, spend.min, spend.max);
+            const int randomDay = 3 + random.bounded(20);
+            if (spend.category == "Video streaming"_L1 && month >= dearerFrom) {
+                amount = 44.90;
+            }
             addIfPast(goldTx,
-                      tx(nextId(), u"CREDIT"_s, day(3 + random.bounded(20)), spend.description, spend.category, money(random, spend.min, spend.max)),
+                      tx(nextId(), u"CREDIT"_s, day(spend.day > 0 ? spend.day : randomDay), spend.description, spend.category, amount),
                       goldFrom);
         }
     }
@@ -423,6 +437,9 @@ bool DemoData::populate()
     Database::replaceTransactions(savings.id, QDate(), withRaw(savingsTx, savings.id));
     Database::replaceTransactions(platinum.id, QDate(), withRaw(platinumTx, platinum.id));
     Database::replaceTransactions(gold.id, QDate(), withRaw(goldTx, gold.id));
+    // The cinema happens to fall about a month apart and reads as recurring;
+    // the demo's user said it is not (the page's "Show Not Recurring").
+    Database::setNotRecurring(Recurring::groupKey(QString(), u"Cinema Shopping"_s, false), true);
     Database::replaceBills(platinum.id, withRaw(platinumBills));
 
     // Investments

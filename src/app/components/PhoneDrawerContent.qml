@@ -94,6 +94,29 @@ ColumnLayout {
         opacity: 0.5
     }
 
+    // Planning: the pages beyond the five tabs.
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.leftMargin: Kirigami.Units.largeSpacing
+        Layout.topMargin: Kirigami.Units.smallSpacing
+        Layout.bottomMargin: Kirigami.Units.smallSpacing
+        text: i18nc("@title:group section of the menu", "Planning")
+        font.pointSize: Kirigami.Theme.defaultFont.pointSize * UI.Tokens.fontCaption
+        font.weight: Font.DemiBold
+        opacity: 0.7
+    }
+    UI.DrawerItem {
+        text: i18n("Recurring")
+        iconName: "media-playlist-repeat"
+        active: content.currentPage === "recurring"
+        onClicked: content.pageRequested("recurring")
+    }
+    Kirigami.Separator {
+        Layout.fillWidth: true
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        Layout.bottomMargin: Kirigami.Units.largeSpacing
+        opacity: 0.5
+    }
     UI.DrawerItem {
         visible: !content.setupComplete
         text: i18n("Connect Meu Pluggy")
