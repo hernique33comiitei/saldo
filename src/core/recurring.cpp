@@ -399,4 +399,28 @@ QList<Recurrence> fromDatabase(const QDate &today)
     }
     return detect(groups, today);
 }
+
+void applyChoices(QList<Recurrence> &recurrences, const QHash<QString, Choice> &choices)
+{
+    for (Recurrence &r : recurrences) {
+        const auto it = choices.constFind(r.key);
+        if (it == choices.constEnd() || r.last > it->last) {
+            continue;
+        }
+        if (!it->active && r.status != Status::Stopped) {
+            r.status = Status::Stopped;
+            r.previousAmount = 0;
+            r.chosen = true;
+        } else if (it->active && r.status == Status::Stopped) {
+            r.status = Status::Late;
+            r.chosen = true;
+        }
+    }
+}
+
+bool activeByDates(const Recurrence &recurrence)
+{
+    const bool active = recurrence.status != Status::Stopped;
+    return recurrence.chosen ? !active : active;
+}
 }

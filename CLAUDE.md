@@ -83,7 +83,11 @@ app (not the widget) also targets Android.
   the earlier usual day first); the next date keeps the usual day, counted from the month the
   last charge was due in (a charge of the 31st paid on the 1st was late). A price increase is
   two equal charges and then a higher one, shown while the new price has come at most twice.
-  "Not recurring" is user data (`recurring_overrides`, by key). The demo's cinema and bookstore
+  "Not recurring" is user data (`recurring_overrides`, by key), and so is the "Active" switch
+  (`recurring_choices`: the choice and the last charge it was made on), which overrides the dates
+  until a newer charge comes (switched off, one charged again is back by itself); choosing what
+  the dates say clears it, or one switched on by hand would never stop. `Recurring::applyChoices()`
+  is the one place that applies it (the forecast must use it too). The demo's cinema and bookstore
   happen to fall about a month apart, so the demo marks them not recurring.
 - **Card bill ≠ limit used.** A card account's `balance` is the whole debt (future installments
   included) and its `creditData` close/due dates are those of the **last closed** bill. The open

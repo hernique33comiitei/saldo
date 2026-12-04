@@ -1575,6 +1575,70 @@ private Q_SLOTS:
 
         model.setRecurring(u"out|desc:streaming"_s, true);
         QVERIFY(Database::notRecurringKeys().isEmpty());
+
+        // Switched off (it ended): inactive, out of the totals and of the
+        // increases, kept when the cache is cleared. Switched on again, it is
+        // what the dates say, so the choice goes.
+        model.setShowHidden(false);
+        model.reload();
+        QVERIFY(model.get(0).value(u"active"_s).toBool());
+        model.setActive(u"out|desc:streaming"_s, false);
+        QCOMPARE(Database::recurringChoices().size(), 1);
+        QVERIFY(Database::clearAll());
+        QVERIFY(Database::replaceAccounts(card.itemId, {card}));
+        QVERIFY(Database::replaceTransactions(card.id, QDate(), list));
+        model.reload();
+        QCOMPARE(model.count(), 1);
+        QVERIFY(!model.get(0).value(u"active"_s).toBool());
+        QCOMPARE(model.get(0).value(u"status"_s).toString(), u"stopped"_s);
+        QCOMPARE(model.expenseCount(), 0);
+        QCOMPARE(model.monthlyExpenses(), 0.0);
+        QVERIFY(model.increases().isEmpty());
+        model.setActive(u"out|desc:streaming"_s, true);
+        QVERIFY(Database::recurringChoices().isEmpty());
+    }
+
+    // The "active" switch over the dates, until a newer charge comes.
+    void recurringChoices()
+    {
+        using Recurring::Status;
+        const QDate today(2026, 12, 15);
+        auto monthly = [&](int daysSinceLast) {
+            return *detectOne(group(u"k"_s, every(0, 4, today.addDays(-daysSinceLast), -10)), today);
+        };
+        const Recurring::Recurrence active = monthly(10);
+        QCOMPARE(active.status, Status::Active);
+
+        QList<Recurring::Recurrence> list{active};
+        Recurring::applyChoices(list, {{u"k"_s, {false, active.last}}});
+        QCOMPARE(list.first().status, Status::Stopped);
+        QVERIFY(list.first().chosen);
+        QVERIFY(Recurring::activeByDates(list.first()));
+
+        // Charged again after it was switched off: active by itself.
+        list = {active};
+        Recurring::applyChoices(list, {{u"k"_s, {false, active.last.addMonths(-1)}}});
+        QCOMPARE(list.first().status, Status::Active);
+        QVERIFY(!list.first().chosen);
+
+        // Switched on while active: nothing to change.
+        list = {active};
+        Recurring::applyChoices(list, {{u"k"_s, {true, active.last}}});
+        QCOMPARE(list.first().status, Status::Active);
+        QVERIFY(!list.first().chosen);
+
+        // Switched on after it stopped: counted again, late.
+        const Recurring::Recurrence stopped = monthly(90);
+        QCOMPARE(stopped.status, Status::Stopped);
+        list = {stopped};
+        Recurring::applyChoices(list, {{u"k"_s, {true, stopped.last}}});
+        QCOMPARE(list.first().status, Status::Late);
+        QVERIFY(!Recurring::activeByDates(list.first()));
+
+        // Another recurrence's choice changes nothing.
+        list = {active};
+        Recurring::applyChoices(list, {{u"other"_s, {false, active.last}}});
+        QCOMPARE(list.first().status, Status::Active);
     }
 
     // The demo is made again on another day (or by another version), never

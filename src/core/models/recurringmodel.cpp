@@ -50,11 +50,12 @@ QString statusKey(Status status)
     return QString();
 }
 
-// Section order: expenses going on, income, stopped, marked not recurring.
+// Section order: active expenses, active income, inactive, marked not
+// recurring.
 enum Section {
     Expenses,
     Income,
-    Stopped,
+    Inactive,
     Hidden,
 };
 
@@ -65,8 +66,8 @@ QString sectionLabel(Section section)
         return i18nc("@title:group recurring charges", "Expenses");
     case Income:
         return i18nc("@title:group recurring payments received", "Income");
-    case Stopped:
-        return i18nc("@title:group recurring charges that stopped", "Stopped");
+    case Inactive:
+        return i18nc("@title:group recurring charges that stopped or were switched off", "Inactive");
     case Hidden:
         return i18nc("@title:group recurrences the user dismissed", "Not recurring");
     }
@@ -87,6 +88,7 @@ RecurringModel::RecurringModel(QObject *parent)
                     "lastShort",
                     "nextShort",
                     "status",
+                    "active",
                     "previousAmount",
                     "change",
                     "hidden",
@@ -147,10 +149,24 @@ void RecurringModel::setRecurring(const QString &key, bool recurring)
     }
 }
 
+void RecurringModel::setActive(const QString &key, bool active)
+{
+    const auto it = m_byDates.constFind(key);
+    if (it == m_byDates.constEnd()) {
+        return;
+    }
+    const bool saved = active == it->first ? Database::clearRecurringChoice(key) : Database::setRecurringChoice(key, {active, it->second});
+    if (saved) {
+        Database::instance()->notifyChanged();
+    }
+}
+
 QList<QVariantMap> RecurringModel::fetchRows()
 {
     const QDate today = QDate::currentDate();
     const QStringList hiddenKeys = Database::notRecurringKeys();
+    QList<Recurrence> recurrences = Recurring::fromDatabase(today);
+    Recurring::applyChoices(recurrences, Database::recurringChoices());
     // Day and month only while that names one date (rows on a 360 dp phone).
     auto shortLabel = [&today](const QDate &date) {
         return std::abs(today.daysTo(date)) < 300 ? MoneyFormat::dayMonth(date) : MoneyFormat::shortDate(date);
@@ -167,9 +183,11 @@ QList<QVariantMap> RecurringModel::fetchRows()
     m_expenseCount = 0;
     m_hiddenCount = 0;
     m_increases.clear();
-    for (const Recurrence &r : Recurring::fromDatabase(today)) {
+    m_byDates.clear();
+    for (const Recurrence &r : std::as_const(recurrences)) {
+        m_byDates.insert(r.key, {Recurring::activeByDates(r), r.last});
         const double monthly = Recurring::monthlyAmount(std::abs(r.amount), r.rhythm);
-        Section section = r.status == Status::Stopped ? Stopped : r.income ? Income : Expenses;
+        Section section = r.status == Status::Stopped ? Inactive : r.income ? Income : Expenses;
         if (hiddenKeys.contains(r.key)) {
             ++m_hiddenCount;
             if (!m_showHidden) {
@@ -198,7 +216,7 @@ QList<QVariantMap> RecurringModel::fetchRows()
         if (a.section != b.section) {
             return a.section < b.section;
         }
-        if (a.section == Stopped || a.section == Hidden) {
+        if (a.section == Inactive || a.section == Hidden) {
             return a.r.last > b.r.last;
         }
         return a.monthly > b.monthly;
@@ -224,6 +242,7 @@ QList<QVariantMap> RecurringModel::fetchRows()
             {u"lastShort"_s, shortLabel(r.last)},
             {u"nextShort"_s, shortLabel(r.next)},
             {u"status"_s, statusKey(r.status)},
+            {u"active"_s, r.status != Status::Stopped},
             {u"previousAmount"_s, r.previousAmount},
             {u"change"_s, r.previousAmount != 0 ? QVariant((std::abs(r.amount) - std::abs(r.previousAmount)) / std::abs(r.previousAmount)) : QVariant()},
             {u"hidden"_s, entry.section == Hidden},

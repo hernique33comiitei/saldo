@@ -6,19 +6,44 @@ import org.kde.kirigami as Kirigami
 import org.saldo.ui as UI
 import org.saldo.core
 
-// One recurrence: how often, when, its latest charges, and the button that
-// says it is not recurring (or undoes that).
+// One recurrence: how often, when, its latest charges, the "active" switch
+// (off: it ended) and the button that says it is not recurring (or undoes
+// that).
 UI.Sheet {
     id: dialog
 
-    // RecurringModel the row came from, and a copy of the row (its roles).
+    // RecurringModel the row came from, the row's key, and a copy of the row
+    // (its roles). A copy: the list's delegate, and the row it hands over,
+    // go away when the model reloads.
     property var recurring
+    property string key
     property var item: ({})
 
     function openFor(model, row) {
         recurring = model;
-        item = row;
+        key = row.key;
+        refresh();
         open();
+    }
+
+    // The row again after a change reloaded the model (the switch moved it
+    // to another section, without the next date). Kept as it was when the
+    // row left the list.
+    function refresh() {
+        for (let i = 0; i < recurring.count; ++i) {
+            const row = recurring.get(i);
+            if (row.key === key) {
+                item = row;
+                return;
+            }
+        }
+    }
+
+    Connections {
+        target: dialog.visible ? dialog.recurring : null
+        function onReloaded() {
+            dialog.refresh();
+        }
     }
 
     function amount(value) {
@@ -96,12 +121,33 @@ UI.Sheet {
             Layout.fillWidth: true
         }
 
+        UI.Switch {
+            Layout.fillWidth: true
+            visible: !(dialog.item.hidden ?? false)
+            text: i18nc("@option:check a recurring charge or income still going", "Active")
+            checked: dialog.item.active ?? true
+            onToggled: dialog.recurring.setActive(dialog.key, checked)
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            visible: !(dialog.item.hidden ?? false)
+            text: i18n("Counted in the totals while active. Switch it off when it has ended: it comes back by itself if it is charged again.")
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
+        }
+
+        Kirigami.Separator {
+            Layout.fillWidth: true
+        }
+
         QQC2.Label {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             text: (dialog.item.hidden ?? false)
                   ? i18n("You said this is not recurring: it is left out of the list and its totals.")
-                  : i18n("Found because it came at a steady rhythm. If it is not a recurring charge, leave it out.")
+                  : i18n("Found because it came at a steady rhythm. If it never was a recurring charge, leave it out.")
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             opacity: 0.7
@@ -110,7 +156,7 @@ UI.Sheet {
             text: (dialog.item.hidden ?? false) ? i18n("Recurring After All") : i18n("Not Recurring")
             icon.name: (dialog.item.hidden ?? false) ? "edit-undo" : "view-hidden"
             onClicked: {
-                dialog.recurring.setRecurring(dialog.item.key, dialog.item.hidden ?? false);
+                dialog.recurring.setRecurring(dialog.key, dialog.item.hidden ?? false);
                 dialog.close();
             }
         }

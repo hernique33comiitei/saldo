@@ -2,6 +2,7 @@
 #pragma once
 
 #include "records.h"
+#include "recurring.h"
 #include "saldocore_export.h"
 
 #include <QFileSystemWatcher>
@@ -63,6 +64,11 @@ public:
     // kept when the cache is cleared or rebuilt.
     static QStringList notRecurringKeys();
     static bool setNotRecurring(const QString &key, bool notRecurring);
+    // The user's "active" switch per recurrence key; user data too.
+    static QHash<QString, Recurring::Choice> recurringChoices();
+    static bool setRecurringChoice(const QString &key, const Recurring::Choice &choice);
+    // Back to what the dates say.
+    static bool clearRecurringChoice(const QString &key);
     // Stores today's balance of every bank account (history for the chart:
     // reconstructing it from transactions is unreliable).
     static bool recordBalanceSnapshot(const QDate &day);

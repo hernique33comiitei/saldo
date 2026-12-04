@@ -65,10 +65,13 @@ const char *const SchemaStatements[] = {
     // A new user-data table needs no SchemaVersion bump: this runs on every
     // start and a rebuild never drops it.
     "CREATE TABLE IF NOT EXISTS recurring_overrides (key TEXT PRIMARY KEY, recurring INTEGER NOT NULL)",
+    // The user's "active" switch per recurrence and the last charge it was
+    // flipped on (Recurring::Choice).
+    "CREATE TABLE IF NOT EXISTS recurring_choices (key TEXT PRIMARY KEY, active INTEGER NOT NULL, last TEXT NOT NULL)",
 };
 
 // Cache tables: dropped on schema changes and cleared by clearAll(). The user's
-// own data (transaction_overrides, balance_snapshots, recurring_overrides) is
+// own data (transaction_overrides, balance_snapshots, recurring_*) is
 // never in this list.
 const char *const Tables[] = {"items", "accounts", "transactions", "bills", "investments", "categories", "meta"};
 
@@ -917,6 +920,37 @@ bool Database::setNotRecurring(const QString &key, bool notRecurring)
     } else {
         query.prepare(u"DELETE FROM recurring_overrides WHERE key = ?"_s);
     }
+    query.addBindValue(key);
+    return exec(query);
+}
+
+QHash<QString, Recurring::Choice> Database::recurringChoices()
+{
+    QSqlQuery query(connection());
+    QHash<QString, Recurring::Choice> choices;
+    if (query.exec(u"SELECT key, active, last FROM recurring_choices"_s)) {
+        while (query.next()) {
+            choices.insert(query.value(0).toString(),
+                           {query.value(1).toInt() != 0, QDate::fromString(query.value(2).toString(), Qt::ISODate)});
+        }
+    }
+    return choices;
+}
+
+bool Database::setRecurringChoice(const QString &key, const Recurring::Choice &choice)
+{
+    QSqlQuery query(connection());
+    query.prepare(u"INSERT OR REPLACE INTO recurring_choices (key, active, last) VALUES (?, ?, ?)"_s);
+    query.addBindValue(key);
+    query.addBindValue(choice.active ? 1 : 0);
+    query.addBindValue(choice.last.toString(Qt::ISODate));
+    return exec(query);
+}
+
+bool Database::clearRecurringChoice(const QString &key)
+{
+    QSqlQuery query(connection());
+    query.prepare(u"DELETE FROM recurring_choices WHERE key = ?"_s);
     query.addBindValue(key);
     return exec(query);
 }

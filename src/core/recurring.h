@@ -4,6 +4,7 @@
 #include "saldocore_export.h"
 
 #include <QDate>
+#include <QHash>
 #include <QList>
 #include <QString>
 
@@ -18,7 +19,8 @@
 //   (35%) are; below 0.40 it is no recurrence;
 // - a salary paid in two parts (the 5th and the 20th) is two monthly ones;
 // - the next date counts calendar months and keeps the day (the 31st comes
-//   back after February); the status, how long since the last charge.
+//   back after February); the status, how long since the last charge,
+//   unless the user's "active" switch says otherwise (applyChoices()).
 namespace Recurring
 {
 enum class Rhythm {
@@ -64,7 +66,18 @@ struct Recurrence {
     QDate last;
     QDate next;
     Status status = Status::Active;
+    // The status comes from the user's "active" switch (applyChoices()), not
+    // from the dates.
+    bool chosen = false;
     QList<Charge> charges; // oldest first, one per day
+};
+
+// The user's "active" switch for one recurrence, flipped when its last charge
+// was `last`. It holds until a newer charge comes: a recurrence switched off
+// (it ended) that is charged again is active again by itself.
+struct Choice {
+    bool active = true;
+    QDate last;
 };
 
 // Lowercase, no accents, no digits or punctuation: "NETFLIX.COM 12/03" and
@@ -85,4 +98,10 @@ SALDOCORE_EXPORT QList<Recurrence> detect(const QList<Group> &groups, const QDat
 // All of them: those the user marked "not recurring" are the caller's to hide
 // (Database::notRecurringKeys()).
 SALDOCORE_EXPORT QList<Recurrence> fromDatabase(const QDate &today);
+// The user's choices (by key) over the dates: switched off, a recurrence has
+// stopped (and its price increase is no news); switched on while it had
+// stopped, it is late. Sets `chosen` where that changed the status.
+SALDOCORE_EXPORT void applyChoices(QList<Recurrence> &recurrences, const QHash<QString, Choice> &choices);
+// Whether the dates alone make it active (what the switch shows by default).
+SALDOCORE_EXPORT bool activeByDates(const Recurrence &recurrence);
 }
