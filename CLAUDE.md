@@ -71,7 +71,8 @@ app (not the widget) also targets Android.
   these rules income and expenses came out inflated by the internal movements.
 - **Recurring charges** (Planning → Recurring: `recurring.cpp`, `RecurringModel`,
   `pages/RecurringPage.qml`; on the desktop Planning is an `expandible` sidebar action whose
-  pages are its children): found in the counted transactions of the last 400 days (an annual
+  pages are its children, its title restyled by `UI.SidebarChrome` as the phone drawer's caption:
+  Kirigami draws it like a page, with the icon and a larger heading, and it read as one): found in the counted transactions of the last 400 days (an annual
   charge needs a year and a bit), installments and money into a card left out, grouped by the
   counterparty's CPF/CNPJ or else the description without accents, digits or punctuation, and by
   direction. The rhythm comes from the mean gap (weekly 5.5–8.5 days … annual 345–385) with a

@@ -107,6 +107,10 @@ Kirigami.ApplicationWindow {
     UI.PhoneChrome {
         window: root
     }
+    // Desktop: the sidebar's Planning group titled as a group, not a page.
+    UI.SidebarChrome {
+        drawer: drawer
+    }
 
     // Short messages from any page: applicationWindow().toast.show(…).
     property alias toast: appToast

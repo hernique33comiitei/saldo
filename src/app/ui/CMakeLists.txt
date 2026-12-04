@@ -29,6 +29,7 @@ set(SALDO_UI_QML_FILES
     IconButton.qml
     RoundButtonBackground.qml
     PhoneChrome.qml
+    SidebarChrome.qml
     Switch.qml
     Select.qml
     NumberField.qml
