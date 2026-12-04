@@ -72,33 +72,19 @@ GridLayout {
         }
     }
 
-    // Beside the ring, the legend is as wide as its rows need plus a grid
-    // unit, which goes between the longest name and the numbers (as in the
-    // limit card), never wider: stretched over a wide card, the numbers sat
-    // far from their names. The space left goes to the filler after it; in a
-    // narrow card that grid unit goes first, then names elide (the filler
-    // shares the legend's cell: a column of its own took a column spacing).
-    // Under the ring, the whole width.
-    RowLayout {
+    // The rest of the width, beside the ring or under it: the rows read as a
+    // table (the overview draws a line between them), names at the left and
+    // numbers at the card's right edge. (Kept to its rows' width, the legend
+    // left half of a wide card empty.)
+    ColumnLayout {
+        id: legend
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignVCenter
-        spacing: 0
+        spacing: root.legendSpacing
 
-        ColumnLayout {
-            id: legend
-            Layout.fillWidth: true
-            Layout.maximumWidth: root.vertical ? Number.POSITIVE_INFINITY : implicitWidth + Kirigami.Units.gridUnit
-            spacing: root.legendSpacing
-
-            Repeater {
-                model: root.model
-                delegate: root.legendDelegate
-            }
-        }
-
-        Item {
-            visible: !root.vertical
-            Layout.fillWidth: true
+        Repeater {
+            model: root.model
+            delegate: root.legendDelegate
         }
     }
 
