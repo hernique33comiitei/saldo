@@ -82,8 +82,8 @@ app (not the widget) also targets Android.
   the earlier usual day first); the next date keeps the usual day, counted from the month the
   last charge was due in (a charge of the 31st paid on the 1st was late). A price increase is
   two equal charges and then a higher one, shown while the new price has come at most twice.
-  "Not recurring" is user data (`recurring_overrides`, by key). The demo's cinema happens to
-  fall about a month apart on the desktop, so the demo marks it not recurring.
+  "Not recurring" is user data (`recurring_overrides`, by key). The demo's cinema and bookstore
+  happen to fall about a month apart, so the demo marks them not recurring.
 - **Card bill ≠ limit used.** A card account's `balance` is the whole debt (future installments
   included) and its `creditData` close/due dates are those of the **last closed** bill. The open
   bill is not a `/bills` object yet: it is the card transactions with no `billId` (all PENDING),
@@ -472,9 +472,9 @@ i18n: translate the new sync error messages
   The demo uses its own files (`demo.sqlite`, `saldo-demorc`) and never touches the keyring.
   It is dated from the day it is made, and made again on another day or by another version
   (`Database::refreshDemo`): made only once, it kept its first day's "today" on the phone.
-  Its random draws follow GCC's order for the arguments of one call (right to left); Clang, on
-  Android, goes left to right, so the demo's random purchases differ there. New draws go in
-  statements of their own.
+  Its random draws are statements of their own, in a fixed order: as arguments of one call
+  GCC drew them right to left and Clang (Android) left to right, so the phone's demo had other
+  purchases (a bookstore that came out as recurring).
 - Smoke test: `QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 5 build/bin/saldo --demo`
   must print no QML warnings. The only expected line is Kirigami's own
   "Created graphical object was not placed in the graphics scene" (from `PageRow.qml`).

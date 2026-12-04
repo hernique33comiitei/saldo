@@ -343,16 +343,17 @@ bool DemoData::populate()
 
         for (const Spend &spend : cardSpend) {
             for (int i = 0; i < spend.perMonth; ++i) {
-                addIfPast(platinumTx,
-                          tx(nextId(), u"CREDIT"_s, day(1 + random.bounded(days)), spend.description, spend.category, money(random, spend.min, spend.max)),
-                          platinumFrom);
+                // The amount first, then the day: the order GCC drew them in
+                // as arguments of one call, which made the demo's numbers
+                // (Clang, on Android, went the other way).
+                const double amount = money(random, spend.min, spend.max);
+                const int purchaseDay = 1 + random.bounded(days);
+                addIfPast(platinumTx, tx(nextId(), u"CREDIT"_s, day(purchaseDay), spend.description, spend.category, amount), platinumFrom);
             }
         }
         for (const Spend &spend : goldSpend) {
             // The random draws happen for subscriptions too, so the rest of
-            // the demo stays the same, in the order GCC made them when they
-            // were arguments of one call (right to left; Clang, on Android,
-            // goes left to right, so the demo differs there).
+            // the demo stays the same (amount first, as above).
             double amount = money(random, spend.min, spend.max);
             const int randomDay = 3 + random.bounded(20);
             if (spend.category == "Video streaming"_L1 && month >= dearerFrom) {
@@ -437,9 +438,12 @@ bool DemoData::populate()
     Database::replaceTransactions(savings.id, QDate(), withRaw(savingsTx, savings.id));
     Database::replaceTransactions(platinum.id, QDate(), withRaw(platinumTx, platinum.id));
     Database::replaceTransactions(gold.id, QDate(), withRaw(goldTx, gold.id));
-    // The cinema happens to fall about a month apart and reads as recurring;
-    // the demo's user said it is not (the page's "Show Not Recurring").
-    Database::setNotRecurring(Recurring::groupKey(QString(), u"Cinema Shopping"_s, false), true);
+    // The cinema and the bookstore happen to fall about a month apart and
+    // read as recurring; the demo's user said they are not (the page's "Show
+    // Not Recurring").
+    for (const QString &name : {u"Cinema Shopping"_s, u"Livraria Página"_s}) {
+        Database::setNotRecurring(Recurring::groupKey(QString(), name, false), true);
+    }
     Database::replaceBills(platinum.id, withRaw(platinumBills));
 
     // Investments
