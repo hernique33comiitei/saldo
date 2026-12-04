@@ -55,8 +55,12 @@ RefreshablePage {
 
     header: QQC2.Control {
         padding: Kirigami.Units.largeSpacing
-        // Phones: the page's side margins. Set here, not bound, so the
-        // desktop keeps the style's own paddings.
+        // Desktop: the filters and totals start where the list's section
+        // titles ("Today") do, the style's padding of a section header (at
+        // largeSpacing they stood left of the titles in Plasma's Breeze).
+        leftPadding: sectionMetrics.leftPadding
+        rightPadding: sectionMetrics.rightPadding
+        // Phones: the page's side margins.
         Component.onCompleted: {
             if (page.phone) {
                 leftPadding = Kirigami.Units.gridUnit;
@@ -65,6 +69,13 @@ RefreshablePage {
         }
         contentItem: ColumnLayout {
             spacing: page.phone ? Kirigami.Units.largeSpacing : Kirigami.Units.smallSpacing
+
+            // Only measured (hidden: no room in the layout).
+            UI.SectionHeader {
+                id: sectionMetrics
+                section: ""
+                visible: false
+            }
 
             Flow {
                 id: filters
