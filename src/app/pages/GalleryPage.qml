@@ -440,7 +440,7 @@ Kirigami.ScrollablePage {
         }
 
         Section {
-            title: "UI.Callout: a hint inside a card · narrow, the texts wrap"
+            title: "UI.Callout: with a button · narrow, the texts wrap"
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.gridUnit
@@ -451,6 +451,11 @@ Kirigami.ScrollablePage {
                     iconColor: Kirigami.Theme.negativeTextColor
                     title: "You are using 92% of your limit."
                     text: "Consider spending less or raising your limit."
+                    UI.Button {
+                        Layout.fillWidth: true
+                        text: "View cards"
+                        icon.name: "view-financial-account-credit-card-symbolic"
+                    }
                 }
                 UI.Callout {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 8

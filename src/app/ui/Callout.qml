@@ -5,10 +5,12 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 // A hint inside a card: an icon, a short line in bold and a sentence under
-// it, on a tonal panel (the overview's credit limit). Not a message about the
-// app (that is a Banner): a reading of the numbers beside it. The same on
-// both platforms; give it a width (the texts wrap) and, beside other content,
-// `Layout.fillHeight` (the texts stay in the middle).
+// it, on a tonal panel, and optionally what goes with it under them (its
+// children: a UI.Button). Not a message about the app (that is a Banner): a
+// reading of the numbers beside it (the overview's credit limit). The same
+// on both platforms; give it a width (the texts wrap) and, beside other
+// content, `Layout.fillHeight`: the texts then sit in the middle, or at the
+// top with the button at the bottom.
 QQC2.Control {
     id: callout
 
@@ -16,6 +18,7 @@ QQC2.Control {
     property color iconColor: Kirigami.Theme.neutralTextColor
     property string title
     property string text
+    default property alias content: extra.data
 
     padding: Kirigami.Units.largeSpacing * 1.5
 
@@ -24,18 +27,15 @@ QQC2.Control {
         color: Tokens.tint(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, Tokens.tintSurface)
     }
 
-    // Taller than its texts (beside other content), they sit in the middle.
-    contentItem: Item {
-        implicitWidth: row.implicitWidth
-        implicitHeight: row.implicitHeight
+    contentItem: ColumnLayout {
+        spacing: 0
 
+        Item {
+            Layout.fillHeight: true
+            visible: extra.children.length === 0
+        }
         RowLayout {
-            id: row
-            anchors {
-                left: parent.left
-                right: parent.right
-                verticalCenter: parent.verticalCenter
-            }
+            Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
 
             Kirigami.Icon {
@@ -68,6 +68,16 @@ QQC2.Control {
                     opacity: 0.8
                 }
             }
+        }
+        Item {
+            Layout.fillHeight: true
+        }
+        ColumnLayout {
+            id: extra
+            Layout.fillWidth: true
+            Layout.topMargin: Kirigami.Units.largeSpacing
+            visible: children.length > 0
+            spacing: Kirigami.Units.smallSpacing
         }
     }
 }

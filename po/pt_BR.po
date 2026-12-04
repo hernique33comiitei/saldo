@@ -733,7 +733,7 @@ msgid "Summary"
 msgstr "Resumo"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:144
-#: src/app/pages/OverviewPage.qml:152 src/app/pages/PhoneOverviewPage.qml:237
+#: src/app/pages/PhoneOverviewPage.qml:237
 msgid "Cards"
 msgstr "Cartões"
 
@@ -803,17 +803,17 @@ msgid "Credit limit"
 msgstr "Limite de crédito"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:294
-#: src/app/pages/OverviewPage.qml:202 src/app/pages/PhoneOverviewPage.qml:301
+#: src/app/pages/OverviewPage.qml:199 src/app/pages/PhoneOverviewPage.qml:301
 msgid "Total limit"
 msgstr "Limite total"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:300
-#: src/app/pages/OverviewPage.qml:225 src/app/pages/PhoneOverviewPage.qml:248
+#: src/app/pages/OverviewPage.qml:222 src/app/pages/PhoneOverviewPage.qml:248
 msgid "Used"
 msgstr "Usado"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:305
-#: src/app/pages/OverviewPage.qml:240 src/app/pages/PhoneOverviewPage.qml:249
+#: src/app/pages/OverviewPage.qml:237 src/app/pages/PhoneOverviewPage.qml:249
 msgid "Available"
 msgstr "Disponível"
 
@@ -873,11 +873,11 @@ msgstr "Botão do meio para ocultar ou mostrar os valores"
 msgid "%1 after the next bills"
 msgstr "%1 depois da próxima fatura"
 
-#: src/app/components/BalanceHero.qml:97 src/app/pages/OverviewPage.qml:393
+#: src/app/components/BalanceHero.qml:97 src/app/pages/OverviewPage.qml:397
 msgid "Income in the month"
 msgstr "Entradas no mês"
 
-#: src/app/components/BalanceHero.qml:98 src/app/pages/OverviewPage.qml:394
+#: src/app/components/BalanceHero.qml:98 src/app/pages/OverviewPage.qml:398
 msgid "Expenses in the month"
 msgstr "Saídas no mês"
 
@@ -1428,40 +1428,44 @@ msgstr[1] "%1 contas · %2 depois da próxima fatura"
 msgid "due %1"
 msgstr "vence %1"
 
-#: src/app/pages/OverviewPage.qml:272
+#: src/app/pages/OverviewPage.qml:271
 msgid "You are using %1 of your limit."
 msgstr "Você está usando %1 do seu limite."
 
-#: src/app/pages/OverviewPage.qml:273
+#: src/app/pages/OverviewPage.qml:272
 msgid "Consider spending less or raising your limit."
 msgstr "Considere reduzir gastos ou aumentar seu limite."
 
-#: src/app/pages/OverviewPage.qml:274
+#: src/app/pages/OverviewPage.qml:273
 msgid "More than half of it is in use: keep an eye on new purchases."
 msgstr "Mais da metade já está em uso: fique de olho nas próximas compras."
 
-#: src/app/pages/OverviewPage.qml:275
+#: src/app/pages/OverviewPage.qml:274
 msgid "There is plenty of room left."
 msgstr "Ainda sobra bastante limite."
 
-#: src/app/pages/OverviewPage.qml:284 src/app/pages/PhoneOverviewPage.qml:318
+#: src/app/pages/OverviewPage.qml:278
+msgid "View cards"
+msgstr "Ver cartões"
+
+#: src/app/pages/OverviewPage.qml:290 src/app/pages/PhoneOverviewPage.qml:318
 msgid "Spending by category"
 msgstr "Gastos por categoria"
 
-#: src/app/pages/OverviewPage.qml:360 src/app/pages/PhoneOverviewPage.qml:409
+#: src/app/pages/OverviewPage.qml:364 src/app/pages/PhoneOverviewPage.qml:409
 msgid "No expenses in this month."
 msgstr "Nenhum gasto neste mês."
 
-#: src/app/pages/OverviewPage.qml:378 src/app/pages/PhoneOverviewPage.qml:419
+#: src/app/pages/OverviewPage.qml:382 src/app/pages/PhoneOverviewPage.qml:419
 #: src/app/pages/TransactionsPage.qml:106
 msgid "Income and expenses"
 msgstr "Entradas e saídas"
 
-#: src/app/pages/OverviewPage.qml:459 src/app/pages/PhoneOverviewPage.qml:434
+#: src/app/pages/OverviewPage.qml:463 src/app/pages/PhoneOverviewPage.qml:434
 msgid "Balance in accounts, last 90 days"
 msgstr "Saldo em contas, últimos 90 dias"
 
-#: src/app/pages/OverviewPage.qml:473 src/app/pages/PhoneOverviewPage.qml:447
+#: src/app/pages/OverviewPage.qml:477 src/app/pages/PhoneOverviewPage.qml:447
 msgid "Saldo records the balance once a day; the history starts on %1."
 msgstr "O Saldo registra o saldo uma vez por dia; o histórico começa em %1."
 

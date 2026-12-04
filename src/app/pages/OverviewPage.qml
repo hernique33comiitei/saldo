@@ -147,13 +147,6 @@ RefreshablePage {
                 Layout.preferredWidth: 1
                 title: i18n("Credit limit")
                 visible: FinanceSummary.cardCount > 0
-                headerActions: [
-                    Kirigami.Action {
-                        text: i18n("Cards")
-                        icon.name: "go-next-symbolic"
-                        onTriggered: applicationWindow().showPage("cards")
-                    }
-                ]
 
                 GridLayout {
                     id: limitLayout
@@ -266,7 +259,9 @@ RefreshablePage {
                     }
 
                     // What the share means, in the ring's color: the same steps
-                    // as the ring (half, 80%).
+                    // as the ring (half, 80%). The way to the cards goes in it
+                    // (as a button in the card's header, it sat apart from all of
+                    // this in the corner).
                     UI.Callout {
                         Layout.fillWidth: !limitCard.hintBeside
                         Layout.preferredWidth: limitCard.hintBeside ? limitCard.hintWidth : -1
@@ -277,6 +272,13 @@ RefreshablePage {
                         text: limitDonut.ratio >= 0.8 ? i18n("Consider spending less or raising your limit.")
                               : limitDonut.ratio >= 0.5 ? i18n("More than half of it is in use: keep an eye on new purchases.")
                               : i18n("There is plenty of room left.")
+
+                        UI.Button {
+                            Layout.fillWidth: limitCard.hintBeside
+                            text: i18n("View cards")
+                            icon.name: "view-financial-account-credit-card-symbolic"
+                            onClicked: applicationWindow().showPage("cards")
+                        }
                     }
                 }
             }
