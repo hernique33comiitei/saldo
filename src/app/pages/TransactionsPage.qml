@@ -280,30 +280,36 @@ RefreshablePage {
                             Config.privacyMode ? Money.masked : Money.formatSigned(transactions.net))
             }
 
-            QQC2.Label {
+            // The filters' totals, each in a tag: side by side, more rows when
+            // narrow (as a line of small text they read as a loose string, and
+            // beside the overview it broke anywhere). Fixed items: theme colors
+            // never go into a model.
+            Flow {
                 Layout.fillWidth: true
+                Layout.topMargin: Kirigami.Units.smallSpacing
                 visible: !page.phone && list.count > 0
-                font: Kirigami.Theme.smallFont
-                opacity: 0.8
-                wrapMode: Text.Wrap
-                // Narrow (the filters one under the other, as beside the
-                // overview): one number per line; as one sentence it wrapped
-                // anywhere, "Net" at the end of a line and its amount below.
-                text: {
-                    const income = Config.privacyMode ? Money.masked : Money.format(transactions.totalIncome);
-                    const expense = Config.privacyMode ? Money.masked : Money.format(transactions.totalExpense);
-                    const net = Config.privacyMode ? Money.masked : Money.formatSigned(transactions.net);
-                    if (!filters.stacked) {
-                        return i18np("%1 transaction · Income %2 · Expenses %3 · Net %4", "%1 transactions · Income %2 · Expenses %3 · Net %4",
-                                     transactions.totalCount, income, expense, net);
-                    }
-                    return [
-                        i18ncp("@info how many transactions the filters match, on a line of its own", "%1 transaction", "%1 transactions",
-                               transactions.totalCount),
-                        i18nc("@info income of the filtered transactions, on a line of its own", "Income %1", income),
-                        i18nc("@info expenses of the filtered transactions, on a line of its own", "Expenses %1", expense),
-                        i18nc("@info income minus expenses of the filtered transactions, on a line of its own", "Net %1", net)
-                    ].join("\n");
+                spacing: Kirigami.Units.smallSpacing
+
+                UI.StatTag {
+                    label: i18nc("@label number of transactions the filters match, before the number", "Transactions")
+                    value: Money.number(transactions.totalCount)
+                }
+                UI.StatTag {
+                    label: i18nc("@label income of the filtered transactions, before its amount", "Income")
+                    value: Config.privacyMode ? Money.masked : Money.format(transactions.totalIncome)
+                    tint: Kirigami.Theme.positiveTextColor
+                }
+                UI.StatTag {
+                    label: i18nc("@label expenses of the filtered transactions, before its amount", "Expenses")
+                    value: Config.privacyMode ? Money.masked : Money.format(transactions.totalExpense)
+                    tint: Kirigami.Theme.negativeTextColor
+                }
+                // Colored by its sign, except hidden: the color would tell it.
+                UI.StatTag {
+                    label: i18nc("@label income minus expenses of the filtered transactions, before its amount", "Net")
+                    value: Config.privacyMode ? Money.masked : Money.formatSigned(transactions.net)
+                    tint: Config.privacyMode || Math.abs(transactions.net) < 0.005 ? Kirigami.Theme.textColor
+                          : transactions.net < 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.positiveTextColor
                 }
             }
         }

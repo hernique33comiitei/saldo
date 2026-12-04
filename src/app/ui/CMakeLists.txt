@@ -35,6 +35,7 @@ set(SALDO_UI_QML_FILES
     NumberField.qml
     Banner.qml
     Callout.qml
+    StatTag.qml
     EmptyState.qml
     BusyIndicator.qml
     Sheet.qml

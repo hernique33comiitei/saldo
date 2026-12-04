@@ -822,15 +822,15 @@ msgid "This month"
 msgstr "Este mês"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:326
-#: src/app/pages/TransactionsPage.qml:185
-#: src/app/pages/TransactionsPage.qml:209 src/core/qml/CashflowChart.qml:49
+#: src/app/pages/TransactionsPage.qml:196
+#: src/app/pages/TransactionsPage.qml:220 src/core/qml/CashflowChart.qml:49
 #: src/core/qml/CashflowChart.qml:143
 msgid "Income"
 msgstr "Entradas"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:332
-#: src/app/pages/TransactionsPage.qml:186
-#: src/app/pages/TransactionsPage.qml:210 src/core/qml/CashflowChart.qml:50
+#: src/app/pages/TransactionsPage.qml:197
+#: src/app/pages/TransactionsPage.qml:221 src/core/qml/CashflowChart.qml:50
 #: src/core/qml/CashflowChart.qml:143
 msgid "Expenses"
 msgstr "Saídas"
@@ -841,7 +841,7 @@ msgid "No credit cards"
 msgstr "Nenhum cartão de crédito"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:439
-#: src/app/pages/TransactionsPage.qml:495
+#: src/app/pages/TransactionsPage.qml:512
 msgid "No transactions"
 msgstr "Nenhuma transação"
 
@@ -1457,7 +1457,7 @@ msgid "No expenses in this month."
 msgstr "Nenhum gasto neste mês."
 
 #: src/app/pages/OverviewPage.qml:382 src/app/pages/PhoneOverviewPage.qml:419
-#: src/app/pages/TransactionsPage.qml:126
+#: src/app/pages/TransactionsPage.qml:137
 msgid "Income and expenses"
 msgstr "Entradas e saídas"
 
@@ -2066,96 +2066,87 @@ msgctxt "@action:button close the statement opened beside the overview"
 msgid "Close"
 msgstr "Fechar"
 
-#: src/app/pages/TransactionsPage.qml:100
-#: src/app/pages/TransactionsPage.qml:160
-#: src/app/pages/TransactionsPage.qml:322
+#: src/app/pages/TransactionsPage.qml:111
+#: src/app/pages/TransactionsPage.qml:171
+#: src/app/pages/TransactionsPage.qml:339
 msgid "All months"
 msgstr "Todos os meses"
 
-#: src/app/pages/TransactionsPage.qml:114
-#: src/app/pages/TransactionsPage.qml:338
+#: src/app/pages/TransactionsPage.qml:125
+#: src/app/pages/TransactionsPage.qml:355
 msgid "All categories"
 msgstr "Todas as categorias"
 
-#: src/app/pages/TransactionsPage.qml:127
+#: src/app/pages/TransactionsPage.qml:138
 msgid "Income only"
 msgstr "Só entradas"
 
-#: src/app/pages/TransactionsPage.qml:128
+#: src/app/pages/TransactionsPage.qml:139
 msgid "Expenses only"
 msgstr "Só saídas"
 
-#: src/app/pages/TransactionsPage.qml:174
+#: src/app/pages/TransactionsPage.qml:185
 msgctxt "@action:button filter chip that picks a category"
 msgid "Category"
 msgstr "Categoria"
 
-#: src/app/pages/TransactionsPage.qml:184
+#: src/app/pages/TransactionsPage.qml:195
 msgctxt "@option:check transaction filter chip: income and expenses"
 msgid "All"
 msgstr "Tudo"
 
-#: src/app/pages/TransactionsPage.qml:268
+#: src/app/pages/TransactionsPage.qml:279
 msgid "%1 transaction · net %2"
 msgid_plural "%1 transactions · net %2"
 msgstr[0] "%1 lançamento · saldo %2"
 msgstr[1] "%1 lançamentos · saldo %2"
 
-#: src/app/pages/TransactionsPage.qml:286
-msgid "%1 transaction · Income %2 · Expenses %3 · Net %4"
-msgid_plural "%1 transactions · Income %2 · Expenses %3 · Net %4"
-msgstr[0] "%1 lançamento · Entradas %2 · Saídas %3 · Saldo %4"
-msgstr[1] "%1 lançamentos · Entradas %2 · Saídas %3 · Saldo %4"
-
-#: src/app/pages/TransactionsPage.qml:290
-msgctxt "@info how many transactions the filters match, on a line of its own"
-msgid "%1 transaction"
-msgid_plural "%1 transactions"
-msgstr[0] "%1 lançamento"
-msgstr[1] "%1 lançamentos"
-
-#: src/app/pages/TransactionsPage.qml:292
-msgctxt "@info income of the filtered transactions, on a line of its own"
-msgid "Income %1"
-msgstr "Entradas %1"
-
-#: src/app/pages/TransactionsPage.qml:293
-msgctxt "@info expenses of the filtered transactions, on a line of its own"
-msgid "Expenses %1"
-msgstr "Saídas %1"
-
 #: src/app/pages/TransactionsPage.qml:294
-msgctxt ""
-"@info income minus expenses of the filtered transactions, on a line of its "
-"own"
-msgid "Net %1"
-msgstr "Saldo %1"
+msgctxt "@label number of transactions the filters match, before the number"
+msgid "Transactions"
+msgstr "Lançamentos"
 
-#: src/app/pages/TransactionsPage.qml:423
+#: src/app/pages/TransactionsPage.qml:298
+msgctxt "@label income of the filtered transactions, before its amount"
+msgid "Income"
+msgstr "Entradas"
+
+#: src/app/pages/TransactionsPage.qml:303
+msgctxt "@label expenses of the filtered transactions, before its amount"
+msgid "Expenses"
+msgstr "Saídas"
+
+#: src/app/pages/TransactionsPage.qml:309
+msgctxt ""
+"@label income minus expenses of the filtered transactions, before its amount"
+msgid "Net"
+msgstr "Saldo"
+
+#: src/app/pages/TransactionsPage.qml:440
 #: src/core/qml/TransactionContent.qml:67
 #: src/core/qml/TransactionContent.qml:80
 msgid "installment %1"
 msgstr "parcela %1"
 
-#: src/app/pages/TransactionsPage.qml:433
+#: src/app/pages/TransactionsPage.qml:450
 #: src/core/qml/TransactionContent.qml:78
 msgid "Between your accounts"
 msgstr "Entre suas contas"
 
-#: src/app/pages/TransactionsPage.qml:456
+#: src/app/pages/TransactionsPage.qml:473
 #: src/core/qml/TransactionContent.qml:81
 msgid "pending"
 msgstr "pendente"
 
-#: src/app/pages/TransactionsPage.qml:495
+#: src/app/pages/TransactionsPage.qml:512
 msgid "No matching transactions"
 msgstr "Nenhuma transação encontrada"
 
-#: src/app/pages/TransactionsPage.qml:496
+#: src/app/pages/TransactionsPage.qml:513
 msgid "Try another search, month or category."
 msgstr "Tente outra busca, outro mês ou outra categoria."
 
-#: src/app/pages/TransactionsPage.qml:496
+#: src/app/pages/TransactionsPage.qml:513
 msgid "Transactions appear here after a sync."
 msgstr "As transações aparecem aqui depois de uma sincronização."
 

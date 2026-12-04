@@ -201,6 +201,32 @@ Kirigami.ScrollablePage {
         }
 
         Section {
+            title: "UI.StatTag: a count · positive · negative · masked · wrapped when narrow"
+            Flow {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+                UI.StatTag {
+                    label: "Transactions"
+                    value: "219"
+                }
+                UI.StatTag {
+                    label: "Income"
+                    value: "R$ 50.427,74"
+                    tint: Kirigami.Theme.positiveTextColor
+                }
+                UI.StatTag {
+                    label: "Expenses"
+                    value: "R$ 42.305,47"
+                    tint: Kirigami.Theme.negativeTextColor
+                }
+                UI.StatTag {
+                    label: "Net"
+                    value: "R$ ••••"
+                }
+            }
+        }
+
+        Section {
             title: "UI.IconBadge: highlight · positive · neutral · negative · disabled"
             Flow {
                 Layout.fillWidth: true
