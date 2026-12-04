@@ -470,6 +470,8 @@ i18n: translate the new sync error messages
   `cmake -B build -G Ninja -DBUILD_TESTING=ON && cmake --build build && QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure`
 - Demo data (no account needed): `build/bin/saldo --demo [--page overview|accounts|cards|transactions|investments|recurring|settings|setup|about]`.
   The demo uses its own files (`demo.sqlite`, `saldo-demorc`) and never touches the keyring.
+  It is dated from the day it is made, and made again on another day or by another version
+  (`Database::refreshDemo`): made only once, it kept its first day's "today" on the phone.
   Its random draws follow GCC's order for the arguments of one call (right to left); Clang, on
   Android, goes left to right, so the demo's random purchases differ there. New draws go in
   statements of their own.

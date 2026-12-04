@@ -1577,6 +1577,24 @@ private Q_SLOTS:
         QVERIFY(Database::notRecurringKeys().isEmpty());
     }
 
+    // The demo is made again on another day (or by another version), never
+    // left dated from the day it was first made.
+    void demoMadeAgainEachDay()
+    {
+        QVERIFY(Database::clearAll());
+        const QDate today = QDate::currentDate();
+        QVERIFY(Database::refreshDemo(today));
+        QVERIFY(!Database::isEmpty());
+        QVERIFY(!Database::refreshDemo(today));
+        QVERIFY(Database::refreshDemo(today.addDays(1)));
+        QVERIFY(!Database::refreshDemo(today.addDays(1)));
+        // The demo's own "not recurring" (user data) is not this test's.
+        for (const QString &key : Database::notRecurringKeys()) {
+            Database::setNotRecurring(key, false);
+        }
+        QVERIFY(Database::clearAll());
+    }
+
     void removeItems()
     {
         QVERIFY(Database::removeItemsNotIn({}));

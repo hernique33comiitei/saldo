@@ -33,6 +33,11 @@ public:
     // (bankName()); empty when none is known.
     static QString itemInstitution(const QString &itemId);
     static bool isEmpty();
+    // Demo only: makes the demo data again when it was made on another day
+    // or by another version (it is dated from the day it is made, and an old
+    // one showed an empty current month and bills in the past). The demo
+    // user's own data (overrides) stays. True when it made it again.
+    static bool refreshDemo(const QDate &today);
 
     // Each write runs in its own SQL transaction and returns false on error.
     static bool upsertItem(const ItemRecord &item);

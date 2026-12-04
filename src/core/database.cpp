@@ -276,8 +276,8 @@ Database::Database(QObject *parent)
 {
     connection(); // create the file and schema early
 
-    if (Paths::isDemo() && isEmpty()) {
-        DemoData::populate();
+    if (Paths::isDemo()) {
+        refreshDemo(QDate::currentDate());
     }
 
     QFile stamp(Paths::stampFile());
@@ -371,6 +371,18 @@ QString Database::itemInstitution(const QString &itemId)
         }
     }
     return {};
+}
+
+bool Database::refreshDemo(const QDate &today)
+{
+    const QString made = today.toString(Qt::ISODate) + u' ' + QStringLiteral(SALDO_VERSION);
+    if (!isEmpty() && meta(u"demoMade"_s) == made) {
+        return false;
+    }
+    clearAll();
+    DemoData::populate();
+    setMeta(u"demoMade"_s, made);
+    return true;
 }
 
 bool Database::isEmpty()
