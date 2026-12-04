@@ -20,7 +20,13 @@ QQC2.Control {
     property string text
     default property alias content: extra.data
 
-    padding: Kirigami.Units.largeSpacing * 1.5
+    // A card's own padding, so the texts and the button have clear room
+    // above and below them. Each side: the KDE style sets them one by one,
+    // and those win over `padding` (it changed nothing).
+    leftPadding: Kirigami.Units.gridUnit
+    rightPadding: Kirigami.Units.gridUnit
+    topPadding: Kirigami.Units.gridUnit
+    bottomPadding: Kirigami.Units.gridUnit
 
     background: Rectangle {
         radius: Tokens.radiusInner
