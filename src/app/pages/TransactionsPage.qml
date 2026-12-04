@@ -67,17 +67,35 @@ RefreshablePage {
             spacing: page.phone ? Kirigami.Units.largeSpacing : Kirigami.Units.smallSpacing
 
             Flow {
+                id: filters
+
+                // Side by side when they all fit in one row; otherwise each
+                // one the whole width (wrapped at their own widths, beside the
+                // overview they stood ragged, one under the other). From the
+                // filters' own sizes, which never depend on the widths set here.
+                readonly property real searchWidth: Kirigami.Units.gridUnit * 16
+                readonly property bool stacked: {
+                    let row = searchWidth;
+                    for (const box of [monthBox, categoryBox, kindBox]) {
+                        if (box.visible) {
+                            row += spacing + box.implicitWidth;
+                        }
+                    }
+                    return width < row;
+                }
+
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
 
                 UI.SearchField {
                     id: search
-                    width: page.phone ? parent.width : Math.min(Kirigami.Units.gridUnit * 16, parent.width)
+                    width: page.phone || filters.stacked ? parent.width : filters.searchWidth
                     delaySearch: true
                     onAccepted: transactions.searchText = text
                 }
                 UI.Select {
                     id: monthBox
+                    width: filters.stacked ? parent.width : implicitWidth
                     visible: !page.phone && page.bill.length === 0
                     model: [{ text: i18n("All months"), value: "" }].concat(FinanceSummary.months)
                     textRole: "text"
@@ -91,6 +109,7 @@ RefreshablePage {
                 }
                 UI.Select {
                     id: categoryBox
+                    width: filters.stacked ? parent.width : implicitWidth
                     visible: !page.phone
                     model: [{ text: i18n("All categories"), value: "" }].concat(transactions.categories)
                     textRole: "text"
@@ -101,6 +120,7 @@ RefreshablePage {
                 }
                 UI.Select {
                     id: kindBox
+                    width: filters.stacked ? parent.width : implicitWidth
                     visible: !page.phone
                     model: [
                         { text: i18n("Income and expenses"), value: TransactionsModel.All },
