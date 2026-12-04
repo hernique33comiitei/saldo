@@ -35,6 +35,17 @@ if [ "$docker" = 1 ]; then
     mkdir -p "$CACHE" "$SRC/dist"
     # The image runs as its own "user"; let it write the cache and dist/.
     chmod a+rwx "$CACHE" "$SRC/dist"
+    # That user's uid changes with the image (1001, then 1000 in Dec 2026),
+    # and files an older image left could no longer be replaced ("rm: cannot
+    # remove 'craftmaster/blueprints/saldo/saldo.py': Permission denied").
+    # Give what is inside them to the image's current user (not the folders
+    # themselves: they stay the host user's, for the chmod above).
+    owner=$(docker run --rm "$IMAGE" sh -c 'echo "$(id -u):$(id -g)"')
+    if [ -n "$(find "$CACHE" "$SRC/dist" -mindepth 1 ! -uid "${owner%%:*}" -print -quit)" ]; then
+        echo "Giving the Craft cache and dist/ to the image's user ($owner)"
+        docker run --rm -u 0 -v "$CACHE":/cache -v "$SRC/dist":/dist "$IMAGE" \
+            find /cache /dist -mindepth 1 -exec chown -h "$owner" {} +
+    fi
     exec docker run --rm \
         -v "$SRC":/src \
         -v "$CACHE":/home/user/craft \

@@ -685,8 +685,11 @@ skill** (`.claude/skills/release/`) runs the whole flow. By hand:
 - Gotchas met on the way: the blueprint must declare `svnTargets`/`defaultTarget` itself
   (`setDefaultValues()` needs the `version.ini` that only exists inside craft-blueprints-kde);
   `QT_NO_GLOBAL_APK_TARGET_PART_OF_ALL ON` keeps `qt_add_executable`'s own APK step out of the
-  build (it failed with "Cannot find application binary"); the container runs as uid 1001, so the
-  script sets git `safe.directory` and `dist/` files end up owned by uid 1001 on the host.
+  build (it failed with "Cannot find application binary"); the container runs as the image's own
+  user, whose uid changes with the image (1001, then 1000 since Dec 2026), so the script sets git
+  `safe.directory`, hands what an older image left in the cache and `dist/` to the current user
+  (a root container, `chown -h`: the build tree has dangling links), and `dist/` files end up
+  owned by that uid on the host.
 - **System bars:** the window has `Qt.ExpandedClientAreaHint` on Android, so it is drawn behind
   the status and navigation bars (transparent) and Kirigami pads its header and tabs by the safe
   areas; Qt sets the bars' icons from the app's color scheme (see Color theme). The splash
