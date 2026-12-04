@@ -221,6 +221,7 @@ RefreshablePage {
                     id: spendingDonut
                     Layout.fillWidth: true
                     visible: spending.count > 0
+                    legendSpacing: 0
                     // Each category opens its transactions of the month.
                     legendDelegate: UI.ListRow {
                         id: legendRow

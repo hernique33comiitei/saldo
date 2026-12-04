@@ -17,6 +17,9 @@ GridLayout {
     readonly property real minimumHorizontalWidth: Kirigami.Units.gridUnit * 22
     property bool vertical: width < minimumHorizontalWidth
     property real chartSize: Kirigami.Units.gridUnit * 7
+    // Between the legend's rows; 0 for rows with padding of their own
+    // (clickable ones).
+    property real legendSpacing: Kirigami.Units.smallSpacing
 
     function colorAt(index: int): color {
         return colors.colors[index] ?? Kirigami.Theme.highlightColor;
@@ -68,14 +71,33 @@ GridLayout {
         }
     }
 
-    ColumnLayout {
+    // Beside the ring, the legend is as wide as its rows need plus a grid
+    // unit, which goes between the longest name and the numbers (as in the
+    // limit card), never wider: stretched over a wide card, the numbers sat
+    // far from their names. The space left goes to the filler after it; in a
+    // narrow card that grid unit goes first, then names elide (the filler
+    // shares the legend's cell: a column of its own took a column spacing).
+    // Under the ring, the whole width.
+    RowLayout {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignVCenter
-        spacing: Kirigami.Units.smallSpacing
+        spacing: 0
 
-        Repeater {
-            model: root.model
-            delegate: root.legendDelegate
+        ColumnLayout {
+            id: legend
+            Layout.fillWidth: true
+            Layout.maximumWidth: root.vertical ? Number.POSITIVE_INFINITY : implicitWidth + Kirigami.Units.gridUnit
+            spacing: root.legendSpacing
+
+            Repeater {
+                model: root.model
+                delegate: root.legendDelegate
+            }
+        }
+
+        Item {
+            visible: !root.vertical
+            Layout.fillWidth: true
         }
     }
 
