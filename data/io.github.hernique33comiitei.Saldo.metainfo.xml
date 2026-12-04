@@ -98,6 +98,24 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.2.0" date="2026-12-04">
+      <description>
+        <ul>
+          <li>Recurring charges (Planning, Recurring): your subscriptions and bills are found by themselves, with what they cost per month and per year, a warning when one gets more expensive, and a switch for one that has ended</li>
+          <li>The overview shows how much of the month's income you kept, where the expenses are heading at the current pace and what is left after the next bills; each category is compared with the month before and opens its transactions beside the overview</li>
+          <li>On the desktop, the overview's credit limit and spending cards are redesigned, with a hint on how much of the limit is in use</li>
+          <li>Credit cards: a chart of the last bills, the transactions of each bill, the change from the previous bill and how long ago an unpaid bill was due</li>
+          <li>Transactions: filter by category, see the totals of the filters as tags, and each installment as a badge after the description</li>
+          <li>Hide the amounts on every page with the eye button (Ctrl+H on the desktop)</li>
+          <li>Export everything Pluggy sent as CSV tables in a zip (Settings, Local data), in place of the raw data page</li>
+          <li>Connections without a name of their own are named after their bank</li>
+          <li>Fixed: installments still to come no longer count in the open card bill, the month totals or the statement, and the whole open bill is read again on every sync, so card purchases that reach Pluggy late show up</li>
+          <li>Fixed: transfers between your own accounts are paired more accurately, and card limits and investments that Pluggy leaves out are kept</li>
+          <li>Fixed on Android: the local data could fail to rebuild after an update ("disk I/O error"), and several texts and cards were cut on small screens</li>
+          <li>The demo is dated from the day you open it and is the same on Android and on the desktop</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-11-28">
       <description>
         <ul>

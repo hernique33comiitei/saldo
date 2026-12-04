@@ -1,5 +1,5 @@
 Name:           saldo
-Version:        0.1.1
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Personal finances from Open Finance (Meu Pluggy): KDE app and Plasma widget
 
@@ -80,6 +80,20 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/icons/hicolor/scalable/apps/saldo-symbolic.svg
 
 %changelog
+* Fri Dec 04 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.2.0-1
+- Recurring charges (Planning, Recurring): your subscriptions and bills are found by themselves, with what they cost per month and per year, a warning when one gets more expensive, and a switch for one that has ended
+- The overview shows how much of the month's income you kept, where the expenses are heading at the current pace and what is left after the next bills; each category is compared with the month before and opens its transactions beside the overview
+- On the desktop, the overview's credit limit and spending cards are redesigned, with a hint on how much of the limit is in use
+- Credit cards: a chart of the last bills, the transactions of each bill, the change from the previous bill and how long ago an unpaid bill was due
+- Transactions: filter by category, see the totals of the filters as tags, and each installment as a badge after the description
+- Hide the amounts on every page with the eye button (Ctrl+H on the desktop)
+- Export everything Pluggy sent as CSV tables in a zip (Settings, Local data), in place of the raw data page
+- Connections without a name of their own are named after their bank
+- Fixed: installments still to come no longer count in the open card bill, the month totals or the statement, and the whole open bill is read again on every sync, so card purchases that reach Pluggy late show up
+- Fixed: transfers between your own accounts are paired more accurately, and card limits and investments that Pluggy leaves out are kept
+- Fixed on Android: the local data could fail to rebuild after an update ("disk I/O error"), and several texts and cards were cut on small screens
+- The demo is dated from the day you open it and is the same on Android and on the desktop
+
 * Sat Nov 28 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.1.1-1
 - The Plasma widget no longer blinks in the system tray while Pluggy has a temporary outage (HTTP 5xx, no network): it keeps the red dot and the message in its tooltip, and only asks for attention when you need to act, such as reconnecting a bank or fixing the credentials
 
