@@ -6,9 +6,10 @@ import org.kde.kirigami as Kirigami
 // as Planning) read as groups. Kirigami titles a group like one of its pages,
 // with the action's icon and a larger heading, so Planning read as a page and
 // Recurring as another one after it. The title gets the phone drawer's
-// caption look instead (no icon, small, semi-bold, dimmed) over the group's
-// pages, which Kirigami already indents. Nothing on phones: their drawer is
-// the app's own.
+// caption look instead (no icon, small, semi-bold, dimmed), lined up with the
+// pages' icons, and the group's pages are rows like any other (Kirigami
+// indents them): the caption alone sets the group apart. Nothing on phones:
+// their drawer is the app's own.
 QtObject {
     id: chrome
 
@@ -18,46 +19,69 @@ QtObject {
         if (Platform.isPhone || !drawer) {
             return;
         }
-        const titles = [];
+        const groups = [];
         for (const action of drawer.actions) {
             if (action.expandible && action.children.length > 0) {
-                titles.push(action.text);
+                groups.push(action);
             }
         }
-        if (titles.length > 0) {
-            restyleTitles(drawer.contentItem, titles);
+        if (groups.length > 0) {
+            restyleGroups(drawer.contentItem, groups);
         }
     }
 
     // A group's title is a Kirigami.Heading (it has a level) holding the
-    // action's text, beside the action's icon.
-    function restyleTitles(item, titles) {
+    // action's text, beside the action's icon, in a section header. The
+    // header sits in the group's column, between the group's own row (hidden
+    // while the group shows as a section; a row like any page's) and the rows
+    // of its pages.
+    function restyleGroups(item, groups) {
         if (!item) {
             return;
         }
-        if (item.level !== undefined && titles.includes(item.text)) {
-            if (item.objectName !== "saldoSidebarTitle") {
-                item.objectName = "saldoSidebarTitle";
-                item.font.pointSize = Kirigami.Theme.defaultFont.pointSize * Tokens.fontCaption;
-                item.font.weight = Font.DemiBold;
-                item.opacity = 0.7;
-                for (const sibling of item.parent.children) {
-                    if (sibling !== item) {
-                        sibling.visible = false;
-                    }
-                }
-                // Nearer its pages than the page above (the section header
-                // holds the row that holds the title).
-                const header = item.parent.parent;
-                if (header && header.topPadding !== undefined) {
-                    header.topPadding = Kirigami.Units.largeSpacing * 2;
-                    header.bottomPadding = Kirigami.Units.smallSpacing;
-                }
-            }
+        const group = item.level !== undefined ? groups.find(action => action.text === item.text) : undefined;
+        if (group) {
+            restyleGroup(item, group);
             return;
         }
         for (const child of item.children) {
-            restyleTitles(child, titles);
+            restyleGroups(child, groups);
+        }
+    }
+
+    function restyleGroup(title, group) {
+        const header = title.parent?.parent;
+        const column = header?.parent?.parent;
+        if (!header || header.topPadding === undefined || !column) {
+            return;
+        }
+        const own = Array.from(column.children).find(child => child.tAction === group);
+        if (title.objectName !== "saldoSidebarTitle") {
+            title.objectName = "saldoSidebarTitle";
+            title.font.pointSize = Kirigami.Theme.defaultFont.pointSize * Tokens.fontCaption;
+            title.font.weight = Font.DemiBold;
+            title.opacity = 0.7;
+            for (const sibling of title.parent.children) {
+                if (sibling !== title) {
+                    sibling.visible = false;
+                }
+            }
+            // Nearer its pages than the page above.
+            header.topPadding = Kirigami.Units.largeSpacing * 2;
+            header.bottomPadding = Kirigami.Units.smallSpacing;
+            if (own) {
+                header.leftPadding = Qt.binding(() => own.leftPadding);
+            }
+        }
+        if (!own) {
+            return;
+        }
+        // Every pass: the pages' rows come with the group's repeater.
+        for (const child of column.children) {
+            if (child !== own && child.tAction !== undefined && child.objectName !== "saldoSidebarPage") {
+                child.objectName = "saldoSidebarPage";
+                child.leftPadding = Qt.binding(() => own.leftPadding);
+            }
         }
     }
 
