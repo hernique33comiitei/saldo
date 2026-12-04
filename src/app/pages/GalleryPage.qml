@@ -397,7 +397,7 @@ Kirigami.ScrollablePage {
         }
 
         Section {
-            title: "UI.Switch: off · on · with text · disabled"
+            title: "UI.Switch: off · on · with text · disabled · long text"
             Flow {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.largeSpacing
@@ -412,6 +412,11 @@ Kirigami.ScrollablePage {
                 UI.Switch {
                     enabled: false
                 }
+            }
+            // A long text wraps on phones (with fillWidth).
+            UI.Switch {
+                Layout.fillWidth: true
+                text: "Count this card in the overall limit, with a text long enough to wrap on a phone"
             }
         }
 

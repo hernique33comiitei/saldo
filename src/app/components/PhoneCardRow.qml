@@ -73,17 +73,23 @@ ColumnLayout {
             Layout.preferredHeight: UI.Tokens.barThickness
             ratio: card.ratio
         }
-        RowLayout {
+        // Side by side when both fit, one under the other otherwise (as in
+        // CardContent): at 360 dp the used amount came out as "R$ 7.325,43 …".
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.largeSpacing
+            columns: card.width >= usedText.implicitWidth + availableText.implicitWidth + columnSpacing ? 2 : 1
+            columnSpacing: Kirigami.Units.largeSpacing
+            rowSpacing: 0
             QQC2.Label {
+                id: usedText
                 Layout.fillWidth: true
                 text: i18n("%1 used (%2)", card.amount(card.used), Money.percent(card.ratio))
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
                 font: Kirigami.Theme.smallFont
                 opacity: 0.8
             }
             QQC2.Label {
+                id: availableText
                 text: i18n("%1 available", card.amount(card.available))
                 font: Kirigami.Theme.smallFont
                 opacity: 0.8

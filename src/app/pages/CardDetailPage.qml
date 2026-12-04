@@ -158,6 +158,7 @@ Kirigami.ScrollablePage {
                 opacity: 0.7
             }
             UI.Switch {
+                Layout.fillWidth: true
                 text: i18n("Count this card in the overall limit")
                 checked: Config.excludedCardIds.indexOf(page.accountId) < 0
                 onToggled: Config.setCardIncluded(page.accountId, checked)

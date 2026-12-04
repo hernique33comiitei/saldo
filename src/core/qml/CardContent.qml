@@ -62,17 +62,25 @@ ColumnLayout {
         ratio: card.ratio
     }
 
-    RowLayout {
+    // Used and available side by side when both fit, one under the other
+    // otherwise, wrapping rather than cut: on a 360 dp phone the used amount
+    // came out as "R$ 7.325…". Their implicit widths are their one-line widths,
+    // whatever width they get: no feedback.
+    GridLayout {
         Layout.fillWidth: true
         visible: card.limit > 0
+        columns: card.width >= usedText.implicitWidth + availableText.implicitWidth + columnSpacing ? 2 : 1
+        rowSpacing: 0
         QQC2.Label {
+            id: usedText
             Layout.fillWidth: true
             text: i18nd("saldo", "%1 used of %2", card.amount(card.used), card.amount(card.limit))
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             opacity: 0.8
         }
         QQC2.Label {
+            id: availableText
             text: i18nd("saldo", "%1 available", card.amount(card.available))
             font: Kirigami.Theme.smallFont
             opacity: 0.8

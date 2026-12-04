@@ -322,6 +322,9 @@ from it (enforced, see Rule).
     its round − / + (replacing them left the old ones computing on a null parent), and asks for a
     width that leaves the value room.
   - `Banner` keeps its icon centered on wrapped text (Kirigami pins it to the top).
+  - `Switch` wraps its text (the style's label keeps one line); give it `Layout.fillWidth`. At its
+    one-line width, "Contar este cartão no limite geral" widened the card page's first card past
+    a 360 dp screen.
   - `Menu` keeps the safe area's margins (the window is drawn behind the system bars): the
     statement's long category menu ended under the navigation buttons.
   - `BillsChart`'s hover `MouseArea` keeps `hoverEnabled` off on phones: with it, a finger
