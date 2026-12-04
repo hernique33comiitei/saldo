@@ -11,6 +11,8 @@ Item {
     readonly property color usageColor: ratio >= 0.8 ? Kirigami.Theme.negativeTextColor
                                       : ratio >= 0.5 ? Kirigami.Theme.neutralTextColor
                                       : Kirigami.Theme.positiveTextColor
+    // The empty part (a LimitDonut's beside it: its trackColor).
+    property color trackColor: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.15)
 
     implicitWidth: Kirigami.Units.gridUnit * 8
     implicitHeight: Math.round(Kirigami.Units.smallSpacing * 1.5)
@@ -21,7 +23,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.15)
+        color: bar.trackColor
     }
 
     Rectangle {

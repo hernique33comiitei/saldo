@@ -66,6 +66,7 @@ GridLayout {
                 Layout.alignment: Qt.AlignHCenter
                 value: root.model ? root.model.total : 0
                 compactFormat: true
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.2
                 font.weight: Font.DemiBold
             }
         }

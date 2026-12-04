@@ -440,6 +440,30 @@ Kirigami.ScrollablePage {
         }
 
         Section {
+            title: "UI.Callout: a hint inside a card · narrow, the texts wrap"
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.gridUnit
+                UI.Callout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    iconName: "games-hint-symbolic"
+                    iconColor: Kirigami.Theme.negativeTextColor
+                    title: "You are using 92% of your limit."
+                    text: "Consider spending less or raising your limit."
+                }
+                UI.Callout {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 8
+                    Layout.fillHeight: true
+                    iconName: "games-hint-symbolic"
+                    iconColor: Kirigami.Theme.positiveTextColor
+                    title: "You are using 12% of your limit."
+                    text: "There is plenty of room left."
+                }
+            }
+        }
+
+        Section {
             title: "UI.EmptyState · UI.BusyIndicator"
             UI.EmptyState {
                 Layout.fillWidth: true

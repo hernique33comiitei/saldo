@@ -309,7 +309,9 @@ from it (enforced, see Rule).
     `TabBar`, `DrawerItem`, `FormLayout`.
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,
-    `BusyIndicator`. Feedback: `Banner`, `EmptyState`, `Toast`. Overlays: `Sheet`, `ConfirmSheet`.
+    `BusyIndicator`. Feedback: `Banner`, `EmptyState`, `Toast`, `Callout` (a reading of the numbers
+    beside it, not a message about the app: an icon, a bold line and a sentence on a tonal panel; the
+    overview's credit limit). Overlays: `Sheet`, `ConfirmSheet`.
   - `Toast`: one per window (`Main.qml`), pages call `applicationWindow().toast.show(text,
     UI.Toast.Positive|Error|Information)` (good news 4 s, the others 10 s; one at a time). Desktop:
     Kirigami's passive notification, but closed by the toast's own timer: Kirigami's only runs

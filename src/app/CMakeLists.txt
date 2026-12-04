@@ -79,7 +79,7 @@ if(ANDROID)
     kirigami_package_breeze_icons(ICONS
         amarok_cart_view-symbolic arrow-down bookmarks-symbolic car checkmark configure data-information data-warning
         dialog-ok-apply document-edit document-export document-save edit-clear-history edit-delete edit-paste edit-find edit-undo
-        emblem-ok-symbolic error-symbolic exchange-positions firewall-applet-shields_up-symbolic food globe go-down-symbolic go-home-symbolic go-up-symbolic
+        emblem-ok-symbolic error-symbolic exchange-positions firewall-applet-shields_up-symbolic food games-hint-symbolic globe go-down-symbolic go-home-symbolic go-up-symbolic
         go-next-symbolic help-about help-contents help-donate input-gamepad-symbolic internet-services-symbolic list-add list-remove love mail-sent
         media-playlist-repeat network-connect open-link-symbolic phone-symbolic tag-symbolic taxes-finances tools-report-bug video-symbolic view-bank
         view-financial-account-checking view-financial-account-credit-card

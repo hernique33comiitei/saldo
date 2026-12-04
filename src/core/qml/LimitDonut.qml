@@ -15,6 +15,8 @@ Item {
     readonly property color usageColor: ratio >= 0.8 ? Kirigami.Theme.negativeTextColor
                                       : ratio >= 0.5 ? Kirigami.Theme.neutralTextColor
                                       : Kirigami.Theme.positiveTextColor
+    // The ring's empty part (for a legend's dot).
+    readonly property color trackColor: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
 
     implicitWidth: Kirigami.Units.gridUnit * 7
     implicitHeight: implicitWidth
@@ -30,7 +32,7 @@ Item {
         range.automatic: false
         valueSources: Charts.SingleValueSource { value: Math.min(donut.used, donut.limit) }
         colorSource: Charts.SingleValueSource { value: donut.usageColor }
-        backgroundColor: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
+        backgroundColor: donut.trackColor
         thickness: Math.max(Kirigami.Units.smallSpacing * 2, width / 9)
         filled: false
         smoothEnds: true

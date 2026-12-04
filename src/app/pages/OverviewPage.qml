@@ -130,6 +130,18 @@ RefreshablePage {
 
             UI.Card {
                 id: limitCard
+
+                // Decided from the card's width (set by the page, not by this
+                // content), so the layout cannot feed back into itself. The ring
+                // beside the numbers (a line between them) when both fit, above
+                // them on narrow windows; the hint beside both when it also
+                // fits, under them otherwise.
+                readonly property real innerWidth: width - leftPadding - rightPadding
+                readonly property real ringAndNumbersWidth: limitDonut.implicitWidth + limitNumbers.implicitWidth + limitRow.columnSpacing * 2 + 1
+                readonly property bool ringBeside: innerWidth >= ringAndNumbersWidth
+                readonly property real hintWidth: Math.max(Kirigami.Units.gridUnit * 11, innerWidth / 3)
+                readonly property bool hintBeside: innerWidth >= ringAndNumbersWidth + limitLayout.columnSpacing + hintWidth
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
@@ -143,70 +155,128 @@ RefreshablePage {
                     }
                 ]
 
-                // Ring beside the numbers when both fit the card, above them on
-                // narrow windows. Decided from the card's width (set by the page,
-                // not by this content), so it cannot feed back into itself.
                 GridLayout {
-                    id: limitRow
-                    readonly property bool sideBySide: limitCard.width - limitCard.leftPadding - limitCard.rightPadding
-                                                       >= limitDonut.implicitWidth + columnSpacing + limitNumbers.implicitWidth
+                    id: limitLayout
                     Layout.fillWidth: true
-                    columns: sideBySide ? 3 : 1
-                    columnSpacing: Kirigami.Units.largeSpacing * 2
-                    rowSpacing: 0
+                    columns: limitCard.hintBeside ? 2 : 1
+                    columnSpacing: Kirigami.Units.gridUnit
+                    rowSpacing: Kirigami.Units.gridUnit
 
-                    // Stacked: each item spans the column but keeps its own size,
-                    // so it is centered in the card (like the spending ring); the
-                    // filler below stretches the column to the card's width.
-                    LimitDonut {
-                        id: limitDonut
-                        Layout.fillWidth: !limitRow.sideBySide
-                        Layout.maximumWidth: implicitWidth
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.bottomMargin: limitRow.sideBySide ? 0 : Kirigami.Units.largeSpacing
-                        used: FinanceSummary.cardUsed
-                        limit: FinanceSummary.cardLimit
-                    }
-                    // Sized to its content: amounts right-aligned in their own
-                    // column, one grid unit from the longest label.
-                    GridLayout {
-                        id: limitNumbers
-                        Layout.fillWidth: !limitRow.sideBySide
-                        Layout.maximumWidth: implicitWidth
-                        Layout.alignment: limitRow.sideBySide ? Qt.AlignVCenter : Qt.AlignHCenter
-                        columns: 2
-                        columnSpacing: Kirigami.Units.gridUnit
-                        rowSpacing: Kirigami.Units.smallSpacing
-
-                        QQC2.Label {
-                            text: i18n("Total limit")
-                            font.weight: Font.DemiBold
-                        }
-                        MoneyLabel {
-                            Layout.alignment: Qt.AlignRight
-                            value: FinanceSummary.cardLimit
-                            font.weight: Font.DemiBold
-                        }
-                        QQC2.Label {
-                            text: i18n("Used")
-                        }
-                        MoneyLabel {
-                            Layout.alignment: Qt.AlignRight
-                            value: FinanceSummary.cardUsed
-                        }
-                        QQC2.Label {
-                            text: i18n("Available")
-                        }
-                        MoneyLabel {
-                            Layout.alignment: Qt.AlignRight
-                            value: FinanceSummary.cardAvailable
-                        }
-                    }
-
-                    // Side by side: the space right of the numbers. Stacked: a
-                    // zero-height last row that makes the column full width.
-                    Item {
+                    ColumnLayout {
                         Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
+                        spacing: Kirigami.Units.gridUnit
+
+                        GridLayout {
+                            id: limitRow
+                            Layout.fillWidth: true
+                            columns: limitCard.ringBeside ? 4 : 1
+                            columnSpacing: Kirigami.Units.largeSpacing * 2
+                            rowSpacing: Kirigami.Units.largeSpacing
+
+                            // Stacked: each item keeps its own size, centered in
+                            // the card (the filler below makes the column full
+                            // width).
+                            LimitDonut {
+                                id: limitDonut
+                                Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                                used: FinanceSummary.cardUsed
+                                limit: FinanceSummary.cardLimit
+                            }
+                            Kirigami.Separator {
+                                visible: limitCard.ringBeside
+                                Layout.preferredHeight: limitNumbers.implicitHeight
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+                            // The total first and larger, then what is used and
+                            // what is left, each with the color of its part of
+                            // the ring (fixed items: theme colors never go into a
+                            // model). Amounts right-aligned, a grid unit from the
+                            // longest label.
+                            ColumnLayout {
+                                id: limitNumbers
+                                // Its own width (a layout fills by default): beside,
+                                // the amounts stay near their labels; stacked, it is
+                                // centered under the ring.
+                                Layout.fillWidth: false
+                                Layout.alignment: limitCard.ringBeside ? Qt.AlignVCenter : Qt.AlignHCenter
+                                spacing: 0
+
+                                QQC2.Label {
+                                    text: i18n("Total limit")
+                                    opacity: 0.8
+                                }
+                                MoneyLabel {
+                                    value: FinanceSummary.cardLimit
+                                    font.pointSize: Kirigami.Theme.defaultFont.pointSize * UI.Tokens.fontMoneyHeadline
+                                    font.weight: Font.DemiBold
+                                }
+                                GridLayout {
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: Kirigami.Units.largeSpacing
+                                    columns: 3
+                                    columnSpacing: Kirigami.Units.largeSpacing
+                                    rowSpacing: Kirigami.Units.smallSpacing
+
+                                    Rectangle {
+                                        implicitWidth: Kirigami.Units.smallSpacing * 2
+                                        implicitHeight: implicitWidth
+                                        radius: width / 2
+                                        color: limitDonut.usageColor
+                                    }
+                                    QQC2.Label {
+                                        Layout.fillWidth: true
+                                        text: i18n("Used")
+                                    }
+                                    MoneyLabel {
+                                        Layout.alignment: Qt.AlignRight
+                                        Layout.leftMargin: Kirigami.Units.gridUnit - Kirigami.Units.largeSpacing
+                                        value: FinanceSummary.cardUsed
+                                    }
+                                    Rectangle {
+                                        implicitWidth: Kirigami.Units.smallSpacing * 2
+                                        implicitHeight: implicitWidth
+                                        radius: width / 2
+                                        color: limitDonut.trackColor
+                                    }
+                                    QQC2.Label {
+                                        Layout.fillWidth: true
+                                        text: i18n("Available")
+                                    }
+                                    MoneyLabel {
+                                        Layout.alignment: Qt.AlignRight
+                                        Layout.leftMargin: Kirigami.Units.gridUnit - Kirigami.Units.largeSpacing
+                                        value: FinanceSummary.cardAvailable
+                                    }
+                                }
+                            }
+                            // Beside: the room right of the numbers. Stacked: a
+                            // zero-height last row that makes the column full width.
+                            Item {
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        LimitBar {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: UI.Tokens.barThickness
+                            ratio: FinanceSummary.cardUsedRatio
+                            trackColor: limitDonut.trackColor
+                        }
+                    }
+
+                    // What the share means, in the ring's color: the same steps
+                    // as the ring (half, 80%).
+                    UI.Callout {
+                        Layout.fillWidth: !limitCard.hintBeside
+                        Layout.preferredWidth: limitCard.hintBeside ? limitCard.hintWidth : -1
+                        Layout.fillHeight: limitCard.hintBeside
+                        iconName: "games-hint-symbolic"
+                        iconColor: limitDonut.usageColor
+                        title: i18n("You are using %1 of your limit.", Money.percent(limitDonut.ratio))
+                        text: limitDonut.ratio >= 0.8 ? i18n("Consider spending less or raising your limit.")
+                              : limitDonut.ratio >= 0.5 ? i18n("More than half of it is in use: keep an eye on new purchases.")
+                              : i18n("There is plenty of room left.")
                     }
                 }
             }
@@ -222,8 +292,10 @@ RefreshablePage {
                     Layout.fillWidth: true
                     visible: spending.count > 0
                     legendSpacing: 0
-                    // Each category opens its transactions of the month.
-                    legendDelegate: UI.ListRow {
+                    // Each category opens its transactions of the month. A
+                    // light line between rows, so each number reads with its
+                    // name.
+                    legendDelegate: ColumnLayout {
                         id: legendRow
                         required property int index
                         required property string category
@@ -233,39 +305,49 @@ RefreshablePage {
                         required property var change
 
                         Layout.fillWidth: true
-                        variant: UI.ListRow.InCard
-                        onClicked: page.openCategory(legendRow.category)
-                        contentItem: RowLayout {
-                            spacing: Kirigami.Units.smallSpacing
-                            Rectangle {
-                                implicitWidth: Kirigami.Units.smallSpacing * 2
-                                implicitHeight: implicitWidth
-                                radius: width / 2
-                                color: spendingDonut.colorAt(legendRow.index)
+                        spacing: 0
+
+                        UI.ListRow {
+                            Layout.fillWidth: true
+                            variant: UI.ListRow.InCard
+                            onClicked: page.openCategory(legendRow.category)
+                            contentItem: RowLayout {
+                                spacing: Kirigami.Units.smallSpacing
+                                Rectangle {
+                                    implicitWidth: Kirigami.Units.smallSpacing * 2
+                                    implicitHeight: implicitWidth
+                                    radius: width / 2
+                                    color: spendingDonut.colorAt(legendRow.index)
+                                }
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    text: legendRow.name
+                                    elide: Text.ElideRight
+                                }
+                                QQC2.Label {
+                                    text: Money.percent(legendRow.ratio)
+                                    opacity: 0.7
+                                    font.features: { "tnum": 1 }
+                                }
+                                // Against the month before; room kept, so the
+                                // amounts line up whether a row has one or not.
+                                ChangeLabel {
+                                    Layout.minimumWidth: Kirigami.Units.gridUnit * 2.5
+                                    horizontalAlignment: Text.AlignRight
+                                    visible: true
+                                    change: legendRow.change
+                                }
+                                MoneyLabel {
+                                    Layout.minimumWidth: Kirigami.Units.gridUnit * 5
+                                    horizontalAlignment: Text.AlignRight
+                                    value: legendRow.amount
+                                }
                             }
-                            QQC2.Label {
-                                Layout.fillWidth: true
-                                text: legendRow.name
-                                elide: Text.ElideRight
-                            }
-                            QQC2.Label {
-                                text: Money.percent(legendRow.ratio)
-                                opacity: 0.7
-                                font.features: { "tnum": 1 }
-                            }
-                            // Against the month before; room kept, so the
-                            // amounts line up whether a row has one or not.
-                            ChangeLabel {
-                                Layout.minimumWidth: Kirigami.Units.gridUnit * 2.5
-                                horizontalAlignment: Text.AlignRight
-                                visible: true
-                                change: legendRow.change
-                            }
-                            MoneyLabel {
-                                Layout.minimumWidth: Kirigami.Units.gridUnit * 5
-                                horizontalAlignment: Text.AlignRight
-                                value: legendRow.amount
-                            }
+                        }
+                        Kirigami.Separator {
+                            Layout.fillWidth: true
+                            visible: legendRow.index < spending.count - 1
+                            weight: Kirigami.Separator.Weight.Light
                         }
                     }
                     model: CategorySpendModel {
