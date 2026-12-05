@@ -1,3 +1,10 @@
+saldo (0.2.2-1) unstable; urgency=medium
+
+  * On Android, the overview's spending categories sit closer together, and so do a card's bills and the links on the About page
+  * The card page no longer explains what "Used" means under the limit bar: the line beside it already shows what is used and what is available
+
+ -- Henrique Oliveira <henriik.dev@gmail.com>  Sat, 05 Dec 2026 09:39:36 -0300
+
 saldo (0.2.1-1) unstable; urgency=medium
 
   * Fixed: going back to the overview no longer freezes the app for seconds with a few thousand transactions, mostly on Android; the main pages also keep the month and the filters you picked

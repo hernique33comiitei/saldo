@@ -1,5 +1,5 @@
 Name:           saldo
-Version:        0.2.1
+Version:        0.2.2
 Release:        1%{?dist}
 Summary:        Personal finances from Open Finance (Meu Pluggy): KDE app and Plasma widget
 
@@ -80,6 +80,10 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/icons/hicolor/scalable/apps/saldo-symbolic.svg
 
 %changelog
+* Sat Dec 05 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.2.2-1
+- On Android, the overview's spending categories sit closer together, and so do a card's bills and the links on the About page
+- The card page no longer explains what "Used" means under the limit bar: the line beside it already shows what is used and what is available
+
 * Fri Dec 04 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.2.1-1
 - Fixed: going back to the overview no longer freezes the app for seconds with a few thousand transactions, mostly on Android; the main pages also keep the month and the filters you picked
 - Fixed on Android: the details of a transaction or a recurring charge and the license text stay inside the screen, with no sideways scrolling and the same side margins as the pages

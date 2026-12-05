@@ -98,6 +98,14 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.2.2" date="2026-12-05">
+      <description>
+        <ul>
+          <li>On Android, the overview's spending categories sit closer together, and so do a card's bills and the links on the About page</li>
+          <li>The card page no longer explains what "Used" means under the limit bar: the line beside it already shows what is used and what is available</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-12-04">
       <description>
         <ul>
