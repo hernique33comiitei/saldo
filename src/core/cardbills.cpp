@@ -83,6 +83,22 @@ OpenRule openRule(const QString &accountId, const QDate &creditCloseDate)
     return rule;
 }
 
+// The rows futureInstallmentsFilter() matches (`rule.rows AND
+// laterInstallmentSql(rule.inner)`) as a value that is never NULL, 1 or 0, so
+// callers can OR several cards and negate them (a NULL, from a row with no
+// installment numbers, would hide the row). A CASE, evaluated lazily: the
+// subquery runs only for the card's own installment rows. Inside an
+// expression, SQLite before 3.51 (the APK's 3.50, Debian 13's 3.46)
+// evaluated both sides of an AND, running the subquery for every row of the
+// period, each time over the card's rows: the overview's cash flow took 14 s
+// on a phone with 3,500 transactions (#30). Binds rowValues, then
+// innerValues.
+QString futureInstallmentValueSql(const OpenRule &rule)
+{
+    return u"(CASE WHEN %1 AND t.total_installments > 1 AND COALESCE(t.purchase_date, '') <> ''"
+           " THEN COALESCE(t.installment_number > %2, 0) ELSE 0 END)"_s.arg(rule.rows, openInstallmentSql(rule.inner));
+}
+
 struct LastBill {
     bool found = false;
     QDate closing;
@@ -190,19 +206,17 @@ CardBillFilter allFutureInstallmentsFilter(const QString &accountId)
     QVariantList values;
     if (q.exec()) {
         while (q.next()) {
-            const CardBillFilter card = futureInstallmentsFilter(q.value(0).toString(), QDate::fromString(q.value(1).toString(), Qt::ISODate));
-            if (card.where != "0"_L1) {
-                clauses << u"("_s + card.where + u")"_s;
-                values << card.values;
+            const OpenRule rule = openRule(q.value(0).toString(), QDate::fromString(q.value(1).toString(), Qt::ISODate));
+            if (rule.known) {
+                clauses << futureInstallmentValueSql(rule);
+                values << rule.rowValues << rule.innerValues;
             }
         }
     }
     if (clauses.isEmpty()) {
         return {u"0"_s, {}};
     }
-    // A NULL inside (a row with no installment numbers) must not hide the row
-    // when the caller negates the condition.
-    return {u"COALESCE("_s + clauses.join(u" OR "_s) + u", 0)"_s, values};
+    return {u"("_s + clauses.join(u" OR "_s) + u")"_s, values};
 }
 
 QList<FutureBill> futureInstallmentsByBill(const QString &accountId, const QDate &creditCloseDate, const QDate &openDue)

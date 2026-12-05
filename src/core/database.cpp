@@ -47,6 +47,11 @@ const char *const SchemaStatements[] = {
     " source_date TEXT, purchase_date TEXT, raw TEXT)",
     "CREATE INDEX IF NOT EXISTS transactions_account_date ON transactions (account_id, date)",
     "CREATE INDEX IF NOT EXISTS transactions_date ON transactions (date)",
+    // The card bill filters look up the other installments of a purchase
+    // (cardbills.cpp, openInstallmentSql): without it, each lookup read all
+    // the card's rows. Here, run on every start, it also reaches the caches
+    // made before it, with no SchemaVersion bump.
+    "CREATE INDEX IF NOT EXISTS transactions_purchase ON transactions (account_id, purchase_date, total_installments)",
     "CREATE TABLE IF NOT EXISTS bills ("
     " id TEXT PRIMARY KEY, account_id TEXT NOT NULL, due_date TEXT, closing_date TEXT, total_amount REAL,"
     " minimum_payment REAL, currency TEXT, raw TEXT)",

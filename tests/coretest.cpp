@@ -908,6 +908,104 @@ private Q_SLOTS:
         QCOMPARE(months.first().toMap().value(u"value"_s).toString(), today.toString(u"yyyy-MM"_s));
     }
 
+    // allFutureInstallmentsFilter() runs its subquery only for the cards'
+    // installment rows (a CASE: SQLite before 3.51 ran it for every row, 14 s
+    // on a phone, #30), and must pick exactly the rows the expression it
+    // replaced picked, NULLs included, and never be NULL itself.
+    void futureInstallmentsFilterMatchesTheOldOne()
+    {
+        QVERIFY(Database::clearAll());
+        const QDate today = QDate::currentDate();
+        const QDate close = today.addDays(-10);
+        AccountRecord withBills;
+        withBills.id = u"fa"_s;
+        withBills.itemId = u"item-fe"_s;
+        withBills.type = u"CREDIT"_s;
+        AccountRecord byCloseDate = withBills;
+        byCloseDate.id = u"fb"_s;
+        byCloseDate.closeDate = close;
+        AccountRecord bank = withBills;
+        bank.id = u"ba"_s;
+        bank.type = u"BANK"_s;
+        QVERIFY(Database::replaceAccounts(withBills.itemId, {withBills, byCloseDate, bank}));
+        BillRecord closed;
+        closed.id = u"bill-fa"_s;
+        closed.accountId = withBills.id;
+        closed.closingDate = close;
+        closed.dueDate = close.addDays(7);
+        closed.totalAmount = 100;
+        QVERIFY(Database::replaceBills(withBills.id, {closed}));
+
+        auto row = [&](const QString &id, const QDate &date, int number, int total, const QString &purchase, const QString &billId) {
+            TransactionRecord t;
+            t.id = id;
+            t.date = date;
+            t.sourceDate = date;
+            t.normalizedAmount = -10;
+            t.installmentNumber = number;
+            t.totalInstallments = total;
+            t.purchaseDate = purchase;
+            t.billId = billId;
+            return t;
+        };
+        const QString p1 = u"2026-01-05T10:00:00.000Z"_s;
+        const QString p2 = u"2026-02-07T11:00:00.000Z"_s;
+        const QString p3 = u"2026-03-09T12:00:00.000Z"_s;
+        QVERIFY(Database::replaceTransactions(withBills.id,
+                                              QDate(),
+                                              {row(u"a3"_s, close.addDays(-5), 3, 6, p1, u"bill-fa"_s),
+                                               row(u"a4"_s, today, 4, 6, p1, QString()),
+                                               row(u"a5"_s, today.addMonths(1), 5, 6, p1, QString()),
+                                               row(u"a6"_s, today.addMonths(2), 6, 6, p1, QString()),
+                                               row(u"b1"_s, today, 1, 2, p2, QString()),
+                                               row(u"b2"_s, today.addMonths(1), 2, 2, p2, QString()),
+                                               row(u"single"_s, today, 0, 0, QString(), QString()),
+                                               row(u"no-total"_s, today, 2, 3, p3, QString()),
+                                               row(u"no-number"_s, today, 3, 3, p3, QString())}));
+        QVERIFY(Database::replaceTransactions(byCloseDate.id,
+                                              QDate(),
+                                              {row(u"c1"_s, close.addDays(-3), 1, 4, p1, QString()),
+                                               row(u"c2"_s, today, 2, 4, p1, QString()),
+                                               row(u"c3"_s, today.addMonths(1), 3, 4, p1, QString()),
+                                               row(u"c4"_s, today.addMonths(2), 4, 4, p1, QString()),
+                                               row(u"c-before"_s, close.addDays(-1), 0, 0, p2, QString())}));
+        QVERIFY(Database::replaceTransactions(bank.id, QDate(), {row(u"bank"_s, today, 2, 3, p1, QString())}));
+        // What a cache could hold besides what the parser writes.
+        QSqlQuery q(Database::connection());
+        QVERIFY(q.exec(u"UPDATE transactions SET total_installments = NULL WHERE id = 'no-total'"_s));
+        QVERIFY(q.exec(u"UPDATE transactions SET installment_number = NULL WHERE id = 'no-number'"_s));
+
+        // The expression before #30, with the same rules for the two cards.
+        const QString sub = u"(SELECT MIN(u.installment_number) FROM transactions u WHERE u.account_id = t.account_id"
+                            " AND u.purchase_date = t.purchase_date AND u.total_installments = t.total_installments AND %1)"_s;
+        const QString later = u"(t.total_installments > 1 AND COALESCE(t.purchase_date, '') <> '' AND t.installment_number > %1)"_s;
+        const QString closeText = close.toString(Qt::ISODate);
+        const QString old = u"COALESCE((t.account_id = 'fa' AND COALESCE(t.bill_id, '') = '' AND %1)"
+                            " OR (t.account_id = 'fb' AND t.date > '%3' AND %2), 0)"_s.arg(later.arg(sub.arg(u"COALESCE(u.bill_id, '') = ''"_s)),
+                                                                                        later.arg(sub.arg(u"u.date > '%1'"_s.arg(closeText))),
+                                                                                        closeText);
+
+        const CardBillFilter filter = allFutureInstallmentsFilter();
+        auto ids = [&](const QString &where, const QVariantList &values) {
+            QSqlQuery select(Database::connection());
+            select.prepare(u"SELECT t.id FROM transactions t WHERE "_s + where + u" ORDER BY t.id"_s);
+            for (const QVariant &value : values) {
+                select.addBindValue(value);
+            }
+            QStringList found;
+            if (select.exec()) {
+                while (select.next()) {
+                    found << select.value(0).toString();
+                }
+            }
+            return found;
+        };
+        QCOMPARE(ids(filter.where, filter.values), QStringList({u"a5"_s, u"a6"_s, u"b2"_s, u"c3"_s, u"c4"_s}));
+        QCOMPARE(ids(filter.where, filter.values), ids(old, {}));
+        QCOMPARE(ids(u"NOT "_s + filter.where, filter.values), ids(u"NOT "_s + old, {}));
+        QVERIFY(ids(u"("_s + filter.where + u") IS NULL"_s, filter.values).isEmpty());
+    }
+
     // The statement's count, net and category filter, combined with the
     // month and the kind.
     void transactionFilters()

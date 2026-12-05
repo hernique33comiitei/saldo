@@ -47,13 +47,41 @@ Kirigami.ApplicationWindow {
             // The first card's page (tests, screenshots): --page card only.
             "card": cardsPage
         };
-        const page = pages[name] ?? overviewPage;
         currentPage = name === "card" ? "cards" : pages[name] ? name : "overview";
         pageStack.clear();
-        pageStack.push(page, name === "card" ? { openFirstCard: true } : {});
+        if (name !== "card" && keptPages.includes(currentPage)) {
+            if (!pageCache[currentPage]) {
+                pageCache[currentPage] = pages[currentPage].createObject(pageShelf);
+            }
+            // Its header (Kirigami's Loader, loaded on the first visit) is
+            // made again once the page is back in the row: loaded as the page
+            // came in, it read the page row while Kirigami had set it to null
+            // ("Unable to assign [undefined] to bool").
+            const header = pageCache[currentPage].Kirigami.ColumnView.globalHeader;
+            if (header instanceof Loader) {
+                header.source = "";
+            }
+            pageStack.push(pageCache[currentPage]);
+        } else {
+            pageStack.push(pages[name] ?? overviewPage, name === "card" ? { openFirstCard: true } : {});
+        }
         if (globalDrawer.modal) {
             globalDrawer.close();
         }
+    }
+
+    // The five main pages (the phones' tabs), made on the first visit and
+    // kept: made again on every visit, going back to the overview took about
+    // 2 s on a phone, its QML built and its models queried again (#30). They
+    // also keep what was picked on them (the overview's month, the
+    // statement's filters). Kirigami destroys only the pages it made itself:
+    // these go back to the shelf when they leave the stack. The others
+    // (settings, setup…) are made each time.
+    readonly property list<string> keptPages: ["overview", "accounts", "cards", "transactions", "investments"]
+    property var pageCache: ({})
+    Item {
+        id: pageShelf
+        visible: false
     }
 
     title: i18n("Saldo")

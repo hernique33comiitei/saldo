@@ -49,6 +49,12 @@ app (not the widget) also targets Android.
 - **Optional SQL filters:** a null `QString` binds as SQL `NULL`, and `NULL = ''` is never true,
   so `WHERE (? = '' OR col = ?)` returns nothing when the filter is unset (the old raw data page came
   out empty that way). Write `COALESCE(?, '') = ''`.
+- **A subquery behind a condition** goes in a `CASE WHEN <cheap condition> THEN (SELECT …) ELSE
+  0 END`, never `<condition> AND (SELECT …)` inside an expression (a value: `NOT COALESCE(…)`, a
+  `SELECT` column): SQLite before 3.51 (the APK's 3.50, Debian 13's 3.46) evaluates both sides
+  there, so a correlated subquery ran for every row of the period, and the overview's cash flow
+  took 14 s on a phone (#30; `futureInstallmentValueSql()` in `cardbills.cpp`). Index what the
+  subquery looks up (`transactions_purchase`).
 - **Numbers, dates and names:** numbers (money in any currency, `Money.percent`,
   `Money.number`; never `toLocaleString(Qt.locale())` in QML) and numeric dates are always
   Brazilian (`dd/MM/yyyy`, like the money), and month/day names and Pluggy's category names
@@ -238,7 +244,11 @@ app (not the widget) also targets Android.
   height even when the footer is hidden (it ended 120 px above the bottom). Page actions stay in the header
   (`pageStack.globalToolBar.style: ToolBar`; Kirigami's mobile default stacks a toolbar of
   their own on the tabs), icon-only there (`displayHint: IconOnly`). The five main pages are `RefreshablePage` (pull-to-refresh runs
-  `SyncManager.sync()`). No keyboard shortcuts on phones (`shortcut: Kirigami.Settings.isMobile
+  `SyncManager.sync()`), made on the first visit and kept, on every platform (`showPage()`,
+  `pageCache`): made again on every visit, going back to the overview took about 2 s on a phone
+  (#30). Kirigami destroys only the pages it made, so they go back to a hidden shelf; a kept
+  page's header `Loader` is emptied before it goes back in the row, or it is loaded while
+  Kirigami has set its page row to null ("Unable to assign [undefined] to bool"). No keyboard shortcuts on phones (`shortcut: Kirigami.Settings.isMobile
   ? "" : …`): the header's overflow menu drew "Ctrl+H" over the item's text. Check phones with `QT_QUICK_CONTROLS_MOBILE=1
   QT_QUICK_CONTROLS_STYLE=org.kde.breeze QT_QPA_PLATFORMTHEME=none` at 360 px, then on the phone (adb).
   - **Phone look** (current Android apps): one surface color everywhere, Kirigami's View colors
