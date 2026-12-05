@@ -1,5 +1,5 @@
 Name:           saldo
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        Personal finances from Open Finance (Meu Pluggy): KDE app and Plasma widget
 
@@ -80,6 +80,11 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/icons/hicolor/scalable/apps/saldo-symbolic.svg
 
 %changelog
+* Fri Dec 04 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.2.1-1
+- Fixed: going back to the overview no longer freezes the app for seconds with a few thousand transactions, mostly on Android; the main pages also keep the month and the filters you picked
+- Fixed on Android: the details of a transaction or a recurring charge and the license text stay inside the screen, with no sideways scrolling and the same side margins as the pages
+- Recurring charges no longer show notices about price increases
+
 * Fri Dec 04 2026 Henrique Oliveira <henriik.dev@gmail.com> - 0.2.0-1
 - Recurring charges (Planning, Recurring): your subscriptions and bills are found by themselves, with what they cost per month and per year, a warning when one gets more expensive, and a switch for one that has ended
 - The overview shows how much of the month's income you kept, where the expenses are heading at the current pace and what is left after the next bills; each category is compared with the month before and opens its transactions beside the overview

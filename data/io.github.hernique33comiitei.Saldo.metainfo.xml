@@ -98,6 +98,15 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.2.1" date="2026-12-04">
+      <description>
+        <ul>
+          <li>Fixed: going back to the overview no longer freezes the app for seconds with a few thousand transactions, mostly on Android; the main pages also keep the month and the filters you picked</li>
+          <li>Fixed on Android: the details of a transaction or a recurring charge and the license text stay inside the screen, with no sideways scrolling and the same side margins as the pages</li>
+          <li>Recurring charges no longer show notices about price increases</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-04">
       <description>
         <ul>

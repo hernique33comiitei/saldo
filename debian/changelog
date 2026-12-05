@@ -1,3 +1,11 @@
+saldo (0.2.1-1) unstable; urgency=medium
+
+  * Fixed: going back to the overview no longer freezes the app for seconds with a few thousand transactions, mostly on Android; the main pages also keep the month and the filters you picked
+  * Fixed on Android: the details of a transaction or a recurring charge and the license text stay inside the screen, with no sideways scrolling and the same side margins as the pages
+  * Recurring charges no longer show notices about price increases
+
+ -- Henrique Oliveira <henriik.dev@gmail.com>  Fri, 04 Dec 2026 23:18:26 -0300
+
 saldo (0.2.0-1) unstable; urgency=medium
 
   * Recurring charges (Planning, Recurring): your subscriptions and bills are found by themselves, with what they cost per month and per year, a warning when one gets more expensive, and a switch for one that has ended
