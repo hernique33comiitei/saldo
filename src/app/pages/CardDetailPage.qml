@@ -149,14 +149,6 @@ Kirigami.ScrollablePage {
                 sharedLimit: page.card.sharedLimit ?? false
                 included: Config.excludedCardIds.indexOf(page.accountId) < 0
             }
-            QQC2.Label {
-                Layout.fillWidth: true
-                visible: (page.card.creditLimit ?? 0) > 0
-                text: i18n("“Used” is everything not paid yet, future installments included.")
-                wrapMode: Text.Wrap
-                font: Kirigami.Theme.smallFont
-                opacity: 0.7
-            }
             UI.Switch {
                 Layout.fillWidth: true
                 text: i18n("Count this card in the overall limit")
