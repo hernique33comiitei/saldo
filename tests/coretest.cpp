@@ -1556,8 +1556,8 @@ private Q_SLOTS:
         QCOMPARE(model.count(), 1);
         QCOMPARE(model.expenseCount(), 1);
         QCOMPARE(model.monthlyExpenses(), 44.90);
-        QCOMPARE(model.increases().size(), 1);
-        QCOMPARE(model.increases().first().toMap().value(u"previousAmount"_s).toDouble(), 39.90);
+        QCOMPARE(model.get(0).value(u"previousAmount"_s).toDouble(), -39.90);
+        QCOMPARE(model.get(0).value(u"change"_s).toDouble(), (44.90 - 39.90) / 39.90);
 
         model.setRecurring(u"out|desc:streaming"_s, false);
         QVERIFY(Database::clearAll());
@@ -1576,9 +1576,9 @@ private Q_SLOTS:
         model.setRecurring(u"out|desc:streaming"_s, true);
         QVERIFY(Database::notRecurringKeys().isEmpty());
 
-        // Switched off (it ended): inactive, out of the totals and of the
-        // increases, kept when the cache is cleared. Switched on again, it is
-        // what the dates say, so the choice goes.
+        // Switched off (it ended): inactive, out of the totals, kept when the
+        // cache is cleared. Switched on again, it is what the dates say, so
+        // the choice goes.
         model.setShowHidden(false);
         model.reload();
         QVERIFY(model.get(0).value(u"active"_s).toBool());
@@ -1593,7 +1593,6 @@ private Q_SLOTS:
         QCOMPARE(model.get(0).value(u"status"_s).toString(), u"stopped"_s);
         QCOMPARE(model.expenseCount(), 0);
         QCOMPARE(model.monthlyExpenses(), 0.0);
-        QVERIFY(model.increases().isEmpty());
         model.setActive(u"out|desc:streaming"_s, true);
         QVERIFY(Database::recurringChoices().isEmpty());
     }

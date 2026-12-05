@@ -7,9 +7,9 @@ import org.saldo.ui as UI
 import org.saldo.core
 
 // Subscriptions, bills and income that repeat, found in the transactions
-// (RecurringModel): what they cost a month and a year, recent price
-// increases, then each one with its rhythm and next date. A row opens its
-// charges and "This is not recurring".
+// (RecurringModel): what they cost a month and a year, then each one with
+// its rhythm, next date and latest price increase. A row opens its charges
+// and "This is not recurring".
 RefreshablePage {
     id: page
 
@@ -38,9 +38,9 @@ RefreshablePage {
         }
     ]
 
-    // The totals, then recent price increases. Not in the list's header: a
-    // header that grows after the list has laid out is left scrolled out of
-    // view (it never showed on phones).
+    // The totals. Not in the list's header: a header that grows after the
+    // list has laid out is left scrolled out of view (it never showed on
+    // phones).
     header: ColumnLayout {
         spacing: 0
 
@@ -64,26 +64,6 @@ RefreshablePage {
                 visible: recurring.monthlyIncome > 0
                 label: i18n("Income per month")
                 value: recurring.monthlyIncome
-            }
-        }
-
-        Repeater {
-            model: recurring.increases
-            delegate: UI.Banner {
-                required property var modelData
-                Layout.fillWidth: true
-                Layout.leftMargin: page.phone ? Kirigami.Units.gridUnit : 0
-                Layout.rightMargin: page.phone ? Kirigami.Units.gridUnit : 0
-                Layout.bottomMargin: page.phone ? Kirigami.Units.largeSpacing : 0
-                position: page.phone ? Kirigami.InlineMessage.Inline : Kirigami.InlineMessage.Header
-                type: Kirigami.MessageType.Warning
-                visible: true
-                text: i18nc("@info a recurring charge's price went up: name, old amount, new amount, change",
-                            "%1 went up from %2 to %3 (%4)",
-                            modelData.name,
-                            Config.privacyMode ? Money.masked : Money.format(modelData.previousAmount),
-                            Config.privacyMode ? Money.masked : Money.format(modelData.amount),
-                            Money.signedPercent(modelData.change))
             }
         }
     }

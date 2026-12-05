@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: saldo 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/hernique33comiitei/saldo/issues\n"
-"POT-Creation-Date: 2026-12-04 09:40-0300\n"
+"POT-Creation-Date: 2026-12-04 21:50-0300\n"
 "PO-Revision-Date: 2026-11-21 12:00-0300\n"
 "Last-Translator: Henrique Oliveira <henriik.dev@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -733,7 +733,7 @@ msgid "Summary"
 msgstr "Resumo"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:144
-#: src/app/pages/PhoneOverviewPage.qml:237
+#: src/app/pages/PhoneOverviewPage.qml:226
 msgid "Cards"
 msgstr "Cartões"
 
@@ -798,22 +798,22 @@ msgid "Next bills"
 msgstr "Próxima fatura"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:274
-#: src/app/pages/OverviewPage.qml:148 src/app/pages/PhoneOverviewPage.qml:234
+#: src/app/pages/OverviewPage.qml:148 src/app/pages/PhoneOverviewPage.qml:223
 msgid "Credit limit"
 msgstr "Limite de crédito"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:294
-#: src/app/pages/OverviewPage.qml:199 src/app/pages/PhoneOverviewPage.qml:301
+#: src/app/pages/OverviewPage.qml:199 src/app/pages/PhoneOverviewPage.qml:290
 msgid "Total limit"
 msgstr "Limite total"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:300
-#: src/app/pages/OverviewPage.qml:222 src/app/pages/PhoneOverviewPage.qml:248
+#: src/app/pages/OverviewPage.qml:222 src/app/pages/PhoneOverviewPage.qml:237
 msgid "Used"
 msgstr "Usado"
 
 #: plasmoid/package/contents/ui/FullRepresentation.qml:305
-#: src/app/pages/OverviewPage.qml:237 src/app/pages/PhoneOverviewPage.qml:249
+#: src/app/pages/OverviewPage.qml:237 src/app/pages/PhoneOverviewPage.qml:238
 msgid "Available"
 msgstr "Disponível"
 
@@ -961,7 +961,7 @@ msgid "Planning"
 msgstr "Planejamento"
 
 #: src/app/components/PhoneDrawerContent.qml:109 src/app/Main.qml:255
-#: src/app/pages/PhoneOverviewPage.qml:181 src/app/pages/RecurringPage.qml:18
+#: src/app/pages/PhoneOverviewPage.qml:180 src/app/pages/RecurringPage.qml:18
 msgid "Recurring"
 msgstr "Recorrentes"
 
@@ -1448,44 +1448,39 @@ msgstr "Ainda sobra bastante limite."
 msgid "View cards"
 msgstr "Ver cartões"
 
-#: src/app/pages/OverviewPage.qml:290 src/app/pages/PhoneOverviewPage.qml:318
+#: src/app/pages/OverviewPage.qml:290 src/app/pages/PhoneOverviewPage.qml:307
 msgid "Spending by category"
 msgstr "Gastos por categoria"
 
-#: src/app/pages/OverviewPage.qml:364 src/app/pages/PhoneOverviewPage.qml:409
+#: src/app/pages/OverviewPage.qml:364 src/app/pages/PhoneOverviewPage.qml:398
 msgid "No expenses in this month."
 msgstr "Nenhum gasto neste mês."
 
-#: src/app/pages/OverviewPage.qml:382 src/app/pages/PhoneOverviewPage.qml:419
+#: src/app/pages/OverviewPage.qml:382 src/app/pages/PhoneOverviewPage.qml:408
 #: src/app/pages/TransactionsPage.qml:137
 msgid "Income and expenses"
 msgstr "Entradas e saídas"
 
-#: src/app/pages/OverviewPage.qml:463 src/app/pages/PhoneOverviewPage.qml:434
+#: src/app/pages/OverviewPage.qml:463 src/app/pages/PhoneOverviewPage.qml:423
 msgid "Balance in accounts, last 90 days"
 msgstr "Saldo em contas, últimos 90 dias"
 
-#: src/app/pages/OverviewPage.qml:477 src/app/pages/PhoneOverviewPage.qml:447
+#: src/app/pages/OverviewPage.qml:477 src/app/pages/PhoneOverviewPage.qml:436
 msgid "Saldo records the balance once a day; the history starts on %1."
 msgstr "O Saldo registra o saldo uma vez por dia; o histórico começa em %1."
 
-#: src/app/pages/PhoneOverviewPage.qml:184
+#: src/app/pages/PhoneOverviewPage.qml:183
 msgctxt "@action:button open the recurring charges page"
 msgid "See All"
 msgstr "Ver todas"
 
-#: src/app/pages/PhoneOverviewPage.qml:210
+#: src/app/pages/PhoneOverviewPage.qml:209
 msgid "per month · %1 subscription or bill"
 msgid_plural "per month · %1 subscriptions and bills"
 msgstr[0] "por mês · %1 assinatura ou conta"
 msgstr[1] "por mês · %1 assinaturas e contas"
 
-#: src/app/pages/PhoneOverviewPage.qml:221
-msgctxt "@info a recurring charge's price went up: name, change"
-msgid "%1 went up %2"
-msgstr "%1 subiu %2"
-
-#: src/app/pages/PhoneOverviewPage.qml:292 src/core/qml/LimitBar.qml:21
+#: src/app/pages/PhoneOverviewPage.qml:281 src/core/qml/LimitBar.qml:21
 #, javascript-format
 msgid "%1% used"
 msgstr "%1% usado"
@@ -1506,38 +1501,31 @@ msgstr "Por ano"
 msgid "Income per month"
 msgstr "Entradas por mês"
 
-#: src/app/pages/RecurringPage.qml:82
-msgctxt ""
-"@info a recurring charge's price went up: name, old amount, new amount, "
-"change"
-msgid "%1 went up from %2 to %3 (%4)"
-msgstr "%1: de %2 para %3 (%4)"
-
-#: src/app/pages/RecurringPage.qml:134
+#: src/app/pages/RecurringPage.qml:114
 msgctxt "@info rhythm · date"
 msgid "%1 · last %2"
 msgstr "%1 · última %2"
 
-#: src/app/pages/RecurringPage.qml:136
+#: src/app/pages/RecurringPage.qml:116
 msgctxt "@info rhythm · date"
 msgid "%1 · expected %2"
 msgstr "%1 · esperada %2"
 
-#: src/app/pages/RecurringPage.qml:137
+#: src/app/pages/RecurringPage.qml:117
 msgctxt "@info rhythm · date"
 msgid "%1 · next %2"
 msgstr "%1 · próxima %2"
 
-#: src/app/pages/RecurringPage.qml:159
+#: src/app/pages/RecurringPage.qml:139
 msgctxt "@info a recurring charge did not come when expected"
 msgid "Late"
 msgstr "Atrasada"
 
-#: src/app/pages/RecurringPage.qml:171
+#: src/app/pages/RecurringPage.qml:151
 msgid "No recurring charges found"
 msgstr "Nenhuma cobrança recorrente encontrada"
 
-#: src/app/pages/RecurringPage.qml:172
+#: src/app/pages/RecurringPage.qml:152
 msgid ""
 "Subscriptions, bills and income that repeat appear here after they have come "
 "a few times."

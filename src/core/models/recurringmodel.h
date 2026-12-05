@@ -20,8 +20,6 @@ class SALDOCORE_EXPORT RecurringModel : public RowListModel
     Q_PROPERTY(double monthlyIncome READ monthlyIncome NOTIFY summaryChanged)
     Q_PROPERTY(int expenseCount READ expenseCount NOTIFY summaryChanged)
     Q_PROPERTY(int hiddenCount READ hiddenCount NOTIFY summaryChanged)
-    // Recent price increases: [{key, name, previousAmount, amount, change}].
-    Q_PROPERTY(QVariantList increases READ increases NOTIFY summaryChanged)
 
 public:
     explicit RecurringModel(QObject *parent = nullptr);
@@ -33,7 +31,6 @@ public:
     double monthlyIncome() const;
     int expenseCount() const;
     int hiddenCount() const;
-    QVariantList increases() const;
 
     // false: "this is not recurring" (kept when the cache is cleared);
     // true: undo it.
@@ -54,7 +51,6 @@ private:
     double m_monthlyIncome = 0;
     int m_expenseCount = 0;
     int m_hiddenCount = 0;
-    QVariantList m_increases;
     // Per key, from the last load: active by the dates alone, and the last charge.
     QHash<QString, std::pair<bool, QDate>> m_byDates;
 };

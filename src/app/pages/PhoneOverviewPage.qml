@@ -170,8 +170,7 @@ RefreshablePage {
             }
         }
 
-        // Recurring charges (the Planning section: no tab of its own), with
-        // the latest price increase.
+        // Recurring charges (the Planning section: no tab of its own).
         RecurringModel {
             id: recurring
         }
@@ -213,16 +212,6 @@ RefreshablePage {
                         opacity: 0.7
                     }
                 }
-            }
-            QQC2.Label {
-                Layout.fillWidth: true
-                visible: recurring.increases.length > 0
-                text: recurring.increases.length > 0
-                      ? i18nc("@info a recurring charge's price went up: name, change", "%1 went up %2", recurring.increases[0].name,
-                              Money.signedPercent(recurring.increases[0].change))
-                      : ""
-                wrapMode: Text.Wrap
-                color: Kirigami.Theme.neutralTextColor
             }
         }
 

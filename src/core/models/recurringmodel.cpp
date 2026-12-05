@@ -137,11 +137,6 @@ int RecurringModel::hiddenCount() const
     return m_hiddenCount;
 }
 
-QVariantList RecurringModel::increases() const
-{
-    return m_increases;
-}
-
 void RecurringModel::setRecurring(const QString &key, bool recurring)
 {
     if (Database::setNotRecurring(key, !recurring)) {
@@ -182,7 +177,6 @@ QList<QVariantMap> RecurringModel::fetchRows()
     m_monthlyIncome = 0;
     m_expenseCount = 0;
     m_hiddenCount = 0;
-    m_increases.clear();
     m_byDates.clear();
     for (const Recurrence &r : std::as_const(recurrences)) {
         m_byDates.insert(r.key, {Recurring::activeByDates(r), r.last});
@@ -197,15 +191,6 @@ QList<QVariantMap> RecurringModel::fetchRows()
         } else if (section == Expenses) {
             m_monthlyExpenses += monthly;
             ++m_expenseCount;
-            if (r.previousAmount != 0) {
-                m_increases.append(QVariantMap{
-                    {u"key"_s, r.key},
-                    {u"name"_s, r.name},
-                    {u"previousAmount"_s, std::abs(r.previousAmount)},
-                    {u"amount"_s, std::abs(r.amount)},
-                    {u"change"_s, (std::abs(r.amount) - std::abs(r.previousAmount)) / std::abs(r.previousAmount)},
-                });
-            }
         } else if (section == Income) {
             m_monthlyIncome += monthly;
         }
