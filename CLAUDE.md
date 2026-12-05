@@ -310,9 +310,11 @@ from it (enforced, see Rule).
     `SectionHeader` (a `ListSectionHeader`; the `section.delegate` of lists), `ListRow` (an
     `ItemDelegate`; `variant` List: a list's delegate, on phones with the page's side margins;
     InCard: a row among a card's content, text in line with the card's title and only the pressed
-    tint reaching into the card's padding; on phones 1.5 × `largeSpacing` around the text and the
-    style's background insets cleared (see Phone gotchas); pages set no paddings, insets or
-    margins of their own on rows), `PageTitle`, `IconBadge`, `Badge` (a few characters in a tinted
+    tint reaching into the card's padding; on phones 1.5 × `largeSpacing` at the sides and
+    `largeSpacing` above and below the text, the style's background insets cleared (see Phone
+    gotchas); rows one after another sit in a `ColumnLayout` with no spacing, their padding
+    keeping them apart (with the card's spacing too, the overview's categories came out loose); pages
+    set no paddings, insets or margins of their own on rows), `PageTitle`, `IconBadge`, `Badge` (a few characters in a tinted
     pill after a row's text: an installment "3/10"; `TransactionContent`, in the core, takes it
     as `installmentBadge`, and the widget passes its own in Plasma's look), `StatTag` (a total in a
     tinted pill, label + value in the tint's color: the statement's totals under its filters, in

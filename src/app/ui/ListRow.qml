@@ -32,7 +32,9 @@ QQC2.ItemDelegate {
                 // The style insets the background 4 px inside the row: with it
                 // the tint sat a few pixels from the text. The tint takes the
                 // row's whole area, and the padding is all of the room around
-                // the text.
+                // the text. Less above and below than at the sides: rows one
+                // after the other are apart by both, and with 1.5 ×
+                // largeSpacing the overview's categories came out loose (#34).
                 leftInset = 0;
                 rightInset = 0;
                 topInset = 0;
@@ -40,8 +42,8 @@ QQC2.ItemDelegate {
                 const room = Kirigami.Units.largeSpacing * 1.5;
                 leftPadding = room;
                 rightPadding = room;
-                topPadding = room;
-                bottomPadding = room;
+                topPadding = Kirigami.Units.largeSpacing;
+                bottomPadding = Kirigami.Units.largeSpacing;
             } else {
                 leftPadding = Kirigami.Units.gridUnit;
                 rightPadding = Kirigami.Units.gridUnit;

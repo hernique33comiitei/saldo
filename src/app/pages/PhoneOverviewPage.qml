@@ -312,79 +312,86 @@ RefreshablePage {
                 itemCount: Math.max(1, spending.count)
             }
 
-            Repeater {
-                model: CategorySpendModel {
-                    id: spending
-                    month: page.month
-                }
-                // A row per category: it opens the category's transactions
-                // of the month ("Other": all of its expenses).
-                delegate: UI.ListRow {
-                    id: categoryRow
-                    required property int index
-                    required property string category
-                    required property string name
-                    required property real amount
-                    required property real ratio
-                    required property string iconName
-                    required property var change
-                    readonly property color tint: categoryColors.colors[index] ?? Kirigami.Theme.highlightColor
+            // Only the rows' own room between them (their padding), not the
+            // card's spacing as well: that made the list loose (#34).
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
 
-                    Layout.fillWidth: true
-                    variant: UI.ListRow.InCard
-                    onClicked: page.openCategory(categoryRow.category)
+                Repeater {
+                    model: CategorySpendModel {
+                        id: spending
+                        month: page.month
+                    }
+                    // A row per category: it opens the category's transactions
+                    // of the month ("Other": all of its expenses).
+                    delegate: UI.ListRow {
+                        id: categoryRow
+                        required property int index
+                        required property string category
+                        required property string name
+                        required property real amount
+                        required property real ratio
+                        required property string iconName
+                        required property var change
+                        readonly property color tint: categoryColors.colors[index] ?? Kirigami.Theme.highlightColor
 
-                    contentItem: RowLayout {
-                        spacing: Kirigami.Units.largeSpacing
+                        Layout.fillWidth: true
+                        variant: UI.ListRow.InCard
+                        onClicked: page.openCategory(categoryRow.category)
 
-                        UI.IconBadge {
-                            source: categoryRow.iconName
-                            tint: categoryRow.tint
-                        }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: Kirigami.Units.smallSpacing
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: Kirigami.Units.smallSpacing
-                                QQC2.Label {
-                                    Layout.fillWidth: true
-                                    text: categoryRow.name
-                                    font.weight: Font.DemiBold
-                                    elide: Text.ElideRight
-                                }
-                                QQC2.Label {
-                                    text: Money.percent(categoryRow.ratio)
-                                    font.features: { "tnum": 1 }
-                                    opacity: 0.7
-                                }
-                                MoneyLabel {
-                                    value: categoryRow.amount
-                                }
+                        contentItem: RowLayout {
+                            spacing: Kirigami.Units.largeSpacing
+
+                            UI.IconBadge {
+                                source: categoryRow.iconName
+                                tint: categoryRow.tint
                             }
-                            // The category's share of the month's spending, and
-                            // its change against the month before.
-                            RowLayout {
+                            ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: Kirigami.Units.smallSpacing
-                                Item {
+                                RowLayout {
                                     Layout.fillWidth: true
-                                    implicitHeight: Kirigami.Units.smallSpacing * 1.5
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        radius: height / 2
-                                        color: UI.Tokens.tint(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, UI.Tokens.tintTrack)
+                                    spacing: Kirigami.Units.smallSpacing
+                                    QQC2.Label {
+                                        Layout.fillWidth: true
+                                        text: categoryRow.name
+                                        font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
                                     }
-                                    Rectangle {
-                                        width: Math.max(height, parent.width * categoryRow.ratio)
-                                        height: parent.height
-                                        radius: height / 2
-                                        color: categoryRow.tint
+                                    QQC2.Label {
+                                        text: Money.percent(categoryRow.ratio)
+                                        font.features: { "tnum": 1 }
+                                        opacity: 0.7
+                                    }
+                                    MoneyLabel {
+                                        value: categoryRow.amount
                                     }
                                 }
-                                ChangeLabel {
-                                    change: categoryRow.change
-                                    font: Kirigami.Theme.smallFont
+                                // The category's share of the month's spending, and
+                                // its change against the month before.
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Kirigami.Units.smallSpacing
+                                    Item {
+                                        Layout.fillWidth: true
+                                        implicitHeight: Kirigami.Units.smallSpacing * 1.5
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: height / 2
+                                            color: UI.Tokens.tint(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, UI.Tokens.tintTrack)
+                                        }
+                                        Rectangle {
+                                            width: Math.max(height, parent.width * categoryRow.ratio)
+                                            height: parent.height
+                                            radius: height / 2
+                                            color: categoryRow.tint
+                                        }
+                                    }
+                                    ChangeLabel {
+                                        change: categoryRow.change
+                                        font: Kirigami.Theme.smallFont
+                                    }
                                 }
                             }
                         }
