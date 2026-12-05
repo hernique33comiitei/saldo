@@ -44,6 +44,8 @@ UI.Sheet {
 
         UI.FormLayout {
             Layout.fillWidth: true
+            // Phones: the rows below.
+            visible: !UI.Platform.isPhone
 
             QQC2.Label {
                 Kirigami.FormData.label: i18n("Date:")
@@ -71,6 +73,43 @@ UI.Sheet {
                 visible: dialog.tx.pending ?? false
                 Kirigami.FormData.label: i18n("Status:")
                 text: i18n("Pending")
+            }
+        }
+
+        // Phones: "label … value" rows as wide as the sheet (a FormLayout
+        // centers its two columns, the labels aligned right).
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: UI.Platform.isPhone
+            spacing: Kirigami.Units.largeSpacing
+
+            UI.InfoRow {
+                label: i18nc("@label a transaction's detail", "Date")
+                value: dialog.tx.dateLabel ?? ""
+            }
+            UI.InfoRow {
+                label: i18nc("@label a transaction's detail", "Account")
+                value: dialog.tx.accountName ?? ""
+            }
+            UI.InfoRow {
+                label: i18nc("@label a transaction's detail", "Category")
+                value: dialog.tx.categoryLabel ?? ""
+            }
+            UI.InfoRow {
+                visible: (dialog.tx.counterparty ?? "").length > 0
+                label: (dialog.tx.amount ?? 0) < 0 ? i18nc("@label a transaction's detail: who received the money", "To")
+                                                   : i18nc("@label a transaction's detail: who sent the money", "From")
+                value: dialog.tx.counterparty ?? ""
+            }
+            UI.InfoRow {
+                visible: (dialog.tx.installment ?? "").length > 0
+                label: i18nc("@label a transaction's detail", "Installment")
+                value: dialog.tx.installment ?? ""
+            }
+            UI.InfoRow {
+                visible: dialog.tx.pending ?? false
+                label: i18nc("@label a transaction's detail", "Status")
+                value: i18n("Pending")
             }
         }
 

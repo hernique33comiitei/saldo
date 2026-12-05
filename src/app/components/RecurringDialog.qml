@@ -70,6 +70,8 @@ UI.Sheet {
 
         UI.FormLayout {
             Layout.fillWidth: true
+            // Phones: the rows below.
+            visible: !UI.Platform.isPhone
 
             QQC2.Label {
                 Kirigami.FormData.label: i18n("How often:")
@@ -88,6 +90,34 @@ UI.Sheet {
                 visible: Math.abs((dialog.item.monthlyAmount ?? 0) - Math.abs(dialog.item.amount ?? 0)) > 0.005
                 Kirigami.FormData.label: i18n("Per month:")
                 text: dialog.amount(dialog.item.monthlyAmount ?? 0)
+            }
+        }
+
+        // Phones: "label … value" rows as wide as the sheet (a FormLayout
+        // centers its two columns, the labels aligned right).
+        ColumnLayout {
+            Layout.fillWidth: true
+            visible: UI.Platform.isPhone
+            spacing: Kirigami.Units.largeSpacing
+
+            UI.InfoRow {
+                label: i18nc("@label a recurring charge's detail", "How often")
+                value: dialog.item.rhythmLabel ?? ""
+            }
+            UI.InfoRow {
+                visible: (dialog.item.status ?? "") !== "stopped"
+                label: (dialog.item.status ?? "") === "late" ? i18nc("@label a recurring charge's detail: the date it was due", "Expected on")
+                                                             : i18nc("@label a recurring charge's detail", "Next on")
+                value: dialog.item.nextLabel ?? ""
+            }
+            UI.InfoRow {
+                label: i18nc("@label a recurring charge's detail", "Last on")
+                value: dialog.item.lastLabel ?? ""
+            }
+            UI.InfoRow {
+                visible: Math.abs((dialog.item.monthlyAmount ?? 0) - Math.abs(dialog.item.amount ?? 0)) > 0.005
+                label: i18nc("@label a recurring charge's detail", "Per month")
+                value: dialog.amount(dialog.item.monthlyAmount ?? 0)
             }
         }
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: saldo 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/hernique33comiitei/saldo/issues\n"
-"POT-Creation-Date: 2026-12-04 21:50-0300\n"
+"POT-Creation-Date: 2026-12-04 22:00-0300\n"
 "PO-Revision-Date: 2026-11-21 12:00-0300\n"
 "Last-Translator: Henrique Oliveira <henriik.dev@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -986,36 +986,61 @@ msgstr "Sobre o Saldo"
 msgid "Close"
 msgstr "Fechar"
 
-#: src/app/components/RecurringDialog.qml:75
+#: src/app/components/RecurringDialog.qml:77
 msgid "How often:"
 msgstr "Frequência:"
 
-#: src/app/components/RecurringDialog.qml:80
+#: src/app/components/RecurringDialog.qml:82
 msgid "Expected on:"
 msgstr "Esperada em:"
 
-#: src/app/components/RecurringDialog.qml:80
+#: src/app/components/RecurringDialog.qml:82
 msgid "Next on:"
 msgstr "Próxima em:"
 
-#: src/app/components/RecurringDialog.qml:84
+#: src/app/components/RecurringDialog.qml:86
 msgid "Last on:"
 msgstr "Última em:"
 
-#: src/app/components/RecurringDialog.qml:89
+#: src/app/components/RecurringDialog.qml:91
 msgid "Per month:"
 msgstr "Por mês:"
 
-#: src/app/components/RecurringDialog.qml:100
+#: src/app/components/RecurringDialog.qml:104
+msgctxt "@label a recurring charge's detail"
+msgid "How often"
+msgstr "Frequência"
+
+#: src/app/components/RecurringDialog.qml:109
+msgctxt "@label a recurring charge's detail: the date it was due"
+msgid "Expected on"
+msgstr "Esperada em"
+
+#: src/app/components/RecurringDialog.qml:110
+msgctxt "@label a recurring charge's detail"
+msgid "Next on"
+msgstr "Próxima em"
+
+#: src/app/components/RecurringDialog.qml:114
+msgctxt "@label a recurring charge's detail"
+msgid "Last on"
+msgstr "Última em"
+
+#: src/app/components/RecurringDialog.qml:119
+msgctxt "@label a recurring charge's detail"
+msgid "Per month"
+msgstr "Por mês"
+
+#: src/app/components/RecurringDialog.qml:130
 msgid "Latest charges"
 msgstr "Últimas cobranças"
 
-#: src/app/components/RecurringDialog.qml:127
+#: src/app/components/RecurringDialog.qml:157
 msgctxt "@option:check a recurring charge or income still going"
 msgid "Active"
 msgstr "Ativa"
 
-#: src/app/components/RecurringDialog.qml:135
+#: src/app/components/RecurringDialog.qml:165
 msgid ""
 "Counted in the totals while active. Switch it off when it has ended: it "
 "comes back by itself if it is charged again."
@@ -1023,12 +1048,12 @@ msgstr ""
 "Entra nos totais enquanto está ativa. Desligue quando acabar: ela volta "
 "sozinha se for cobrada de novo."
 
-#: src/app/components/RecurringDialog.qml:149
+#: src/app/components/RecurringDialog.qml:179
 msgid ""
 "You said this is not recurring: it is left out of the list and its totals."
 msgstr "Você disse que isto não é recorrente: fica fora da lista e dos totais."
 
-#: src/app/components/RecurringDialog.qml:150
+#: src/app/components/RecurringDialog.qml:180
 msgid ""
 "Found because it came at a steady rhythm. If it never was a recurring "
 "charge, leave it out."
@@ -1036,11 +1061,11 @@ msgstr ""
 "Encontrada porque veio num ritmo constante. Se nunca foi uma cobrança "
 "recorrente, tire da lista."
 
-#: src/app/components/RecurringDialog.qml:156
+#: src/app/components/RecurringDialog.qml:186
 msgid "Recurring After All"
 msgstr "É recorrente"
 
-#: src/app/components/RecurringDialog.qml:156
+#: src/app/components/RecurringDialog.qml:186
 msgid "Not Recurring"
 msgstr "Não é recorrente"
 
@@ -1092,54 +1117,90 @@ msgstr "próxima atualização em breve"
 msgid "last checked %1"
 msgstr "última verificação %1"
 
-#: src/app/components/TransactionDialog.qml:49
+#: src/app/components/TransactionDialog.qml:51
 msgid "Date:"
 msgstr "Data:"
 
-#: src/app/components/TransactionDialog.qml:53
+#: src/app/components/TransactionDialog.qml:55
 msgid "Account:"
 msgstr "Conta:"
 
-#: src/app/components/TransactionDialog.qml:57
+#: src/app/components/TransactionDialog.qml:59
 msgid "Category:"
 msgstr "Categoria:"
 
-#: src/app/components/TransactionDialog.qml:62
+#: src/app/components/TransactionDialog.qml:64
 msgid "To:"
 msgstr "Para:"
 
-#: src/app/components/TransactionDialog.qml:62
+#: src/app/components/TransactionDialog.qml:64
 msgid "From:"
 msgstr "De:"
 
-#: src/app/components/TransactionDialog.qml:67
+#: src/app/components/TransactionDialog.qml:69
 msgid "Installment:"
 msgstr "Parcela:"
 
-#: src/app/components/TransactionDialog.qml:72
+#: src/app/components/TransactionDialog.qml:74
 msgid "Status:"
 msgstr "Situação:"
 
-#: src/app/components/TransactionDialog.qml:73
+#: src/app/components/TransactionDialog.qml:75
+#: src/app/components/TransactionDialog.qml:112
 msgid "Pending"
 msgstr "Pendente"
 
-#: src/app/components/TransactionDialog.qml:83
+#: src/app/components/TransactionDialog.qml:87
+msgctxt "@label a transaction's detail"
+msgid "Date"
+msgstr "Data"
+
+#: src/app/components/TransactionDialog.qml:91
+msgctxt "@label a transaction's detail"
+msgid "Account"
+msgstr "Conta"
+
+#: src/app/components/TransactionDialog.qml:95
+msgctxt "@label a transaction's detail"
+msgid "Category"
+msgstr "Categoria"
+
+#: src/app/components/TransactionDialog.qml:100
+msgctxt "@label a transaction's detail: who received the money"
+msgid "To"
+msgstr "Para"
+
+#: src/app/components/TransactionDialog.qml:101
+msgctxt "@label a transaction's detail: who sent the money"
+msgid "From"
+msgstr "De"
+
+#: src/app/components/TransactionDialog.qml:106
+msgctxt "@label a transaction's detail"
+msgid "Installment"
+msgstr "Parcela"
+
+#: src/app/components/TransactionDialog.qml:111
+msgctxt "@label a transaction's detail"
+msgid "Status"
+msgstr "Situação"
+
+#: src/app/components/TransactionDialog.qml:122
 msgid "Transfer between my accounts"
 msgstr "Transferência entre minhas contas"
 
-#: src/app/components/TransactionDialog.qml:100
+#: src/app/components/TransactionDialog.qml:139
 msgid ""
 "Not counted as income or expense: the money only moved between your accounts."
 msgstr ""
 "Não conta como entrada nem saída: o dinheiro só mudou de uma conta sua para "
 "outra."
 
-#: src/app/components/TransactionDialog.qml:101
+#: src/app/components/TransactionDialog.qml:140
 msgid "Counted as income or expense."
 msgstr "Conta como entrada ou saída."
 
-#: src/app/components/TransactionDialog.qml:117
+#: src/app/components/TransactionDialog.qml:156
 msgid "Use Automatic Detection"
 msgstr "Usar detecção automática"
 

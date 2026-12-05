@@ -56,6 +56,10 @@ Kirigami.ScrollablePage {
                     onClicked: sampleSheet.open()
                 }
                 UI.Button {
+                    text: "Open details sheet"
+                    onClicked: detailsSheet.open()
+                }
+                UI.Button {
                     text: "Open confirmation"
                     onClicked: sampleConfirm.open()
                 }
@@ -288,6 +292,22 @@ Kirigami.ScrollablePage {
             UI.DrawerItem {
                 text: "About Saldo"
                 iconName: "help-about"
+            }
+        }
+
+        Section {
+            title: "UI.InfoRow: short value · long value wraps · long label elides"
+            UI.InfoRow {
+                label: "Account"
+                value: "Mastercard Platinum"
+            }
+            UI.InfoRow {
+                label: "Date"
+                value: "Wednesday, December 30, 2026 at the end of the afternoon"
+            }
+            UI.InfoRow {
+                label: "A label much too long to fit beside its value"
+                value: "R$ 549,90"
             }
         }
 
@@ -526,6 +546,41 @@ Kirigami.ScrollablePage {
             UI.TextField {
                 Layout.fillWidth: true
                 text: "Banco Exemplo"
+            }
+        }
+    }
+
+    // Like a transaction's details: rows, a switch and a long text, which
+    // must neither pass the sheet's sides nor scroll sideways on phones.
+    UI.Sheet {
+        id: detailsSheet
+        title: "Notebook Loja Tech"
+        standardButtons: Kirigami.Dialog.Close
+        preferredWidth: Kirigami.Units.gridUnit * 24
+        padding: Kirigami.Units.largeSpacing
+        ColumnLayout {
+            spacing: Kirigami.Units.largeSpacing
+            UI.InfoRow {
+                label: "Date"
+                value: "Friday, December 18, 2026"
+            }
+            UI.InfoRow {
+                label: "Account"
+                value: "Mastercard Platinum"
+            }
+            Kirigami.Separator {
+                Layout.fillWidth: true
+            }
+            UI.Switch {
+                Layout.fillWidth: true
+                text: "Transfer between my accounts"
+                checked: true
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+                text: "Not counted as income or expense: the money only moved between your accounts."
+                wrapMode: Text.Wrap
             }
         }
     }

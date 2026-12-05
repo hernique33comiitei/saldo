@@ -269,6 +269,18 @@ Kirigami.ScrollablePage {
             topPadding: Kirigami.Units.largeSpacing
             bottomPadding: Kirigami.Units.gridUnit
             wrapMode: Text.Wrap
+
+            // Phones: plain text, at the sheet's own side margin (UI.Sheet).
+            // Selectable there, a touch started a selection whose handles
+            // and Copy menu stayed on the screen while the text scrolled.
+            Component.onCompleted: {
+                if (UI.Platform.isPhone) {
+                    selectByMouse = false;
+                    activeFocusOnPress = false;
+                    leftPadding = 0;
+                    rightPadding = 0;
+                }
+            }
         }
     }
 }

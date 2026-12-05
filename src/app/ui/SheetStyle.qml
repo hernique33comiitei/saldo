@@ -120,6 +120,20 @@ QtObject {
         s.topMargin = Qt.binding(() => (s.parent?.SafeArea?.margins.top ?? 0) + Kirigami.Units.gridUnit);
         s.x = 0;
         s.width = Qt.binding(() => s.parent ? s.parent.width : 0);
+        // The content as wide as the sheet, scrolled up and down only.
+        // Kirigami's ScrollView turns off the horizontal bar but not the
+        // flicking, and sizes its content by the content's implicit width:
+        // a dialog's desktop measures (preferredWidth 24 grid units, texts
+        // of 22) were wider than a phone, and the sheet scrolled sideways,
+        // cutting its labels.
+        const view = s.contentItem;
+        if (view instanceof T.ScrollView) {
+            view.contentWidth = Qt.binding(() => view.availableWidth);
+        }
+        const flickable = view instanceof T.ScrollView ? view.contentItem : view;
+        if (flickable instanceof Flickable) {
+            flickable.flickableDirection = Flickable.VerticalFlick;
+        }
         anchorBottom();
         // Clear of the gesture bar: a dialog's footer sits outside its
         // padding, at the very bottom, so the room goes into the footer

@@ -308,7 +308,9 @@ from it (enforced, see Rule).
     tinted pill, label + value in the tint's color: the statement's totals under its filters, in
     a `Flow`), `Chip` (`dropDown`
     opens a menu; `removable`: a filter that is on, named by the chip, whose ✕ emits `removed()`),
-    `TabBar`, `DrawerItem`, `FormLayout`.
+    `TabBar`, `DrawerItem`, `FormLayout`, `InfoRow` ("label … value", the value right-aligned and
+    wrapped when too long beside the label: the phones' detail sheets, where a centered
+    `FormLayout` put the labels right-aligned beside full-width content).
   - Controls: `Button` (`variant`: Secondary/Primary/Flat), `IconButton`, `TextField` (`error`),
     `PasswordField`, `SearchField`, `TextArea`, `Select`, `NumberField`, `Switch`, `Menu`,
     `BusyIndicator`. Feedback: `Banner`, `EmptyState`, `Toast`, `Callout` (a reading of the numbers
@@ -342,6 +344,14 @@ from it (enforced, see Rule).
     bound again on `opened` (a `Connections`: the popup's `opened` property hides the signal).
     Kirigami's own footer buttons get the pill look (accept Primary, reject Flat, text only) and
     its close button the round one.
+    Kirigami's ScrollView turns off the horizontal bar but not the flicking and sizes the content
+    by its implicit width, so a dialog's desktop measures (`preferredWidth` 24 grid units, texts
+    of 22) made the transaction sheet scroll sideways on a 360 dp phone: the content is as wide
+    as the sheet and flicks vertically only. `Sheet` pads its content by gridUnit on each side
+    whatever padding the dialog sets for the desktop (largeSpacing put the switches closer to the
+    edge than the title). Text in a sheet is not selectable on phones: a touch on the license
+    (`SelectableLabel`) started a selection whose handles and Copy menu stayed on the screen
+    while the text scrolled.
   - `Select` keeps the ComboBox's delegate (replacing it reset the current index to -1) and sets
     its sheet's close policy after installing it (the ComboBox gives a new popup "close on a press
     outside its parent", and the parent is the whole window).
